@@ -1,0 +1,53 @@
+package org.figuramc.figura.mixin.gui;
+
+import net.minecraft.class_332;
+import net.minecraft.class_342;
+import net.minecraft.class_408;
+import org.figuramc.figura.FiguraMod;
+import org.figuramc.figura.avatar.Avatar;
+import org.figuramc.figura.avatar.AvatarManager;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+@Mixin({class_408.class})
+public class ChatScreenMixin {
+   @Shadow
+   protected class_342 field_2382;
+
+   @ModifyVariable(
+      at = @At("HEAD"),
+      method = {"handleChatInput"},
+      argsOnly = true
+   )
+   private String handleChatInput(String text) {
+      String s = text;
+      Avatar avatar = AvatarManager.getAvatarForPlayer(FiguraMod.getLocalPlayerUUID());
+      if (avatar != null && !text.isBlank()) {
+         s = avatar.chatSendMessageEvent(text);
+      }
+
+      if (!text.equals(s)) {
+         FiguraMod.LOGGER.info("Changed chat message from \"{}\" to \"{}\"", text, s);
+      }
+
+      return s;
+   }
+
+   @Inject(
+      at = {@At("HEAD")},
+      method = {"render"}
+   )
+   private void render(class_332 guiGraphics, int i, int j, float f, CallbackInfo ci) {
+      Avatar avatar = AvatarManager.getAvatarForPlayer(FiguraMod.getLocalPlayerUUID());
+      if (avatar != null && avatar.luaRuntime != null) {
+         Integer color = avatar.luaRuntime.host.chatColor;
+         if (color != null) {
+            this.field_2382.method_1868(color);
+         }
+      }
+   }
+}

@@ -1,0 +1,467 @@
+﻿
+    @Compile
+    private boolean shouldPolarPreHitSnap() {
+        return shouldPolarPrepareSnap();
+    }
+
+    @Compile
+    private boolean shouldPolarPrepareSnap() {
+        if (target == null || mc.player == null || mc.world == null) return false;
+        if (getStrictDistance(target) >= getPolarAttackDistance()) return false;
+
+        long remainingCooldown = getPolarNightCooldown() - polarCooldownTimer.getTime();
+        if (remainingCooldown <= 0L) {
+            return true;
+        }
+
+        int remainingTicks = (int) Math.ceil(remainingCooldown / 50.0);
+        return remainingTicks <= getPolarSnapPrepareTicks(target);
+    }
+
+    @Compile
+    private int getPolarSnapPrepareTicks(LivingEntity target) {
+        Vec3d directionVec = getPolarBestVectorOnEntityBox(target.getBoundingBox()).subtract(mc.player.getEyePos());
+        float targetYaw = (float) Math.toDegrees(Math.atan2(-directionVec.x, directionVec.z));
+        float targetPitch = (float) MathHelper.clamp(
+                -Math.toDegrees(Math.atan2(directionVec.y, Math.hypot(directionVec.x, directionVec.z))),
+                -90.0,
+                90.0
+        );
+
+        float yawDelta = Math.abs(MathHelper.wrapDegrees(targetYaw - mc.player.getYaw()));
+        float pitchDelta = Math.abs(targetPitch - mc.player.getPitch());
+        int yawTicks = (int) Math.ceil(yawDelta / 95.0f);
+        int pitchTicks = (int) Math.ceil(pitchDelta / 7.0f);
+
+        return MathHelper.clamp(Math.max(yawTicks, pitchTicks) + 2, 6, 12);
+    }
+
+    @Compile
+    private void updatePolarNightAttack() {
+        if (target == null || mc.player == null || mc.world == null) return;
+
+        if (polarResetSprintTick()) {
+            mc.player.setSprinting(false);
+            mc.options.sprintKey.setPressed(false);
+        }
+
+        float polarAttackDistance = getPolarAttackDistance();
+        double strictDistance = getStrictDistance(target);
+        if (strictDistance >= polarAttackDistance) {
+            return;
+        }
+
+        long remainingCooldown = getPolarNightCooldown() - polarCooldownTimer.getTime();
+        if (!polarCooldownTimer.finished(getPolarNightCooldown())) {
+            return;
+        }
+        boolean critical = IdealHitUtils.getInstance().canCritical();
+        if (!critical) {
+            return;
+        }
+
+        boolean ray = polarAnyEntityOnRay();
+        if (!ray) {
+            return;
+        }
+
+        mc.player.setSprinting(false);
+        mc.options.sprintKey.setPressed(false);
+        logAttackDebug("polar");
+        mc.interactionManager.attackEntity(mc.player, target);
+        SwingAnimations.getInstance().markAuraHit();
+        mc.player.swingHand(Hand.MAIN_HAND);
+        resetTargetHoldTimer();
+        polarCooldownTimer.reset();
+    }
+
+    @Compile
+    private boolean shouldPolarNightAttack(boolean rayCast, long cooldownOffset) {
+        if (target == null || mc.player == null || mc.world == null) return false;
+        float polarAttackDistance = getPolarAttackDistance();
+        if (getStrictDistance(target) >= polarAttackDistance) return false;
+        if (!polarCooldownTimer.finished(getPolarNightCooldown() + cooldownOffset)) return false;
+        if (!IdealHitUtils.getInstance().canCritical()) return false;
+        return !rayCast || polarAnyEntityOnRay();
+    }
+
+    @Compile
+    private boolean polarAnyEntityOnRay() {
+        if (target == null || mc.player == null) return false;
+        return RaytraceUtil.rayTrace(
+                getVectorForRotation(mc.player.getPitch(), mc.player.getYaw()),
+                getPolarAttackDistance(),
+                target.getBoundingBox()
+        );
+    }
+
+    @Compile
+    private float getPolarAttackDistance() {
+        return Math.min(distance.getValue(), 2.95f);
+    }
+
+    @Compile
+    private Vec3d getVectorForRotation(float pitch, float yaw) {
+        float yawRadians = -yaw * ((float) Math.PI / 180.0f) - (float) Math.PI;
+        float pitchRadians = -pitch * ((float) Math.PI / 180.0f);
+        float cosYaw = (float) Math.cos(yawRadians);
+        float sinYaw = (float) Math.sin(yawRadians);
+        float cosPitch = -(float) Math.cos(pitchRadians);
+        float sinPitch = (float) Math.sin(pitchRadians);
+        return new Vec3d(sinYaw * cosPitch, sinPitch, cosYaw * cosPitch);
+    }
+
+    @Compile
+    private long getPolarNightCooldown() {
+        if (mc.player == null) return 500L;
+
+        double attackSpeed = mc.player.getAttributeValue(EntityAttributes.ATTACK_SPEED);
+        long msCooldown = (long) (1.0 / attackSpeed * 1000.0 * 0.8);
+        return msCooldown + 40L;
+    }
+
+    @Compile
+    private boolean polarResetSprintTick() {
+        return target != null
+                && shouldPolarNightAttack(false, -60L)
+                && !mc.player.isOnGround()
+                && !mc.player.isSubmergedIn(net.minecraft.registry.tag.FluidTags.WATER)
+                && mc.player.getVelocity().y <= 0.16477328182606651;
+    }
+
+    public boolean canStopSprinting() {
+        if (target == null) return false;
+        if (!IdealHitUtils.getInstance().cooldownIsReached(true)) return false;
+        if (ticksToAttack > 1) return false;
+        if (SimulatedPlayer.simulateLocalPlayer(1).fallDistance == 0) return false;
+        return true;
+    }
+
+    private void updateTarget() {
+        Vec3d eyePos = mc.player.getEyePos();
+        List<TargetCandidate> candidates = new ArrayList<>();
+
+        for (Entity entity : mc.world.getEntities()) {
+            if (!(entity instanceof LivingEntity livingEntity) || !isValidEntity(entity)) continue;
+
+            candidates.add(new TargetCandidate(
+                    livingEntity,
+                    livingEntity.getHealth(),
+                    distanceToBox(eyePos, livingEntity.getBoundingBox())
+            ));
+        }
+
+        if (candidates.isEmpty()) {
+            target = null;
+            lastTargetHoldTime = 0L;
+            return;
+        }
+
+        long now = System.currentTimeMillis();
+        boolean currentTargetValid = target != null && candidates.stream().anyMatch(candidate -> candidate.entity() == target);
+        if (target != null && !currentTargetValid) {
+            lastTargetHoldTime = 0L;
+        }
+
+        if (currentTargetValid && now - lastTargetHoldTime < targetHoldTime.getValue().longValue()) {
+            return;
+        }
+
+        Comparator<TargetCandidate> comparator = switch (priority.getValue()) {
+            case "Health" -> Comparator.comparingDouble(TargetCandidate::health)
+                    .thenComparingDouble(TargetCandidate::distance);
+            case "Distance" -> Comparator.comparingDouble(TargetCandidate::distance)
+                    .thenComparingDouble(TargetCandidate::health);
+            case "All" -> createCombinedPriorityComparator(candidates);
+            default -> Comparator.comparingDouble(TargetCandidate::distance)
+                    .thenComparingDouble(TargetCandidate::health);
+        };
+
+        LivingEntity nextTarget = candidates.stream()
+                .min(comparator)
+                .map(TargetCandidate::entity)
+                .orElse(null);
+        if (target != nextTarget) {
+            lastTargetHoldTime = now;
+        }
+        target = nextTarget;
+    }
+
+    private Comparator<TargetCandidate> createCombinedPriorityComparator(List<TargetCandidate> candidates) {
+        double minHealth = candidates.stream().mapToDouble(TargetCandidate::health).min().orElse(0.0);
+        double maxHealth = candidates.stream().mapToDouble(TargetCandidate::health).max().orElse(minHealth);
+        double minDistance = candidates.stream().mapToDouble(TargetCandidate::distance).min().orElse(0.0);
+        double maxDistance = candidates.stream().mapToDouble(TargetCandidate::distance).max().orElse(minDistance);
+
+        return Comparator.<TargetCandidate>comparingDouble(candidate ->
+                        normalize(candidate.health(), minHealth, maxHealth)
+                                + normalize(candidate.distance(), minDistance, maxDistance))
+                .thenComparingDouble(TargetCandidate::distance)
+                .thenComparingDouble(TargetCandidate::health);
+    }
+
+    private double normalize(double value, double min, double max) {
+        double range = max - min;
+        return range <= 1.0E-6 ? 0.0 : (value - min) / range;
+    }
+
+    private record TargetCandidate(LivingEntity entity, double health, double distance) {
+    }
+
+    @Compile
+    private void updateVanillaRotation(LivingEntity target) {
+        if (target == null) return;
+
+        Vec3d targetPoint = resolveMultipoint(target, BestPoint.getNearestPoint(target), distance.getValue());
+        var rotation = new Rotation(RotationUtil.calculate(targetPoint));
+
+        RotationComponent.update(rotation, 360, 360, 360, 360, 0, 1, clientLook.getValue());
+    }
+
+    @Compile
+    private void updatePolarRotation(LivingEntity target, boolean isAttack, boolean check) {
+        if (target == null || mc.player == null || mc.world == null) return;
+
+        long currentTime = System.currentTimeMillis();
+        if (!polarLookingUp && currentTime - polarLastLookUpTime >= polarNextLookUpDelay) {
+            polarLookingUp = true;
+            polarLookUpStartTime = currentTime;
+            polarLookUpDuration = ThreadLocalRandom.current().nextInt(270, 390);
+            polarLastLookUpTime = currentTime;
+            polarNextLookUpDelay = ThreadLocalRandom.current().nextLong(10500L, 13200L);
+        }
+
+        boolean fastspeed = false;
+        if (polarLookingUp && currentTime - polarLookUpStartTime >= polarLookUpDuration) {
+            polarLookingUp = false;
+        }
+
+        if (currentTime - polarLookUpStartTime >= polarLookUpDuration + 60L) {
+            fastspeed = true;
+        }
+
+        boolean attackSnap = isAttack && getStrictDistance(target) < distance.getValue() && !check;
+        boolean exactHitSnap = attackSnap && polarCooldownTimer.finished(getPolarNightCooldown());
+        Vec3d aimPoint = getPolarAimPoint(target);
+        Vec3d directionVec = aimPoint.subtract(mc.player.getEyePos());
+        boolean playerGliding = mc.player.isGliding();
+        float targetYaw = (float) Math.toDegrees(Math.atan2(-directionVec.x, directionVec.z));
+        float baseYaw = playerGliding ? targetYaw : FreeLookComponent.getFreeYaw();
+        if (attackSnap) {
+            polarTick = randomValue(6.0f, 7.0f);
+        }
+
+        float fov = (float) calculateFovFromCamera(target);
+        float baseFov = 360.0f;
+        float yawChangeSpeed = randomValue(22.0f, 29.0f);
+        float randomAttackShift = 0.0f;
+        float waveA = (float) Math.cos(System.currentTimeMillis() / 40.0);
+        float waveB = (float) Math.sin(System.currentTimeMillis() / 70.0);
+
+        if (polarTick > 0.0f && Math.abs(fov) < baseFov) {
+            yawChangeSpeed = randomValue(90.0f, 120.0f);
+            baseYaw = targetYaw;
+            randomAttackShift = (waveA + waveB) * randomLerp(1.0f, 2.0f);
+            polarTick--;
+        }
+
+        float basePitch = (float) MathHelper.clamp(
+                -Math.toDegrees(Math.atan2(directionVec.y, Math.hypot(directionVec.x, directionVec.z))),
+                -90.0,
+                90.0
+        );
+        float yawJitter = exactHitSnap ? 0.0f : waveA * randomLerp(11.0f, 14.0f) + randomAttackShift;
+        float pitchJitter = exactHitSnap ? 0.0f : waveB * randomLerp(4.0f, 7.0f) + randomAttackShift;
+        if (attackSnap) {
+            polarLastAttackPitch = basePitch;
+        }
+
+        float finalPitch = !playerGliding && polarLookingUp ? -randomValue(85.0f, 90.0f) : basePitch;
+        Rotation newRotation = new Rotation(baseYaw + yawJitter, finalPitch + pitchJitter);
+        RotationComponent.update(
+                newRotation,
+                playerGliding ? 360.0f : (attackSnap ? 120.0f : yawChangeSpeed),
+                playerGliding ? 360.0f : (attackSnap ? 90.0f : (polarLookingUp ? randomLerp(120.0f, 170.0f) : (fastspeed ? randomLerp(120.0f, 170.0f) : randomLerp(6.0f, 8.0f)))),
+                25.0f,
+                25.0f,
+                0,
+                15,
+                false
+        );
+        lastYaw = newRotation.getYaw();
+        lastPitch = newRotation.getPitch();
+    }
+
+    @Compile
+    private Vec3d getPolarAimPoint(LivingEntity target) {
+        if (ElytraTargetTest.getInstance().shouldPredictIgnoringTurnaround(target)) {
+            Vec3d predicted = ElytraTargetTest.getInstance().predict(target);
+            double boxHeight = target.getBoundingBox().maxY - target.getBoundingBox().minY;
+            return new Vec3d(predicted.x, predicted.y + boxHeight * 0.5, predicted.z);
+        }
+
+        return getPolarBestVectorOnEntityBox(target.getBoundingBox());
+    }
+
+    @Compile
+    private double getStrictDistance(Entity entity) {
+        Vec3d eyePos = mc.player.getEyePos();
+        return getClosestVec(eyePos, entity.getBoundingBox()).subtract(eyePos).length();
+    }
+
+    @Compile
+    private Vec3d getClosestVec(Vec3d vec, Box box) {
+        return new Vec3d(
+                MathHelper.clamp(vec.x, box.minX, box.maxX),
+                MathHelper.clamp(vec.y, box.minY, box.maxY),
+                MathHelper.clamp(vec.z, box.minZ, box.maxZ)
+        );
+    }
+
+    @Compile
+    private double calculateFovFromCamera(LivingEntity target) {
+        Vec3d eyePos = mc.player.getCameraPosVec(mc.getRenderTickCounter().getTickDelta(false));
+        Vec3d vec = getPolarClosestTargetPoint(target).subtract(eyePos);
+        float rawYaw = MathHelper.wrapDegrees((float) (Math.toDegrees(Math.atan2(vec.z, vec.x)) - 90.0));
+        float rawPitch = (float) (-Math.toDegrees(Math.atan2(vec.y, Math.sqrt(vec.x * vec.x + vec.z * vec.z))));
+        float yawDelta = MathHelper.wrapDegrees(rawYaw - mc.player.getYaw());
+        float pitchDelta = rawPitch - mc.player.getPitch();
+        return Math.sqrt(yawDelta * yawDelta + pitchDelta * pitchDelta);
+    }
+
+    @Compile
+    private Vec3d getPolarClosestTargetPoint(Entity entity) {
+        float tickDelta = mc.getRenderTickCounter().getTickDelta(false);
+        return getClosestTargetPoint(mc.player.getCameraPosVec(tickDelta), entity, Math.min(entity.getWidth(), entity.getHeight()) / 4.0f);
+    }
+
+    @Compile
+    private Vec3d getClosestTargetPoint(Vec3d vec, Entity entity, float point) {
+        Box box = entity.getBoundingBox().expand(-point);
+        Vec3d closestPoint = getClosestVec(vec, box);
+        return closestPoint == null ? entity.getBoundingBox().getCenter() : closestPoint;
+    }
+
+    @Compile
+    private Vec3d getPolarBestVectorOnEntityBox(Box aabb) {
+        if (aabb == null) {
+            return mc.player.getEyePos();
+        }
+
+        double[] whh = new double[]{aabb.maxX - aabb.minX, aabb.maxY - aabb.minY, (aabb.maxY - aabb.minY) / 1.1f};
+        double[] xyz = new double[]{aabb.minX + whh[0] / 2.0, aabb.minY, aabb.minZ + whh[0] / 2.0};
+        double[] diffs = new double[]{mc.player.getY() - xyz[1], getDistanceXZ(xyz[0], xyz[2])};
+        double ddtn = clamp(quartOut((diffs[1] - whh[0] / 2.0) / (5.0 + whh[0] / 2.0)), 0.1, 0.95);
+        double pca = clamp(ddtn * ddtn, 0.0, 1.0);
+        double pitchPointHeight = clamp(whh[2] / 2.0 * pca + whh[2] / 2.0 * clamp(diffs[0] + pca, 0.0, 1.0), 0.0, whh[2]);
+        Vec3d defaultVec = new Vec3d(xyz[0], xyz[1] + pitchPointHeight, xyz[2]);
+
+        if (whh[1] <= 1.0) {
+            return defaultVec;
+        }
+
+        float factorDown = 1.0f - (float) Math.max(Math.min((diffs[1] - 2.0) / 3.0, 1.0), 0.0);
+        Vec3d toSortVec = new Vec3d(
+                mc.player.getX(),
+                mc.player.getY() + 0.6f + lerp(pitchPointHeight, pitchPointHeight / 2.5, factorDown),
+                mc.player.getZ()
+        );
+
+        List<Vec3d> normalVecs = entityBoxVec3dsAlternate(aabb);
+        if (normalVecs != null && normalVecs.size() > 1) {
+            normalVecs.sort(Comparator.comparing(vec3 -> vec3.distanceTo(toSortVec)));
+        }
+
+        return normalVecs != null && !normalVecs.isEmpty() ? normalVecs.getFirst() : defaultVec;
+    }
+
+    @Compile
+    private List<Vec3d> entityBoxVec3dsAlternate(Box aabb) {
+        List<Vec3d> vecs = new ArrayList<>();
+        double offsetXYZ = 0.01f;
+        int maxPointsCountXZ = 17;
+        int minPointsCountXZ = 5;
+        int maxPointsCountY = 24;
+        int minPointsCountY = 6;
+        aabb = aabb.offset(-offsetXYZ, -offsetXYZ, -offsetXYZ);
+        double[] whh = new double[]{aabb.maxX - aabb.minX, aabb.maxY - aabb.minY, (aabb.maxY - aabb.minY) / 1.05};
+        double[] xyz = new double[]{aabb.minX + whh[0] / 2.0, aabb.minY, aabb.minZ + whh[0] / 2.0};
+        double[] xyz1 = new double[]{aabb.minX, aabb.minY, aabb.minZ};
+        double[] xyz2 = new double[]{aabb.maxX, aabb.maxY, aabb.maxZ};
+        float sqrtWHH0CubeD2 = (float) Math.sqrt(whh[0] * whh[0] + whh[0] * whh[0] + whh[0] * whh[0]) / 2.0f;
+        float factorCount = (float) ((1.0 - Math.min(mc.player.getPos().distanceTo(new Vec3d(xyz[0], xyz[1], xyz[2])) / 5.0, 1.0))
+                * Math.min(mc.player.getPos().distanceTo(new Vec3d(xyz[0], mc.player.getY(), xyz[2])) / 0.6f, 1.0));
+        int pointsCountXZ = lerp(minPointsCountXZ, maxPointsCountXZ, factorCount);
+        int pointsCountY = lerp(minPointsCountY, maxPointsCountY, factorCount);
+        float scaleSeenCheck = 0.0f;
+
+        for (int xsI = 0; xsI < pointsCountXZ; xsI++) {
+            boolean edgeX = xsI == 0 || xsI == pointsCountXZ - 1;
+            double xs = lerp(xyz1[0], xyz2[0], xsI / (double) (pointsCountXZ - 1));
+            for (int zsI = 0; zsI < pointsCountXZ; zsI++) {
+                boolean edgeZ = zsI == 0 || zsI == pointsCountXZ - 1;
+                double zs = lerp(xyz1[2], xyz2[2], zsI / (double) (pointsCountXZ - 1));
+                for (int ysI = 0; ysI < pointsCountY; ysI++) {
+                    boolean edgeY = ysI == 0 || ysI == pointsCountY - 1;
+                    double ys = lerp(xyz1[1], xyz2[1], ysI / (double) (pointsCountY - 1));
+                    Vec3d vec = new Vec3d(xs, ys, zs);
+                    if ((edgeX || edgeZ || edgeY)
+                            && !(mc.player.getPos().distanceTo(vec.add(0.0, -mc.player.getStandingEyeHeight(), 0.0)) < sqrtWHH0CubeD2)
+                            && localSeen(vec, scaleSeenCheck)) {
+                        vecs.add(vec);
+                    }
+                }
+            }
+        }
+
+        return vecs;
+    }
+
+    @Compile
+    private boolean localSeen(Vec3d xyz, float scale) {
+        return scale == 0.0f
+                ? seenOnce(xyz.x, xyz.y, xyz.z)
+                : seenOnce(xyz.x, xyz.y, xyz.z)
+                && seenOnce(xyz.x, xyz.y + scale, xyz.z)
+                && seenOnce(xyz.x, xyz.y - scale, xyz.z)
+                && seenOnce(xyz.x + scale, xyz.y, xyz.z)
+                && seenOnce(xyz.x - scale, xyz.y, xyz.z)
+                && seenOnce(xyz.x, xyz.y, xyz.z + scale)
+                && seenOnce(xyz.x, xyz.y, xyz.z - scale);
+    }
+
+    @Compile
+    private boolean seenOnce(double x, double y, double z) {
+        return mc.world != null && mc.world.raycast(new RaycastContext(
+                mc.player.getEyePos(),
+                new Vec3d(x, y, z),
+                RaycastContext.ShapeType.COLLIDER,
+                RaycastContext.FluidHandling.NONE,
+                mc.player
+        )).getType() != HitResult.Type.BLOCK;
+    }
+
+    @Compile
+    private double getDistanceXZ(double x, double z) {
+        double dx = mc.player.getX() - x;
+        double dz = mc.player.getZ() - z;
+        return MathHelper.sqrt((float) (dx * dx + dz * dz));
+    }
+
+    @Compile
+    private double quartOut(double value) {
+        value = clamp(value, 0.0, 1.0);
+        return 1.0 - Math.pow(1.0 - value, 4.0);
+    }
+
+    @Compile
+    private float randomValue(float min, float max) {
+        return min + ThreadLocalRandom.current().nextFloat() * (max - min);
+    }
+
+    @Compile
+    private float randomLerp(float min, float max) {
+        return min + ThreadLocalRandom.current().nextFloat() * (max - min);
+    }
+
+    @Compile

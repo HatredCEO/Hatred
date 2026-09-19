@@ -1,0 +1,2 @@
+Summary for run/mods/IAS-Fabric-1.21.4-9.0.4.jar
+Decompiled with CFR 0.152

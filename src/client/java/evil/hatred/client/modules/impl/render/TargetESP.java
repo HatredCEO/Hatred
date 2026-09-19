@@ -1,0 +1,861 @@
+package evil.hatred.client.modules.impl.render;
+
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.systems.RenderSystem;
+import evil.hatred.api.event.EventListener;
+import evil.hatred.api.event.Listener;
+import evil.hatred.api.event.events.render.Render3DEvent;
+import evil.hatred.api.module.Category;
+import evil.hatred.api.module.Module;
+import evil.hatred.api.module.ModuleRegister;
+import evil.hatred.api.module.setting.ModeSetting;
+import evil.hatred.client.modules.impl.combat.KillAura;
+import net.minecraft.client.gl.ShaderProgramKeys;
+import net.minecraft.client.render.BufferBuilder;
+import net.minecraft.client.render.BufferRenderer;
+import net.minecraft.client.render.Camera;
+import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.VertexFormat;
+import net.minecraft.client.render.VertexFormats;
+import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.decoration.ArmorStandEntity;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.RotationAxis;
+import net.minecraft.util.math.Vec3d;
+import org.joml.Matrix4f;
+import org.lwjgl.opengl.GL11;
+
+import java.awt.Color;
+import java.util.ArrayList;
+import java.util.Iterator;
+
+@ModuleRegister(name = "TargetESP", category = Category.RENDER)
+public final class TargetESP extends Module {
+    private static final TargetESP INSTANCE = new TargetESP();
+
+    private static final String MARKER = "Marker";
+    private static final String FIRE = "Fire";
+    private static final String CIRCLE = "Circle";
+    private static final String PRIZRAKI = "Prizraki";
+    private static final String CUBES = "Cubes";
+    private static final String CRYSTALS = "Crystals";
+    private static final String CRYSTALS2 = "Crystals2";
+    private static final String GARLANDS = "Garlands";
+    private static final String TYPE_3 = "Type 3";
+    private static final String TYPE_4 = "Type 4";
+    private static final Identifier FIRE_TEXTURE = Identifier.of("hatred", "images/targetesps/fire.png");
+    private static final Identifier BLOOM_TEXTURE = Identifier.of("hatred", "images/targetesps/bloom.png");
+    private static final int CUBES_PARTICLES_PER_SPAWN = 1;
+    private static final float CUBES_SPAWN_INTERVAL = 0.017F;
+    private static final float PRIZRAKI_SPEED = 1.0F;
+    private static final float PRIZRAKI_SIZE = 0.4F;
+    private static final int GARLAND_LIGHTS = 30;
+    private static final int GARLAND_SPIRALS = 3;
+
+    private static float rotationAngle;
+    private static float rotationSpeed;
+    private static boolean reversing;
+    private static long lastUpdateTime = System.currentTimeMillis();
+    private static long lastPrizrakTime = System.currentTimeMillis();
+
+    private final ModeSetting espMode = new ModeSetting("TargetEsp").value(MARKER)
+            .values(MARKER, FIRE, CIRCLE, PRIZRAKI, CUBES, CRYSTALS, CRYSTALS2, GARLANDS);
+    private final ModeSetting markerMode = new ModeSetting("MarketMode").value(TYPE_3).values(TYPE_3, TYPE_4)
+            .setVisible(() -> this.espMode.is(MARKER));
+    private final ArrayList<Particle> particles = new ArrayList<>();
+    private float spawnAccumulator;
+    private long lastCubeTime;
+    private Entity cubeParticleTarget;
+
+    private TargetESP() {
+        this.addSettings(this.espMode, this.markerMode);
+    }
+
+    @Override
+    public void onEvent() {
+        EventListener renderEvent = Render3DEvent.getInstance().subscribe(new Listener<Render3DEvent.Data>(this::onRender3D));
+        this.addEvents(renderEvent);
+    }
+
+    private void onRender3D(Render3DEvent.Data event) {
+        Entity target = this.getTarget();
+        if (target == null || target == mc.player || target instanceof ArmorStandEntity) {
+            this.resetPolyakState();
+            return;
+        }
+
+        if (this.espMode.is(FIRE)) {
+            this.renderFire(target, event.matrixStack(), event.partialTicks());
+        } else if (this.espMode.is(CIRCLE)) {
+            this.renderCircle(target, event.matrixStack(), event.partialTicks());
+        } else if (this.espMode.is(PRIZRAKI)) {
+            this.renderPrizraki((LivingEntity) target, event.matrixStack(), event.partialTicks());
+        } else if (this.espMode.is(CUBES)) {
+            this.renderCubes((LivingEntity) target, event.matrixStack(), event.partialTicks());
+        } else if (this.espMode.is(CRYSTALS)) {
+            this.renderCrystals((LivingEntity) target, event.matrixStack(), event.partialTicks(), false);
+        } else if (this.espMode.is(CRYSTALS2)) {
+            this.renderCrystals((LivingEntity) target, event.matrixStack(), event.partialTicks(), true);
+        } else if (this.espMode.is(GARLANDS)) {
+            this.renderGarlands((LivingEntity) target, event.matrixStack(), event.partialTicks());
+        } else {
+            this.renderMarker(target, event.matrixStack(), event.partialTicks());
+        }
+    }
+
+    private Entity getTarget() {
+        KillAura aura = KillAura.getInstance();
+        LivingEntity target = aura.getTarget();
+        if (!aura.isEnabled() || target == null || !target.isAlive() || target.isRemoved()) {
+            return null;
+        }
+        return target;
+    }
+
+    private void renderMarker(Entity target, MatrixStack matrices, float tickDelta) {
+        Camera camera = mc.gameRenderer.getCamera();
+        Box hitBox = target.getBoundingBox();
+        Vec3d targetPos = this.lerpedPos(target, tickDelta).subtract(camera.getPos());
+        double x = targetPos.x;
+        double y = targetPos.y + (hitBox.maxY - hitBox.minY) / 2.0;
+        double z = targetPos.z;
+
+        RenderSystem.disableDepthTest();
+        RenderSystem.disableCull();
+        matrices.push();
+        matrices.translate(x, y, z);
+        matrices.multiply(camera.getRotation());
+        matrices.scale(0.6F, 0.6F, 0.6F);
+        tickRotation();
+        matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(rotationAngle));
+
+        RenderSystem.enableBlend();
+        RenderSystem.blendFunc(GlStateManager.SrcFactor.SRC_ALPHA, GlStateManager.DstFactor.ONE);
+        RenderSystem.setShaderTexture(0, this.markerTexture());
+        RenderSystem.setShader(ShaderProgramKeys.POSITION_TEX_COLOR);
+        matrices.translate(-0.75F, -0.75F, -0.01F);
+
+        Matrix4f matrix = matrices.peek().getPositionMatrix();
+        BufferBuilder buffer = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
+        int color = this.themeColor().getRGB();
+        buffer.vertex(matrix, 0.0F, 1.5F, 0.0F).texture(0.0F, 1.0F).color(color);
+        buffer.vertex(matrix, 1.5F, 1.5F, 0.0F).texture(1.0F, 1.0F).color(color);
+        buffer.vertex(matrix, 1.5F, 0.0F, 0.0F).texture(1.0F, 0.0F).color(color);
+        buffer.vertex(matrix, 0.0F, 0.0F, 0.0F).texture(0.0F, 0.0F).color(color);
+        BufferRenderer.drawWithGlobalProgram(buffer.end());
+
+        RenderSystem.enableCull();
+        RenderSystem.enableDepthTest();
+        RenderSystem.blendFunc(GlStateManager.SrcFactor.SRC_ALPHA, GlStateManager.DstFactor.ONE_MINUS_SRC_ALPHA);
+        RenderSystem.disableBlend();
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        matrices.pop();
+    }
+
+    private void renderCircle(Entity target, MatrixStack matrices, float tickDelta) {
+        Camera camera = mc.gameRenderer.getCamera();
+        Vec3d targetPos = this.lerpedPos(target, tickDelta).subtract(camera.getPos());
+        float height = target.getHeight() + 0.1F;
+        double duration = 2500.0;
+        double elapsed = System.currentTimeMillis() % duration;
+        boolean side = elapsed > duration / 2.0;
+        double progress = elapsed / (duration / 2.0);
+        if (side) {
+            progress -= 1.0;
+        } else {
+            progress = 1.0 - progress;
+        }
+
+        progress = progress < 0.5
+                ? 2.0 * progress * progress
+                : 1.0 - Math.pow(-2.0 * progress + 2.0, 2.0) / 2.0;
+        double eased = height / 1.5F * (progress > 0.5 ? 1.0 - progress : progress) * (side ? -1.0 : 1.0);
+
+        matrices.push();
+        matrices.translate(targetPos.x, targetPos.y, targetPos.z);
+        RenderSystem.enableBlend();
+        RenderSystem.blendFunc(GlStateManager.SrcFactor.SRC_ALPHA, GlStateManager.DstFactor.ONE);
+        RenderSystem.disableCull();
+
+        boolean visible = mc.player != null && mc.player.canSee(target);
+        if (visible) {
+            RenderSystem.enableDepthTest();
+            RenderSystem.depthMask(false);
+        } else {
+            RenderSystem.disableDepthTest();
+        }
+
+        GL11.glEnable(GL11.GL_LINE_SMOOTH);
+        GL11.glHint(GL11.GL_LINE_SMOOTH_HINT, GL11.GL_NICEST);
+        Color themeColor = this.themeColor();
+        int bloomColor = themeColor.getRGB();
+        int coreColor = new Color(themeColor.getRed(), themeColor.getGreen(), themeColor.getBlue(), 1).getRGB();
+        RenderSystem.setShader(ShaderProgramKeys.POSITION_COLOR);
+        Matrix4f matrix = matrices.peek().getPositionMatrix();
+        BufferBuilder buffer = Tessellator.getInstance().begin(VertexFormat.DrawMode.TRIANGLE_STRIP, VertexFormats.POSITION_COLOR);
+
+        for (int i = 0; i <= 360; i++) {
+            double angle = Math.toRadians(i);
+            float x = (float) (Math.cos(angle) * target.getWidth());
+            float z = (float) (Math.sin(angle) * target.getWidth());
+            buffer.vertex(matrix, x, (float) (height * progress + eased), z).color(coreColor);
+            buffer.vertex(matrix, x, (float) (height * progress), z).color(bloomColor);
+        }
+        BufferRenderer.drawWithGlobalProgram(buffer.end());
+
+        buffer = Tessellator.getInstance().begin(VertexFormat.DrawMode.DEBUG_LINE_STRIP, VertexFormats.POSITION_COLOR);
+        for (int i = 0; i <= 360; i++) {
+            double angle = Math.toRadians(i);
+            float x = (float) (Math.cos(angle) * target.getWidth());
+            float z = (float) (Math.sin(angle) * target.getWidth());
+            buffer.vertex(matrix, x, (float) (height * progress), z).color(bloomColor);
+        }
+        BufferRenderer.drawWithGlobalProgram(buffer.end());
+
+        GL11.glDisable(GL11.GL_LINE_SMOOTH);
+        RenderSystem.enableCull();
+        if (visible) {
+            RenderSystem.depthMask(true);
+        }
+        RenderSystem.enableDepthTest();
+        RenderSystem.disableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        matrices.pop();
+    }
+
+    private void renderFire(Entity target, MatrixStack matrices, float tickDelta) {
+        Camera camera = mc.gameRenderer.getCamera();
+        Vec3d targetPos = this.lerpedPos(target, tickDelta).subtract(camera.getPos());
+        float age = target.age + tickDelta;
+
+        RenderSystem.enableBlend();
+        RenderSystem.blendFunc(GlStateManager.SrcFactor.SRC_ALPHA, GlStateManager.DstFactor.ONE);
+        RenderSystem.setShaderTexture(0, FIRE_TEXTURE);
+        RenderSystem.setShader(ShaderProgramKeys.POSITION_TEX_COLOR);
+
+        boolean visible = mc.player != null && mc.player.canSee(target);
+        if (visible) {
+            RenderSystem.enableDepthTest();
+            RenderSystem.depthMask(false);
+        } else {
+            RenderSystem.disableDepthTest();
+        }
+
+        BufferBuilder buffer = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
+        float ageMultiplier = age * 2.5F;
+        Color themeColor = this.themeColor();
+
+        for (int j = 0; j < 3; j++) {
+            float jOffset = j * 120.0F;
+            float jMultiplier = j + 1.0F;
+            for (int i = 0; i <= 14; i++) {
+                float iFloat = i;
+                double radians = Math.toRadians(((iFloat / 1.5F + age) * 8.0F + jOffset) % 2880.0F);
+                double sinQuad = Math.sin(Math.toRadians(ageMultiplier + i * jMultiplier) * 3.0) / 1.8;
+                float offset = iFloat / 14.0F;
+                float scale = 0.3F;
+                int color = this.applyOpacity(themeColor.getRGB(), offset);
+                double ghostX = targetPos.x + Math.cos(radians) * target.getWidth();
+                double ghostY = targetPos.y + 1.0 + sinQuad;
+                double ghostZ = targetPos.z + Math.sin(radians) * target.getWidth();
+
+                matrices.push();
+                matrices.translate(ghostX, ghostY, ghostZ);
+                matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-camera.getYaw()));
+                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(camera.getPitch()));
+                Matrix4f matrix = matrices.peek().getPositionMatrix();
+                buffer.vertex(matrix, -scale, scale, 0.0F).texture(0.0F, 1.0F).color(color);
+                buffer.vertex(matrix, scale, scale, 0.0F).texture(1.0F, 1.0F).color(color);
+                buffer.vertex(matrix, scale, -scale, 0.0F).texture(1.0F, 0.0F).color(color);
+                buffer.vertex(matrix, -scale, -scale, 0.0F).texture(0.0F, 0.0F).color(color);
+                matrices.pop();
+            }
+        }
+
+        BufferRenderer.drawWithGlobalProgram(buffer.end());
+        if (visible) {
+            RenderSystem.depthMask(true);
+        }
+        RenderSystem.enableDepthTest();
+        RenderSystem.disableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+    }
+
+    private void renderGarlands(LivingEntity target, MatrixStack matrices, float tickDelta) {
+        float animation = 1.0F;
+        Camera camera = mc.gameRenderer.getCamera();
+        Vec3d targetPos = this.lerpedPos(target, tickDelta).subtract(camera.getPos());
+        float height = target.getHeight();
+        float radius = target.getWidth() * 1.2F;
+        float offset = (System.currentTimeMillis() % 4000L) / 4000.0F * 360.0F;
+
+        matrices.push();
+        matrices.translate(targetPos.x, targetPos.y, targetPos.z);
+
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.disableCull();
+        RenderSystem.disableDepthTest();
+        RenderSystem.depthMask(false);
+        RenderSystem.setShader(ShaderProgramKeys.POSITION_TEX_COLOR);
+        RenderSystem.setShaderTexture(0, BLOOM_TEXTURE);
+        RenderSystem.blendFunc(GlStateManager.SrcFactor.SRC_ALPHA, GlStateManager.DstFactor.ONE);
+
+        BufferBuilder bulbBuffer = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
+        float size = 0.15F * easeOutCubic(animation);
+        for (int i = 0; i <= GARLAND_LIGHTS; i++) {
+            float progress = i / (float) GARLAND_LIGHTS;
+            float angle = (float) Math.toRadians(offset + progress * 360.0F * GARLAND_SPIRALS);
+            float currentRadius = radius * (1.0F - progress * 0.6F);
+            float x = (float) Math.cos(angle) * currentRadius;
+            float z = (float) Math.sin(angle) * currentRadius;
+            float y = progress * height;
+            float twinkle = (float) Math.sin(System.currentTimeMillis() / 100.0 + i) * 0.2F + 0.8F;
+            int color = this.applyOpacity(this.getFestiveColor(i), animation * twinkle);
+
+            this.drawBillboard(bulbBuffer, matrices, x, y, z, size, camera.getYaw(), camera.getPitch(), color);
+        }
+        BufferRenderer.drawWithGlobalProgram(bulbBuffer.end());
+
+        matrices.pop();
+        this.restoreBloomState();
+    }
+
+    private void renderPrizraki(LivingEntity target, MatrixStack matrices, float tickDelta) {
+        Camera camera = mc.gameRenderer.getCamera();
+        Vec3d camPos = camera.getPos();
+        Vec3d targetPos = this.lerpedPos(target, tickDelta);
+        double rx = targetPos.x - camPos.x + 0.2;
+        double ry = targetPos.y - camPos.y + 0.38 + target.getHeight() / 2.0;
+        double rz = targetPos.z - camPos.z;
+        double radius = 0.4 + target.getWidth() / 2.0;
+        float speed = 30.0F / PRIZRAKI_SPEED;
+        double distance = 6.0;
+        int length = 34;
+        long now = System.currentTimeMillis();
+        Color color = this.themeColor();
+        float r = color.getRed() / 255.0F;
+        float g = color.getGreen() / 255.0F;
+        float b = color.getBlue() / 255.0F;
+
+        RenderSystem.setShader(ShaderProgramKeys.POSITION_TEX_COLOR);
+        RenderSystem.setShaderTexture(0, BLOOM_TEXTURE);
+        RenderSystem.enableBlend();
+        RenderSystem.blendFunc(GlStateManager.SrcFactor.SRC_ALPHA, GlStateManager.DstFactor.ONE);
+        RenderSystem.disableCull();
+        RenderSystem.disableDepthTest();
+        RenderSystem.depthMask(false);
+
+        BufferBuilder buffer = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
+        for (int trail = 0; trail < 3; trail++) {
+            for (int i = 0; i < length; i++) {
+                double angle = 0.05F * (now - lastPrizrakTime - i * distance) / speed;
+                double s = Math.sin(angle * Math.PI) * radius;
+                double c = Math.cos(angle * Math.PI) * radius;
+                double o = trail == 0 ? Math.cos(angle * Math.PI) * radius : Math.sin(angle * Math.PI) * radius;
+                float t = i / (float) (length - 1);
+                float currentSize = PRIZRAKI_SIZE * (1.0F - t * 0.5F);
+                float alpha = 1.0F - t * 0.9F;
+                double px = rx + (trail == 1 ? -s : s);
+                double py = ry + o;
+                double pz = rz + (trail == 2 ? c : -c);
+                float cr = Math.min(1.0F, r * 1.5F);
+                float cg = Math.min(1.0F, g * 1.5F);
+                float cb = Math.min(1.0F, b * 1.5F);
+
+                this.putBloomQuad(buffer, matrices, px, py, pz, currentSize * 0.6F, r, g, b, alpha * 0.15F, camera);
+                this.putBloomQuad(buffer, matrices, px, py, pz, currentSize * 0.35F, r, g, b, alpha * 0.35F, camera);
+                this.putBloomQuad(buffer, matrices, px, py, pz, currentSize * 0.15F, cr, cg, cb, alpha, camera);
+            }
+        }
+
+        BufferRenderer.drawWithGlobalProgram(buffer.end());
+        this.restoreBloomState();
+    }
+
+    private void renderCrystals(LivingEntity target, MatrixStack matrices, float tickDelta, boolean sharp) {
+        if (mc.player == null) {
+            return;
+        }
+
+        Camera camera = mc.gameRenderer.getCamera();
+        Vec3d camPos = camera.getPos();
+        Vec3d targetPos = this.lerpedPos(target, tickDelta);
+        float time = (mc.player.age + tickDelta) * 6.0F;
+        float entityHeight = target.getHeight();
+        float halfWidth = target.getWidth() * 0.5F;
+        Color color = this.themeColor();
+        float r = Math.min(1.0F, color.getRed() / 255.0F * 1.3F);
+        float g = Math.min(1.0F, color.getGreen() / 255.0F * 1.3F);
+        float b = Math.min(1.0F, color.getBlue() / 255.0F * 1.3F);
+
+        matrices.push();
+        matrices.translate(targetPos.x - camPos.x, targetPos.y - camPos.y, targetPos.z - camPos.z);
+
+        int crystalCount = 18;
+        float pelvisY = entityHeight * 0.35F;
+        float torsoY = entityHeight * 0.55F;
+        float neckY = entityHeight * 0.74F;
+
+        RenderSystem.setShader(ShaderProgramKeys.POSITION_COLOR);
+        RenderSystem.enableBlend();
+        RenderSystem.disableCull();
+        RenderSystem.disableDepthTest();
+        RenderSystem.depthMask(false);
+        RenderSystem.blendFunc(GlStateManager.SrcFactor.SRC_ALPHA, GlStateManager.DstFactor.ONE_MINUS_SRC_ALPHA);
+
+        BufferBuilder crystalBuffer = Tessellator.getInstance().begin(VertexFormat.DrawMode.TRIANGLES, VertexFormats.POSITION_COLOR);
+        for (int i = 0; i < crystalCount; i++) {
+            float s1 = (float) Math.sin(i * 1.7F + 0.3F) * 0.5F + 0.5F;
+            float s2 = (float) Math.cos(i * 2.3F + 0.7F) * 0.5F + 0.5F;
+            float s3 = (float) Math.sin(i * 3.1F + 1.1F) * 0.5F + 0.5F;
+            float angle = time + i * (360.0F / crystalCount) + s1 * 12.0F;
+            float radius = halfWidth + 0.25F + s3 * 0.15F;
+            float cx = radius * (float) Math.cos(Math.toRadians(angle));
+            float cz = radius * (float) Math.sin(Math.toRadians(angle));
+            float cy = s2 * entityHeight;
+            float lookY = this.getCrystalLookY(cy, entityHeight, pelvisY, torsoY, neckY);
+            float dx = -cx;
+            float dy = lookY - cy;
+            float dz = -cz;
+            float yaw = (float) Math.toDegrees(Math.atan2(dz, dx));
+            float pitch = (float) Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
+
+            this.drawCrystalShape(crystalBuffer, matrices, cx, cy, cz, 0.18F, yaw, pitch,
+                    (int) (r * 255.0F), (int) (g * 255.0F), (int) (b * 255.0F), 200, sharp);
+        }
+        BufferRenderer.drawWithGlobalProgram(crystalBuffer.end());
+
+        RenderSystem.setShader(ShaderProgramKeys.POSITION_TEX_COLOR);
+        RenderSystem.setShaderTexture(0, BLOOM_TEXTURE);
+        RenderSystem.blendFunc(GlStateManager.SrcFactor.SRC_ALPHA, GlStateManager.DstFactor.ONE);
+
+        BufferBuilder glowBuffer = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
+        for (int i = 0; i < crystalCount; i++) {
+            float s1 = (float) Math.sin(i * 1.7F + 0.3F) * 0.5F + 0.5F;
+            float s2 = (float) Math.cos(i * 2.3F + 0.7F) * 0.5F + 0.5F;
+            float s3 = (float) Math.sin(i * 3.1F + 1.1F) * 0.5F + 0.5F;
+            float angle = time + i * (360.0F / crystalCount) + s1 * 12.0F;
+            float radius = halfWidth + 0.25F + s3 * 0.15F;
+            float cx = radius * (float) Math.cos(Math.toRadians(angle));
+            float cz = radius * (float) Math.sin(Math.toRadians(angle));
+            float cy = s2 * entityHeight;
+
+            this.putBloomQuad(glowBuffer, matrices, cx, cy, cz, 0.99F, r, g, b, 0.15F, camera);
+            this.putBloomQuad(glowBuffer, matrices, cx, cy, cz, 0.63F, r, g, b, 0.25F, camera);
+        }
+        BufferRenderer.drawWithGlobalProgram(glowBuffer.end());
+        matrices.pop();
+        this.restoreBloomState();
+    }
+
+    private void renderCubes(LivingEntity target, MatrixStack matrices, float tickDelta) {
+        if (this.cubeParticleTarget != target) {
+            this.particles.clear();
+            this.spawnAccumulator = 0.0F;
+            this.lastCubeTime = 0L;
+            this.cubeParticleTarget = target;
+        }
+
+        Camera camera = mc.gameRenderer.getCamera();
+        long now = System.currentTimeMillis();
+        if (this.lastCubeTime == 0L) {
+            this.lastCubeTime = now;
+        }
+        float dt = Math.min((now - this.lastCubeTime) / 1000.0F, 0.1F);
+        this.lastCubeTime = now;
+
+        this.spawnAccumulator += dt;
+        while (this.spawnAccumulator >= CUBES_SPAWN_INTERVAL) {
+            this.spawnAccumulator -= CUBES_SPAWN_INTERVAL;
+            for (int i = 0; i < CUBES_PARTICLES_PER_SPAWN; i++) {
+                double angle = Math.random() * 360.0;
+                double px = Math.cos(Math.toRadians(angle)) * 0.7;
+                double py = random(0.04, 0.2);
+                double pz = Math.sin(Math.toRadians(angle)) * 0.7;
+                this.particles.add(new Particle(target, px, py, pz));
+            }
+        }
+
+        Iterator<Particle> iterator = this.particles.iterator();
+        ArrayList<Particle> toRender = new ArrayList<>();
+        while (iterator.hasNext()) {
+            Particle particle = iterator.next();
+            particle.update(dt);
+            if (now - particle.time > 1000L) {
+                iterator.remove();
+            } else {
+                toRender.add(particle);
+            }
+        }
+
+        int color = this.themeColor().getRGB();
+        for (Particle particle : toRender) {
+            particle.renderCube(matrices, camera, color, tickDelta);
+        }
+
+        if (toRender.isEmpty()) {
+            return;
+        }
+
+        RenderSystem.setShader(ShaderProgramKeys.POSITION_TEX_COLOR);
+        RenderSystem.setShaderTexture(0, BLOOM_TEXTURE);
+        RenderSystem.enableBlend();
+        RenderSystem.blendFunc(GlStateManager.SrcFactor.SRC_ALPHA, GlStateManager.DstFactor.ONE);
+        RenderSystem.disableCull();
+        RenderSystem.enableDepthTest();
+        RenderSystem.depthMask(false);
+
+        BufferBuilder buffer = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
+        boolean hasBloom = false;
+        for (Particle particle : toRender) {
+            if (particle.renderBloom(buffer, matrices, camera, color, tickDelta)) {
+                hasBloom = true;
+            }
+        }
+
+        if (!hasBloom) {
+            this.restoreBloomState();
+            return;
+        }
+        BufferRenderer.drawWithGlobalProgram(buffer.end());
+        this.restoreBloomState();
+    }
+
+    private Identifier markerTexture() {
+        return Identifier.of("hatred", "images/targetesps/" + this.markerFileName());
+    }
+
+    private String markerFileName() {
+        return switch (this.markerMode.getValue()) {
+            case TYPE_4 -> "targetesp4.png";
+            default -> "targetesp3.png";
+        };
+    }
+
+    private Vec3d lerpedPos(Entity entity, float tickDelta) {
+        double x = MathHelper.lerp(tickDelta, entity.lastRenderX, entity.getX());
+        double y = MathHelper.lerp(tickDelta, entity.lastRenderY, entity.getY());
+        double z = MathHelper.lerp(tickDelta, entity.lastRenderZ, entity.getZ());
+        return new Vec3d(x, y, z);
+    }
+
+    private Color themeColor() {
+        return Themes.getAccentColor(255);
+    }
+
+    private int applyOpacity(int color, float opacity) {
+        opacity = MathHelper.clamp(opacity, 0.0F, 1.0F);
+        Color base = new Color(color, true);
+        return new Color(base.getRed(), base.getGreen(), base.getBlue(), (int) (base.getAlpha() * opacity)).getRGB();
+    }
+
+    private void drawBillboard(BufferBuilder buffer, MatrixStack matrices, float x, float y, float z,
+                               float scale, float yaw, float pitch, int color) {
+        matrices.push();
+        matrices.translate(x, y, z);
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-yaw));
+        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(pitch));
+
+        Matrix4f matrix = matrices.peek().getPositionMatrix();
+        buffer.vertex(matrix, -scale, -scale, 0.0F).texture(0.0F, 0.0F).color(color);
+        buffer.vertex(matrix, -scale, scale, 0.0F).texture(0.0F, 1.0F).color(color);
+        buffer.vertex(matrix, scale, scale, 0.0F).texture(1.0F, 1.0F).color(color);
+        buffer.vertex(matrix, scale, -scale, 0.0F).texture(1.0F, 0.0F).color(color);
+        matrices.pop();
+    }
+
+    private int getFestiveColor(int index) {
+        return switch (index % 4) {
+            case 0 -> 0xFFFF0000;
+            case 1 -> 0xFFFFD700;
+            case 2 -> 0xFF00FF00;
+            case 3 -> 0xFF00BFFF;
+            default -> 0xFFFFFFFF;
+        };
+    }
+
+    private void putBloomQuad(BufferBuilder buffer, MatrixStack matrices, double x, double y, double z,
+                              float scale, float r, float g, float b, float alpha, Camera camera) {
+        if (alpha <= 0.001F || scale <= 0.0001F) {
+            return;
+        }
+
+        matrices.push();
+        matrices.translate(x, y, z);
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-camera.getYaw()));
+        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(camera.getPitch()));
+        matrices.scale(scale, scale, scale);
+
+        Matrix4f matrix = matrices.peek().getPositionMatrix();
+        int red = (int) (MathHelper.clamp(r, 0.0F, 1.0F) * 255.0F);
+        int green = (int) (MathHelper.clamp(g, 0.0F, 1.0F) * 255.0F);
+        int blue = (int) (MathHelper.clamp(b, 0.0F, 1.0F) * 255.0F);
+        int a = (int) (MathHelper.clamp(alpha, 0.0F, 1.0F) * 255.0F);
+
+        buffer.vertex(matrix, -0.5F, 0.5F, 0.0F).texture(0.0F, 1.0F).color(red, green, blue, a);
+        buffer.vertex(matrix, 0.5F, 0.5F, 0.0F).texture(1.0F, 1.0F).color(red, green, blue, a);
+        buffer.vertex(matrix, 0.5F, -0.5F, 0.0F).texture(1.0F, 0.0F).color(red, green, blue, a);
+        buffer.vertex(matrix, -0.5F, -0.5F, 0.0F).texture(0.0F, 0.0F).color(red, green, blue, a);
+        matrices.pop();
+    }
+
+    private void drawCrystalShape(BufferBuilder buffer, MatrixStack matrices, float x, float y, float z,
+                                  float scale, float yaw, float pitch, int r, int g, int b, int a, boolean sharp) {
+        matrices.push();
+        matrices.translate(x, y, z);
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-yaw));
+        matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(pitch));
+        matrices.scale(scale, scale, scale);
+
+        Matrix4f matrix = matrices.peek().getPositionMatrix();
+        float width = sharp ? 0.35F : 0.7F;
+        float height = sharp ? 1.2F : 1.0F;
+
+        this.triangle(buffer, matrix, height, 0.0F, 0.0F, 0.0F, width, 0.0F, 0.0F, 0.0F, width, r, g, b, a);
+        this.triangle(buffer, matrix, height, 0.0F, 0.0F, 0.0F, 0.0F, width, 0.0F, -width, 0.0F, r, g, b, a);
+        this.triangle(buffer, matrix, height, 0.0F, 0.0F, 0.0F, -width, 0.0F, 0.0F, 0.0F, -width, r, g, b, a);
+        this.triangle(buffer, matrix, height, 0.0F, 0.0F, 0.0F, 0.0F, -width, 0.0F, width, 0.0F, r, g, b, a);
+        this.triangle(buffer, matrix, -height, 0.0F, 0.0F, 0.0F, width, 0.0F, 0.0F, 0.0F, width, r, g, b, a);
+        this.triangle(buffer, matrix, -height, 0.0F, 0.0F, 0.0F, 0.0F, width, 0.0F, -width, 0.0F, r, g, b, a);
+        this.triangle(buffer, matrix, -height, 0.0F, 0.0F, 0.0F, -width, 0.0F, 0.0F, 0.0F, -width, r, g, b, a);
+        this.triangle(buffer, matrix, -height, 0.0F, 0.0F, 0.0F, 0.0F, -width, 0.0F, width, 0.0F, r, g, b, a);
+        matrices.pop();
+    }
+
+    private void triangle(BufferBuilder buffer, Matrix4f matrix,
+                          float x1, float y1, float z1,
+                          float x2, float y2, float z2,
+                          float x3, float y3, float z3,
+                          int r, int g, int b, int a) {
+        buffer.vertex(matrix, x1, y1, z1).color(r, g, b, a);
+        buffer.vertex(matrix, x2, y2, z2).color(r, g, b, a);
+        buffer.vertex(matrix, x3, y3, z3).color(r, g, b, a);
+    }
+
+    private float getCrystalLookY(float crystalY, float height, float pelvis, float torso, float neck) {
+        float normalized = crystalY / height;
+        if (normalized < 0.33F) {
+            return pelvis;
+        }
+        return normalized < 0.6F ? torso : neck;
+    }
+
+    private void resetPolyakState() {
+        this.lastCubeTime = 0L;
+        this.spawnAccumulator = 0.0F;
+        this.cubeParticleTarget = null;
+        this.particles.clear();
+    }
+
+    private void restoreBloomState() {
+        RenderSystem.enableDepthTest();
+        RenderSystem.depthMask(true);
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.disableBlend();
+        RenderSystem.enableCull();
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+    }
+
+    private static double random(double min, double max) {
+        return min + Math.random() * (max - min);
+    }
+
+    private static float easeOutCubic(float t) {
+        float value = MathHelper.clamp(t, 0.0F, 1.0F);
+        float inverted = 1.0F - value;
+        return 1.0F - inverted * inverted * inverted;
+    }
+
+    private static int withAlpha(int color, int alpha) {
+        Color base = new Color(color, true);
+        return new Color(base.getRed(), base.getGreen(), base.getBlue(), MathHelper.clamp(alpha, 0, 255)).getRGB();
+    }
+
+    private static float red(int color) {
+        return new Color(color, true).getRed() / 255.0F;
+    }
+
+    private static float green(int color) {
+        return new Color(color, true).getGreen() / 255.0F;
+    }
+
+    private static float blue(int color) {
+        return new Color(color, true).getBlue() / 255.0F;
+    }
+
+    private static float alpha(int color) {
+        return new Color(color, true).getAlpha() / 255.0F;
+    }
+
+    private static void tickRotation() {
+        long currentTime = System.currentTimeMillis();
+        long deltaTime = currentTime - lastUpdateTime;
+        float deltaSeconds = deltaTime * 0.2F;
+        if (!reversing) {
+            rotationSpeed += 0.02F * deltaSeconds;
+            if (rotationSpeed > 3.0F) {
+                rotationSpeed = 3.0F;
+                reversing = true;
+            }
+        } else {
+            rotationSpeed -= 0.02F * deltaSeconds;
+            if (rotationSpeed < -3.0F) {
+                rotationSpeed = -3.0F;
+                reversing = false;
+            }
+        }
+
+        rotationAngle += rotationSpeed * deltaSeconds;
+        rotationAngle = (rotationAngle + 360.0F) % 360.0F;
+        lastUpdateTime = currentTime;
+    }
+
+    public static TargetESP getInstance() {
+        return INSTANCE;
+    }
+
+    private static final class Particle {
+        private final LivingEntity entity;
+        private final long time;
+        private double x;
+        private double y;
+        private double z;
+
+        private Particle(LivingEntity entity, double x, double y, double z) {
+            this.entity = entity;
+            this.x = x;
+            this.y = y;
+            this.z = z;
+            this.time = System.currentTimeMillis();
+        }
+
+        private void update(float dt) {
+            this.y += random(0.01, 0.04) * dt * 60.0;
+        }
+
+        private void renderCube(MatrixStack matrices, Camera camera, int color, float tickDelta) {
+            double alive = System.currentTimeMillis() - this.time;
+            float life = Math.min(1.0F, (float) alive / 1000.0F);
+            float alpha = life > 0.8F ? 1.0F - (life - 0.8F) * 5.0F : (alive < 200.0 ? (float) alive / 200.0F : 1.0F);
+            if (alpha <= 0.001F) {
+                return;
+            }
+
+            Vec3d cam = camera.getPos();
+            double ex = MathHelper.lerp(tickDelta, this.entity.lastRenderX, this.entity.getX());
+            double ey = MathHelper.lerp(tickDelta, this.entity.lastRenderY, this.entity.getY());
+            double ez = MathHelper.lerp(tickDelta, this.entity.lastRenderZ, this.entity.getZ());
+
+            matrices.push();
+            matrices.translate(ex - cam.x + this.x, ey - cam.y + this.y, ez - cam.z + this.z);
+            double rotation = alive / 10.0;
+            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees((float) rotation));
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees((float) rotation));
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees((float) rotation));
+            matrices.scale(0.12F, 0.12F, 0.12F);
+
+            RenderSystem.setShader(ShaderProgramKeys.POSITION_COLOR);
+            RenderSystem.enableBlend();
+            RenderSystem.enableDepthTest();
+            RenderSystem.disableCull();
+            RenderSystem.depthMask(false);
+            RenderSystem.blendFunc(GlStateManager.SrcFactor.SRC_ALPHA, GlStateManager.DstFactor.ONE);
+            this.drawBox(matrices, withAlpha(color, (int) (alpha * 255.0F)));
+
+            RenderSystem.depthMask(true);
+            RenderSystem.disableBlend();
+            RenderSystem.enableCull();
+            matrices.pop();
+        }
+
+        private boolean renderBloom(BufferBuilder buffer, MatrixStack matrices, Camera camera, int color, float tickDelta) {
+            double alive = System.currentTimeMillis() - this.time;
+            float life = Math.min(1.0F, (float) alive / 1000.0F);
+            float currentAlpha = life > 0.8F ? 1.0F - (life - 0.8F) * 5.0F : (alive < 200.0 ? (float) alive / 200.0F : 1.0F);
+            if (currentAlpha <= 0.001F) {
+                return false;
+            }
+
+            Vec3d cam = camera.getPos();
+            double ex = MathHelper.lerp(tickDelta, this.entity.lastRenderX, this.entity.getX());
+            double ey = MathHelper.lerp(tickDelta, this.entity.lastRenderY, this.entity.getY());
+            double ez = MathHelper.lerp(tickDelta, this.entity.lastRenderZ, this.entity.getZ());
+
+            matrices.push();
+            matrices.translate(ex - cam.x + this.x, ey - cam.y + this.y, ez - cam.z + this.z);
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-camera.getYaw()));
+            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(camera.getPitch()));
+            matrices.scale(0.9F, 0.9F, 0.9F);
+
+            Matrix4f matrix = matrices.peek().getPositionMatrix();
+            int red = (int) (red(color) * 255.0F);
+            int green = (int) (green(color) * 255.0F);
+            int blue = (int) (blue(color) * 255.0F);
+            int a = (int) (currentAlpha * 0.12F * 255.0F);
+            buffer.vertex(matrix, -0.5F, 0.5F, 0.0F).texture(0.0F, 1.0F).color(red, green, blue, a);
+            buffer.vertex(matrix, 0.5F, 0.5F, 0.0F).texture(1.0F, 1.0F).color(red, green, blue, a);
+            buffer.vertex(matrix, 0.5F, -0.5F, 0.0F).texture(1.0F, 0.0F).color(red, green, blue, a);
+            buffer.vertex(matrix, -0.5F, -0.5F, 0.0F).texture(0.0F, 0.0F).color(red, green, blue, a);
+            matrices.pop();
+            return true;
+        }
+
+        private void drawBox(MatrixStack matrices, int color) {
+            Matrix4f matrix = matrices.peek().getPositionMatrix();
+            float min = -0.5F;
+            float max = 0.5F;
+            int lineColor = withAlpha(color, (int) (alpha(color) * 255.0F / 4.0F));
+            int fillColor = withAlpha(color, (int) (alpha(color) * 255.0F / 12.0F));
+
+            BufferBuilder lines = Tessellator.getInstance().begin(VertexFormat.DrawMode.DEBUG_LINES, VertexFormats.POSITION_COLOR);
+            this.line(lines, matrix, min, min, min, max, min, min, lineColor);
+            this.line(lines, matrix, max, min, min, max, max, min, lineColor);
+            this.line(lines, matrix, max, max, min, min, max, min, lineColor);
+            this.line(lines, matrix, min, max, min, min, min, min, lineColor);
+            this.line(lines, matrix, min, min, max, max, min, max, lineColor);
+            this.line(lines, matrix, max, min, max, max, max, max, lineColor);
+            this.line(lines, matrix, max, max, max, min, max, max, lineColor);
+            this.line(lines, matrix, min, max, max, min, min, max, lineColor);
+            this.line(lines, matrix, min, min, min, min, min, max, lineColor);
+            this.line(lines, matrix, max, min, min, max, min, max, lineColor);
+            this.line(lines, matrix, max, max, min, max, max, max, lineColor);
+            this.line(lines, matrix, min, max, min, min, max, max, lineColor);
+            BufferRenderer.drawWithGlobalProgram(lines.end());
+
+            BufferBuilder faces = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
+            this.face(faces, matrix, min, min, min, max, min, max, fillColor);
+            this.face(faces, matrix, min, max, min, max, max, max, fillColor);
+            this.face(faces, matrix, min, min, min, max, max, min, fillColor);
+            this.face(faces, matrix, min, min, max, max, max, max, fillColor);
+            this.face(faces, matrix, min, min, min, min, max, max, fillColor);
+            this.face(faces, matrix, max, min, min, max, max, max, fillColor);
+            BufferRenderer.drawWithGlobalProgram(faces.end());
+        }
+
+        private void line(BufferBuilder buffer, Matrix4f matrix,
+                          float x1, float y1, float z1, float x2, float y2, float z2, int color) {
+            buffer.vertex(matrix, x1, y1, z1).color(color);
+            buffer.vertex(matrix, x2, y2, z2).color(color);
+        }
+
+        private void face(BufferBuilder buffer, Matrix4f matrix,
+                          float x1, float y1, float z1, float x2, float y2, float z2, int color) {
+            buffer.vertex(matrix, x1, y1, z1).color(color);
+            buffer.vertex(matrix, x2, y1, z1).color(color);
+            buffer.vertex(matrix, x2, y1, z2).color(color);
+            buffer.vertex(matrix, x1, y1, z2).color(color);
+
+            buffer.vertex(matrix, x1, y2, z1).color(color);
+            buffer.vertex(matrix, x1, y2, z2).color(color);
+            buffer.vertex(matrix, x2, y2, z2).color(color);
+            buffer.vertex(matrix, x2, y2, z1).color(color);
+        }
+    }
+}

@@ -1,0 +1,395 @@
+﻿
+    @Compile
+    private boolean shouldPolarPreHitSnap() {
+        return this.shouldPolarPrepareSnap();
+    }
+
+    @Compile
+    private boolean shouldPolarPrepareSnap() {
+        if (this.target == null || KillAura.mc.field_1724 == null || KillAura.mc.field_1687 == null) {
+            return false;
+        }
+        if (this.getStrictDistance((class_1297)this.target) >= (double)this.getPolarAttackDistance()) {
+            return false;
+        }
+        long remainingCooldown = this.getPolarNightCooldown() - this.polarCooldownTimer.getTime();
+        if (remainingCooldown <= 0L) {
+            return true;
+        }
+        int remainingTicks = (int)Math.ceil((double)remainingCooldown / 50.0);
+        return remainingTicks <= this.getPolarSnapPrepareTicks(this.target);
+    }
+
+    @Compile
+    private int getPolarSnapPrepareTicks(class_1309 target) {
+        class_243 directionVec = this.getPolarBestVectorOnEntityBox(target.method_5829()).method_1020(KillAura.mc.field_1724.method_33571());
+        float targetYaw = (float)Math.toDegrees(Math.atan2(-directionVec.field_1352, directionVec.field_1350));
+        float targetPitch = (float)class_3532.method_15350((double)(-Math.toDegrees(Math.atan2(directionVec.field_1351, Math.hypot(directionVec.field_1352, directionVec.field_1350)))), (double)-90.0, (double)90.0);
+        float yawDelta = Math.abs(class_3532.method_15393((float)(targetYaw - KillAura.mc.field_1724.method_36454())));
+        float pitchDelta = Math.abs(targetPitch - KillAura.mc.field_1724.method_36455());
+        int yawTicks = (int)Math.ceil(yawDelta / 95.0f);
+        int pitchTicks = (int)Math.ceil(pitchDelta / 7.0f);
+        return class_3532.method_15340((int)(Math.max(yawTicks, pitchTicks) + 2), (int)6, (int)12);
+    }
+
+    @Compile
+    private void updatePolarNightAttack() {
+        if (this.target == null || KillAura.mc.field_1724 == null || KillAura.mc.field_1687 == null) {
+            return;
+        }
+        if (this.polarResetSprintTick()) {
+            KillAura.mc.field_1724.method_5728(false);
+            KillAura.mc.field_1690.field_1867.method_23481(false);
+        }
+        float polarAttackDistance = this.getPolarAttackDistance();
+        double strictDistance = this.getStrictDistance((class_1297)this.target);
+        if (strictDistance >= (double)polarAttackDistance) {
+            return;
+        }
+        long remainingCooldown = this.getPolarNightCooldown() - this.polarCooldownTimer.getTime();
+        if (!this.polarCooldownTimer.finished(this.getPolarNightCooldown())) {
+            return;
+        }
+        boolean critical = IdealHitUtils.getInstance().canCritical();
+        if (!critical) {
+            return;
+        }
+        boolean ray = this.polarAnyEntityOnRay();
+        if (!ray) {
+            return;
+        }
+        KillAura.mc.field_1724.method_5728(false);
+        KillAura.mc.field_1690.field_1867.method_23481(false);
+        this.logAttackDebug("polar");
+        KillAura.mc.field_1761.method_2918((class_1657)KillAura.mc.field_1724, (class_1297)this.target);
+        SwingAnimations.getInstance().markAuraHit();
+        KillAura.mc.field_1724.method_6104(class_1268.field_5808);
+        this.resetTargetHoldTimer();
+        this.polarCooldownTimer.reset();
+    }
+
+    @Compile
+    private boolean shouldPolarNightAttack(boolean rayCast, long cooldownOffset) {
+        if (this.target == null || KillAura.mc.field_1724 == null || KillAura.mc.field_1687 == null) {
+            return false;
+        }
+        float polarAttackDistance = this.getPolarAttackDistance();
+        if (this.getStrictDistance((class_1297)this.target) >= (double)polarAttackDistance) {
+            return false;
+        }
+        if (!this.polarCooldownTimer.finished(this.getPolarNightCooldown() + cooldownOffset)) {
+            return false;
+        }
+        if (!IdealHitUtils.getInstance().canCritical()) {
+            return false;
+        }
+        return !rayCast || this.polarAnyEntityOnRay();
+    }
+
+    @Compile
+    private boolean polarAnyEntityOnRay() {
+        if (this.target == null || KillAura.mc.field_1724 == null) {
+            return false;
+        }
+        return RaytraceUtil.rayTrace(this.getVectorForRotation(KillAura.mc.field_1724.method_36455(), KillAura.mc.field_1724.method_36454()), this.getPolarAttackDistance(), this.target.method_5829());
+    }
+
+    @Compile
+    private float getPolarAttackDistance() {
+        return Math.min(((Float)this.distance.getValue()).floatValue(), 2.95f);
+    }
+
+    @Compile
+    private class_243 getVectorForRotation(float pitch, float yaw) {
+        float yawRadians = -yaw * ((float)Math.PI / 180) - (float)Math.PI;
+        float pitchRadians = -pitch * ((float)Math.PI / 180);
+        float cosYaw = (float)Math.cos(yawRadians);
+        float sinYaw = (float)Math.sin(yawRadians);
+        float cosPitch = -((float)Math.cos(pitchRadians));
+        float sinPitch = (float)Math.sin(pitchRadians);
+        return new class_243((double)(sinYaw * cosPitch), (double)sinPitch, (double)(cosYaw * cosPitch));
+    }
+
+    @Compile
+    private long getPolarNightCooldown() {
+        if (KillAura.mc.field_1724 == null) {
+            return 500L;
+        }
+        double attackSpeed = KillAura.mc.field_1724.method_45325(class_5134.field_23723);
+        long msCooldown = (long)(1.0 / attackSpeed * 1000.0 * 0.8);
+        return msCooldown + 40L;
+    }
+
+    @Compile
+    private boolean polarResetSprintTick() {
+        return this.target != null && this.shouldPolarNightAttack(false, -60L) && !KillAura.mc.field_1724.method_24828() && !KillAura.mc.field_1724.method_5777(class_3486.field_15517) && KillAura.mc.field_1724.method_18798().field_1351 <= 0.16477328182606651;
+    }
+
+    public boolean canStopSprinting() {
+        if (this.target == null) {
+            return false;
+        }
+        if (!IdealHitUtils.getInstance().cooldownIsReached(true)) {
+            return false;
+        }
+        if (this.ticksToAttack > 1) {
+            return false;
+        }
+        return SimulatedPlayer.simulateLocalPlayer((int)1).fallDistance != 0.0f;
+    }
+
+    private void updateTarget() {
+        boolean currentTargetValid;
+        class_243 eyePos = KillAura.mc.field_1724.method_33571();
+        ArrayList<TargetCandidate> candidates = new ArrayList<TargetCandidate>();
+        for (class_1297 entity : KillAura.mc.field_1687.method_18112()) {
+            if (!(entity instanceof class_1309)) continue;
+            class_1309 livingEntity = (class_1309)entity;
+            if (!this.isValidEntity(entity)) continue;
+            candidates.add(new TargetCandidate(livingEntity, livingEntity.method_6032(), this.distanceToBox(eyePos, livingEntity.method_5829())));
+        }
+        if (candidates.isEmpty()) {
+            this.target = null;
+            this.lastTargetHoldTime = 0L;
+            return;
+        }
+        long now = System.currentTimeMillis();
+        boolean bl = currentTargetValid = this.target != null && candidates.stream().anyMatch(candidate -> candidate.entity() == this.target);
+        if (this.target != null && !currentTargetValid) {
+            this.lastTargetHoldTime = 0L;
+        }
+        if (currentTargetValid && now - this.lastTargetHoldTime < ((Float)this.targetHoldTime.getValue()).longValue()) {
+            return;
+        }
+        Comparator<TargetCandidate> comparator = switch ((String)this.priority.getValue()) {
+            case "Health" -> Comparator.comparingDouble(TargetCandidate::health).thenComparingDouble(TargetCandidate::distance);
+            case "Distance" -> Comparator.comparingDouble(TargetCandidate::distance).thenComparingDouble(TargetCandidate::health);
+            case "All" -> this.createCombinedPriorityComparator(candidates);
+            default -> Comparator.comparingDouble(TargetCandidate::distance).thenComparingDouble(TargetCandidate::health);
+        };
+        class_1309 nextTarget = candidates.stream().min(comparator).map(TargetCandidate::entity).orElse(null);
+        if (this.target != nextTarget) {
+            this.lastTargetHoldTime = now;
+        }
+        this.target = nextTarget;
+    }
+
+    private Comparator<TargetCandidate> createCombinedPriorityComparator(List<TargetCandidate> candidates) {
+        double minHealth = candidates.stream().mapToDouble(TargetCandidate::health).min().orElse(0.0);
+        double maxHealth = candidates.stream().mapToDouble(TargetCandidate::health).max().orElse(minHealth);
+        double minDistance = candidates.stream().mapToDouble(TargetCandidate::distance).min().orElse(0.0);
+        double maxDistance = candidates.stream().mapToDouble(TargetCandidate::distance).max().orElse(minDistance);
+        return Comparator.comparingDouble(candidate -> this.normalize(candidate.health(), minHealth, maxHealth) + this.normalize(candidate.distance(), minDistance, maxDistance)).thenComparingDouble(TargetCandidate::distance).thenComparingDouble(TargetCandidate::health);
+    }
+
+    private double normalize(double value, double min, double max) {
+        double range = max - min;
+        return range <= 1.0E-6 ? 0.0 : (value - min) / range;
+    }
+
+    @Compile
+    private void updateVanillaRotation(class_1309 target) {
+        if (target == null) {
+            return;
+        }
+        class_243 targetPoint = this.resolveMultipoint(target, BestPoint.getNearestPoint((class_1297)target), ((Float)this.distance.getValue()).floatValue());
+        Rotation rotation = new Rotation(RotationUtil.calculate(targetPoint));
+        RotationComponent.update(rotation, 360.0f, 360.0f, 360.0f, 360.0f, 0, 1, (Boolean)this.clientLook.getValue());
+    }
+
+    @Compile
+    private void updatePolarRotation(class_1309 target, boolean isAttack, boolean check) {
+        float pitchJitter;
+        float baseYaw;
+        if (target == null || KillAura.mc.field_1724 == null || KillAura.mc.field_1687 == null) {
+            return;
+        }
+        long currentTime = System.currentTimeMillis();
+        if (!this.polarLookingUp && currentTime - this.polarLastLookUpTime >= this.polarNextLookUpDelay) {
+            this.polarLookingUp = true;
+            this.polarLookUpStartTime = currentTime;
+            this.polarLookUpDuration = ThreadLocalRandom.current().nextInt(270, 390);
+            this.polarLastLookUpTime = currentTime;
+            this.polarNextLookUpDelay = ThreadLocalRandom.current().nextLong(10500L, 13200L);
+        }
+        boolean fastspeed = false;
+        if (this.polarLookingUp && currentTime - this.polarLookUpStartTime >= (long)this.polarLookUpDuration) {
+            this.polarLookingUp = false;
+        }
+        if (currentTime - this.polarLookUpStartTime >= (long)this.polarLookUpDuration + 60L) {
+            fastspeed = true;
+        }
+        boolean attackSnap = isAttack && this.getStrictDistance((class_1297)target) < (double)((Float)this.distance.getValue()).floatValue() && !check;
+        boolean exactHitSnap = attackSnap && this.polarCooldownTimer.finished(this.getPolarNightCooldown());
+        class_243 aimPoint = this.getPolarAimPoint(target);
+        class_243 directionVec = aimPoint.method_1020(KillAura.mc.field_1724.method_33571());
+        boolean playerGliding = KillAura.mc.field_1724.method_6128();
+        float targetYaw = (float)Math.toDegrees(Math.atan2(-directionVec.field_1352, directionVec.field_1350));
+        float f = baseYaw = playerGliding ? targetYaw : FreeLookComponent.getFreeYaw();
+        if (attackSnap) {
+            this.polarTick = this.randomValue(6.0f, 7.0f);
+        }
+        float fov = (float)this.calculateFovFromCamera(target);
+        float baseFov = 360.0f;
+        float yawChangeSpeed = this.randomValue(22.0f, 29.0f);
+        float randomAttackShift = 0.0f;
+        float waveA = (float)Math.cos((double)System.currentTimeMillis() / 40.0);
+        float waveB = (float)Math.sin((double)System.currentTimeMillis() / 70.0);
+        if (this.polarTick > 0.0f && Math.abs(fov) < baseFov) {
+            yawChangeSpeed = this.randomValue(90.0f, 120.0f);
+            baseYaw = targetYaw;
+            randomAttackShift = (waveA + waveB) * this.randomLerp(1.0f, 2.0f);
+            this.polarTick -= 1.0f;
+        }
+        float basePitch = (float)class_3532.method_15350((double)(-Math.toDegrees(Math.atan2(directionVec.field_1351, Math.hypot(directionVec.field_1352, directionVec.field_1350)))), (double)-90.0, (double)90.0);
+        float yawJitter = exactHitSnap ? 0.0f : waveA * this.randomLerp(11.0f, 14.0f) + randomAttackShift;
+        float f2 = pitchJitter = exactHitSnap ? 0.0f : waveB * this.randomLerp(4.0f, 7.0f) + randomAttackShift;
+        if (attackSnap) {
+            this.polarLastAttackPitch = basePitch;
+        }
+        float finalPitch = !playerGliding && this.polarLookingUp ? -this.randomValue(85.0f, 90.0f) : basePitch;
+        Rotation newRotation = new Rotation(baseYaw + yawJitter, finalPitch + pitchJitter);
+        RotationComponent.update(newRotation, playerGliding ? 360.0f : (attackSnap ? 120.0f : yawChangeSpeed), playerGliding ? 360.0f : (attackSnap ? 90.0f : (this.polarLookingUp ? this.randomLerp(120.0f, 170.0f) : (fastspeed ? this.randomLerp(120.0f, 170.0f) : this.randomLerp(6.0f, 8.0f)))), 25.0f, 25.0f, 0, 15, false);
+        this.lastYaw = newRotation.getYaw();
+        this.lastPitch = newRotation.getPitch();
+    }
+
+    @Compile
+    private class_243 getPolarAimPoint(class_1309 target) {
+        if (ElytraTargetTest.getInstance().shouldPredictIgnoringTurnaround(target)) {
+            class_243 predicted = ElytraTargetTest.getInstance().predict(target);
+            double boxHeight = target.method_5829().field_1325 - target.method_5829().field_1322;
+            return new class_243(predicted.field_1352, predicted.field_1351 + boxHeight * 0.5, predicted.field_1350);
+        }
+        return this.getPolarBestVectorOnEntityBox(target.method_5829());
+    }
+
+    @Compile
+    private double getStrictDistance(class_1297 entity) {
+        class_243 eyePos = KillAura.mc.field_1724.method_33571();
+        return this.getClosestVec(eyePos, entity.method_5829()).method_1020(eyePos).method_1033();
+    }
+
+    @Compile
+    private class_243 getClosestVec(class_243 vec, class_238 box) {
+        return new class_243(class_3532.method_15350((double)vec.field_1352, (double)box.field_1323, (double)box.field_1320), class_3532.method_15350((double)vec.field_1351, (double)box.field_1322, (double)box.field_1325), class_3532.method_15350((double)vec.field_1350, (double)box.field_1321, (double)box.field_1324));
+    }
+
+    @Compile
+    private double calculateFovFromCamera(class_1309 target) {
+        class_243 eyePos = KillAura.mc.field_1724.method_5836(mc.method_61966().method_60637(false));
+        class_243 vec = this.getPolarClosestTargetPoint((class_1297)target).method_1020(eyePos);
+        float rawYaw = class_3532.method_15393((float)((float)(Math.toDegrees(Math.atan2(vec.field_1350, vec.field_1352)) - 90.0)));
+        float rawPitch = (float)(-Math.toDegrees(Math.atan2(vec.field_1351, Math.sqrt(vec.field_1352 * vec.field_1352 + vec.field_1350 * vec.field_1350))));
+        float yawDelta = class_3532.method_15393((float)(rawYaw - KillAura.mc.field_1724.method_36454()));
+        float pitchDelta = rawPitch - KillAura.mc.field_1724.method_36455();
+        return Math.sqrt(yawDelta * yawDelta + pitchDelta * pitchDelta);
+    }
+
+    @Compile
+    private class_243 getPolarClosestTargetPoint(class_1297 entity) {
+        float tickDelta = mc.method_61966().method_60637(false);
+        return this.getClosestTargetPoint(KillAura.mc.field_1724.method_5836(tickDelta), entity, Math.min(entity.method_17681(), entity.method_17682()) / 4.0f);
+    }
+
+    @Compile
+    private class_243 getClosestTargetPoint(class_243 vec, class_1297 entity, float point) {
+        class_238 box = entity.method_5829().method_1014((double)(-point));
+        class_243 closestPoint = this.getClosestVec(vec, box);
+        return closestPoint == null ? entity.method_5829().method_1005() : closestPoint;
+    }
+
+    @Compile
+    private class_243 getPolarBestVectorOnEntityBox(class_238 aabb) {
+        if (aabb == null) {
+            return KillAura.mc.field_1724.method_33571();
+        }
+        double[] whh = new double[]{aabb.field_1320 - aabb.field_1323, aabb.field_1325 - aabb.field_1322, (aabb.field_1325 - aabb.field_1322) / (double)1.1f};
+        double[] xyz = new double[]{aabb.field_1323 + whh[0] / 2.0, aabb.field_1322, aabb.field_1321 + whh[0] / 2.0};
+        double[] diffs = new double[]{KillAura.mc.field_1724.method_23318() - xyz[1], this.getDistanceXZ(xyz[0], xyz[2])};
+        double ddtn = this.clamp(this.quartOut((diffs[1] - whh[0] / 2.0) / (5.0 + whh[0] / 2.0)), 0.1, 0.95);
+        double pca = this.clamp(ddtn * ddtn, 0.0, 1.0);
+        double pitchPointHeight = this.clamp(whh[2] / 2.0 * pca + whh[2] / 2.0 * this.clamp(diffs[0] + pca, 0.0, 1.0), 0.0, whh[2]);
+        class_243 defaultVec = new class_243(xyz[0], xyz[1] + pitchPointHeight, xyz[2]);
+        if (whh[1] <= 1.0) {
+            return defaultVec;
+        }
+        List<class_243> normalVecs = this.entityBoxVec3dsAlternate(aabb);
+        float factorDown = 1.0f - (float)Math.max(Math.min((diffs[1] - 2.0) / 3.0, 1.0), 0.0);
+        class_243 toSortVec = new class_243(KillAura.mc.field_1724.method_23317(), KillAura.mc.field_1724.method_23318() + (double)0.6f + this.lerp(pitchPointHeight, pitchPointHeight / 2.5, (double)factorDown), KillAura.mc.field_1724.method_23321());
+        if (normalVecs != null && normalVecs.size() > 1) {
+            normalVecs.sort(Comparator.comparing(vec3 -> vec3.method_1022(toSortVec)));
+        }
+        return normalVecs != null && !normalVecs.isEmpty() ? normalVecs.getFirst() : defaultVec;
+    }
+
+    @Compile
+    private List<class_243> entityBoxVec3dsAlternate(class_238 aabb) {
+        ArrayList<class_243> vecs = new ArrayList<class_243>();
+        double offsetXYZ = 0.01f;
+        int maxPointsCountXZ = 17;
+        int minPointsCountXZ = 5;
+        int maxPointsCountY = 24;
+        int minPointsCountY = 6;
+        aabb = aabb.method_989(-offsetXYZ, -offsetXYZ, -offsetXYZ);
+        double[] whh = new double[]{aabb.field_1320 - aabb.field_1323, aabb.field_1325 - aabb.field_1322, (aabb.field_1325 - aabb.field_1322) / 1.05};
+        double[] xyz = new double[]{aabb.field_1323 + whh[0] / 2.0, aabb.field_1322, aabb.field_1321 + whh[0] / 2.0};
+        double[] xyz1 = new double[]{aabb.field_1323, aabb.field_1322, aabb.field_1321};
+        double[] xyz2 = new double[]{aabb.field_1320, aabb.field_1325, aabb.field_1324};
+        float sqrtWHH0CubeD2 = (float)Math.sqrt(whh[0] * whh[0] + whh[0] * whh[0] + whh[0] * whh[0]) / 2.0f;
+        float factorCount = (float)((1.0 - Math.min(KillAura.mc.field_1724.method_19538().method_1022(new class_243(xyz[0], xyz[1], xyz[2])) / 5.0, 1.0)) * Math.min(KillAura.mc.field_1724.method_19538().method_1022(new class_243(xyz[0], KillAura.mc.field_1724.method_23318(), xyz[2])) / (double)0.6f, 1.0));
+        int pointsCountXZ = this.lerp(minPointsCountXZ, maxPointsCountXZ, factorCount);
+        int pointsCountY = this.lerp(minPointsCountY, maxPointsCountY, factorCount);
+        float scaleSeenCheck = 0.0f;
+        for (int xsI = 0; xsI < pointsCountXZ; ++xsI) {
+            boolean edgeX = xsI == 0 || xsI == pointsCountXZ - 1;
+            double xs = this.lerp(xyz1[0], xyz2[0], (double)xsI / (double)(pointsCountXZ - 1));
+            for (int zsI = 0; zsI < pointsCountXZ; ++zsI) {
+                boolean edgeZ = zsI == 0 || zsI == pointsCountXZ - 1;
+                double zs = this.lerp(xyz1[2], xyz2[2], (double)zsI / (double)(pointsCountXZ - 1));
+                for (int ysI = 0; ysI < pointsCountY; ++ysI) {
+                    boolean edgeY = ysI == 0 || ysI == pointsCountY - 1;
+                    double ys = this.lerp(xyz1[1], xyz2[1], (double)ysI / (double)(pointsCountY - 1));
+                    class_243 vec = new class_243(xs, ys, zs);
+                    if (!edgeX && !edgeZ && !edgeY || KillAura.mc.field_1724.method_19538().method_1022(vec.method_1031(0.0, (double)(-KillAura.mc.field_1724.method_5751()), 0.0)) < (double)sqrtWHH0CubeD2 || !this.localSeen(vec, scaleSeenCheck)) continue;
+                    vecs.add(vec);
+                }
+            }
+        }
+        return vecs;
+    }
+
+    @Compile
+    private boolean localSeen(class_243 xyz, float scale) {
+        return scale == 0.0f ? this.seenOnce(xyz.field_1352, xyz.field_1351, xyz.field_1350) : this.seenOnce(xyz.field_1352, xyz.field_1351, xyz.field_1350) && this.seenOnce(xyz.field_1352, xyz.field_1351 + (double)scale, xyz.field_1350) && this.seenOnce(xyz.field_1352, xyz.field_1351 - (double)scale, xyz.field_1350) && this.seenOnce(xyz.field_1352 + (double)scale, xyz.field_1351, xyz.field_1350) && this.seenOnce(xyz.field_1352 - (double)scale, xyz.field_1351, xyz.field_1350) && this.seenOnce(xyz.field_1352, xyz.field_1351, xyz.field_1350 + (double)scale) && this.seenOnce(xyz.field_1352, xyz.field_1351, xyz.field_1350 - (double)scale);
+    }
+
+    @Compile
+    private boolean seenOnce(double x, double y, double z) {
+        return KillAura.mc.field_1687 != null && KillAura.mc.field_1687.method_17742(new class_3959(KillAura.mc.field_1724.method_33571(), new class_243(x, y, z), class_3959.class_3960.field_17558, class_3959.class_242.field_1348, (class_1297)KillAura.mc.field_1724)).method_17783() != class_239.class_240.field_1332;
+    }
+
+    @Compile
+    private double getDistanceXZ(double x, double z) {
+        double dx = KillAura.mc.field_1724.method_23317() - x;
+        double dz = KillAura.mc.field_1724.method_23321() - z;
+        return class_3532.method_15355((float)((float)(dx * dx + dz * dz)));
+    }
+
+    @Compile
+    private double quartOut(double value) {
+        value = this.clamp(value, 0.0, 1.0);
+        return 1.0 - Math.pow(1.0 - value, 4.0);
+    }
+
+    @Compile
+    private float randomValue(float min, float max) {
+        return min + ThreadLocalRandom.current().nextFloat() * (max - min);
+    }
+
+    @Compile
+    private float randomLerp(float min, float max) {
+        return min + ThreadLocalRandom.current().nextFloat() * (max - min);
+    }
+
+    @Compile

@@ -1,0 +1,316 @@
+package evil.hatred.client.modules.impl.render;
+
+import com.mojang.blaze3d.systems.RenderSystem;
+import evil.hatred.api.event.EventListener;
+import evil.hatred.api.event.Listener;
+import evil.hatred.api.event.events.render.Render2DEvent;
+import evil.hatred.api.module.Category;
+import evil.hatred.api.module.Module;
+import evil.hatred.api.module.ModuleRegister;
+import evil.hatred.api.module.setting.BooleanSetting;
+import evil.hatred.api.module.setting.ModeSetting;
+import evil.hatred.api.module.setting.MultiBooleanSetting;
+import evil.hatred.api.system.configs.FriendManager;
+import evil.hatred.api.utils.clickgui.render.math.ProjectionUtil;
+import evil.hatred.api.utils.clickgui.render.msdf.Fonts;
+import evil.hatred.api.utils.clickgui.render.msdf.MsdfFont;
+import evil.hatred.api.utils.clickgui.render.providers.ColorProvider;
+import evil.hatred.api.utils.clickgui.render.renderers.DrawUtil;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.network.AbstractClientPlayerEntity;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.client.util.math.Vector2f;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.text.MutableText;
+import net.minecraft.text.Style;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.math.MathHelper;
+import org.joml.Vector4f;
+
+@ModuleRegister(name = "Tags", category = Category.RENDER)
+public class Tags extends Module {
+    private static final Tags INSTANCE = new Tags();
+
+    private static final int FRIEND_TEXT = 0xFFB9FFD0;
+
+    private final MultiBooleanSetting entityTypes = new MultiBooleanSetting("Types").value(
+            new BooleanSetting("Players").value(true),
+            new BooleanSetting("Items").value(true)
+    );
+    private final ModeSetting style = new ModeSetting("Style").value("Default").values("Default", "New");
+    private final BooleanSetting blur = new BooleanSetting("Blur").value(true);
+    private final BooleanSetting showEquipment = new BooleanSetting("Show Equipment").value(true);
+
+    private final List<ItemStack> equipmentCache = new ArrayList<>();
+    private final Map<UUID, Float> itemTagWidths = new ConcurrentHashMap<>();
+
+    private Tags() {
+        this.addSettings(this.entityTypes, this.style, this.blur, this.showEquipment);
+    }
+
+    @Override
+    public void onEvent() {
+        EventListener renderEvent = Render2DEvent.INSTANCE.subscribe(new Listener<Render2DEvent.Data>(this::onRender2D));
+        this.addEvents(renderEvent);
+    }
+
+    private void onRender2D(Render2DEvent.Data event) {
+        if (mc.world == null || mc.player == null) {
+            return;
+        }
+
+        MsdfFont font = Fonts.SFMEDIUM.get();
+        float tickDelta = event.partialTick();
+
+        try {
+            if (this.entityTypes.isEnabled("Players")) {
+                this.renderPlayerTags(font, tickDelta, event.graphics());
+            }
+
+            if (this.entityTypes.isEnabled("Items")) {
+                this.renderItemTags(font, tickDelta, event.graphics());
+            }
+        } finally {
+            this.restoreRenderState();
+        }
+    }
+
+    private void renderPlayerTags(MsdfFont font, float tickDelta, DrawContext context) {
+        for (PlayerEntity entity : mc.world.getPlayers()) {
+            if (entity == mc.player && !mc.getEntityRenderDispatcher().camera.isThirdPerson()) {
+                continue;
+            }
+
+            double x = MathHelper.lerp(tickDelta, entity.lastRenderX, entity.getX());
+            double y = MathHelper.lerp(tickDelta, entity.lastRenderY, entity.getY()) + entity.getHeight() + 0.5;
+            double z = MathHelper.lerp(tickDelta, entity.lastRenderZ, entity.getZ());
+
+            Vector2f pos = ProjectionUtil.project(x, y, z);
+            if (pos.getX() == Float.MAX_VALUE || pos.getY() == Float.MAX_VALUE) {
+                continue;
+            }
+
+            float posY = pos.getY() - 5.7f;
+            boolean newStyle = this.style.is("New");
+            boolean friend = FriendManager.getInstance().contains(entity.getName().getString());
+            MutableText name = this.createPlayerName(entity, friend);
+
+            float textWidth = newStyle ? font.getWidth(name, 6.0f) : mc.textRenderer.getWidth(name);
+            float paddingX = newStyle ? 3.0f : 4.0f;
+            float headIconSize = newStyle ? 8.0f : 0.0f;
+            float headIconPadding = newStyle ? 2.0f : 0.0f;
+            float totalWidth = newStyle
+                    ? textWidth + paddingX * 2.0f + headIconSize + headIconPadding
+                    : textWidth + paddingX * 2.0f - 3.0f;
+            float tagHeight = newStyle ? 10.5f : 11.5f;
+            float tagY = newStyle ? posY + 4.0f : posY - 1.5f;
+            float defaultTextWidth = mc.textRenderer.getWidth(name);
+            float centerX = pos.getX();
+            float bgX = newStyle ? centerX - totalWidth / 2.0f : centerX - defaultTextWidth / 2.0f - paddingX;
+            float bgY = tagY;
+
+            this.drawTagBackground(bgX, bgY, totalWidth, tagHeight, friend);
+
+            if (newStyle) {
+                float headSize = 8.0f;
+                float headX = bgX + 1.5f;
+                float headY = tagY + (tagHeight - headSize) / 2.0f;
+
+                if (entity instanceof AbstractClientPlayerEntity clientPlayer) {
+                    this.drawPlayerHead(context, clientPlayer, headX, headY, headSize);
+                }
+
+                DrawUtil.drawText(font, name, bgX + paddingX + 0.5f + headIconSize + headIconPadding, posY + 5.25f, 6.0f, 220);
+            } else {
+                MatrixStack matrices = context.getMatrices();
+                matrices.push();
+                matrices.translate(centerX - defaultTextWidth / 2.0f, posY + 0.5f, 0.0f);
+                context.drawText(mc.textRenderer, name, 0, 0, -1, false);
+                matrices.pop();
+            }
+
+            if (this.showEquipment.getValue()) {
+                this.renderEquipment(context, entity, pos.getX(), posY);
+            }
+        }
+    }
+
+    private void drawPlayerHead(DrawContext context, AbstractClientPlayerEntity player, float x, float y, float size) {
+        MatrixStack matrices = context.getMatrices();
+        matrices.push();
+        matrices.translate(x, y, 0.0f);
+        matrices.scale(size / 8.0f, size / 8.0f, 1.0f);
+        context.drawTexture(RenderLayer::getGuiTextured, player.getSkinTextures().texture(), 0, 0, 8.0f, 8.0f, 8, 8, 8, 8, 64, 64);
+        context.drawTexture(RenderLayer::getGuiTextured, player.getSkinTextures().texture(), 0, 0, 40.0f, 8.0f, 8, 8, 8, 8, 64, 64);
+        matrices.pop();
+    }
+
+    private MutableText createPlayerName(PlayerEntity entity, boolean friend) {
+        MutableText name = entity.getDisplayName() == null
+                ? Text.literal(entity.getName().getString())
+                : entity.getDisplayName().copy();
+
+        if (friend) {
+            name.setStyle(name.getStyle().withColor(FRIEND_TEXT & 0xFFFFFF));
+        }
+
+        ItemStack offHandStack = entity.getOffHandStack();
+        if (offHandStack.isOf(net.minecraft.item.Items.PLAYER_HEAD)) {
+            name.append(Text.literal(" [").setStyle(Style.EMPTY.withColor(Formatting.GRAY)))
+                    .append(offHandStack.getName())
+                    .append(Text.literal("]").setStyle(Style.EMPTY.withColor(Formatting.GRAY)));
+        }
+
+        int currentHp = MathHelper.ceil(entity.getHealth() + entity.getAbsorptionAmount());
+        name.append(Text.literal(" [").setStyle(Style.EMPTY.withColor(Formatting.GRAY)))
+                .append(Text.literal(String.valueOf(currentHp)).setStyle(Style.EMPTY.withColor(0xFF5555)))
+                .append(Text.literal("]").setStyle(Style.EMPTY.withColor(Formatting.GRAY)));
+
+        return name;
+    }
+
+    private void drawTagBackground(float x, float y, float width, float height, boolean friend) {
+        Vector4f radii = new Vector4f(0.5f, 0.5f, 0.5f, 0.5f);
+        int base = friend ? ColorProvider.rgba(18, 58, 35, 46) : ColorProvider.rgba(25, 25, 25, (int) (255 * 0.1f));
+        int blurColor = friend ? ColorProvider.rgba(86, 180, 112, 180) : ColorProvider.rgba(200, 200, 200, 255);
+
+        if (this.blur.getValue()) {
+            DrawUtil.drawRoundBlur(x, y, width, height, radii, blurColor, 12.0f);
+            DrawUtil.drawRound(x, y, width, height, radii, base);
+        } else {
+            DrawUtil.drawRound(x, y, width, height, radii, friend ? ColorProvider.rgba(12, 42, 25, 135) : ColorProvider.rgba(0, 0, 0, 125));
+        }
+    }
+
+    private void renderEquipment(DrawContext context, PlayerEntity entity, float centerX, float posY) {
+        this.equipmentCache.clear();
+        this.equipmentCache.add(entity.getEquippedStack(EquipmentSlot.HEAD));
+        this.equipmentCache.add(entity.getEquippedStack(EquipmentSlot.CHEST));
+        this.equipmentCache.add(entity.getEquippedStack(EquipmentSlot.LEGS));
+        this.equipmentCache.add(entity.getEquippedStack(EquipmentSlot.FEET));
+        this.equipmentCache.add(entity.getMainHandStack());
+        this.equipmentCache.add(entity.getOffHandStack());
+        this.equipmentCache.removeIf(ItemStack::isEmpty);
+
+        if (this.equipmentCache.isEmpty()) {
+            return;
+        }
+
+        float iconSize = 16.0f;
+        float spacing = 0.0f;
+        float itemsTotalWidth = this.equipmentCache.size() * iconSize + (this.equipmentCache.size() - 1) * spacing;
+        float startX = centerX - itemsTotalWidth / 2.0f + 13.5f;
+        float iconY = posY - 2.0f;
+        MatrixStack matrices = context.getMatrices();
+
+        for (int i = 0; i < this.equipmentCache.size(); i++) {
+            ItemStack stack = this.equipmentCache.get(i);
+            float x = startX + i * (iconSize + spacing - 2.0f);
+            float scale = 0.7f;
+            float half = -18.0f;
+
+            matrices.push();
+            matrices.translate(x + half, iconY + half, 0.0f);
+            matrices.scale(scale, scale, 1.0f);
+            context.drawItem(stack, (int) -half, (int) -half);
+            context.drawStackOverlay(mc.textRenderer, stack, (int) -half, (int) -half);
+            matrices.pop();
+        }
+    }
+
+    private void renderItemTags(MsdfFont font, float tickDelta, DrawContext context) {
+        for (Entity entity : mc.world.getEntities()) {
+            if (!(entity instanceof ItemEntity itemEntity)) {
+                continue;
+            }
+
+            double x = MathHelper.lerp(tickDelta, entity.lastRenderX, entity.getX());
+            double y = MathHelper.lerp(tickDelta, entity.lastRenderY, entity.getY()) + entity.getHeight() + 0.5;
+            double z = MathHelper.lerp(tickDelta, entity.lastRenderZ, entity.getZ());
+
+            Vector2f pos = ProjectionUtil.project(x, y, z);
+            if (pos.getX() == Float.MAX_VALUE || pos.getY() == Float.MAX_VALUE) {
+                continue;
+            }
+
+            ItemStack stack = itemEntity.getStack();
+            if (stack.isEmpty()) {
+                continue;
+            }
+
+            Text text = this.createItemName(stack);
+            boolean newStyle = this.style.is("New");
+            float paddingX = newStyle ? 3.0f : 4.0f;
+            float textWidth = newStyle ? font.getWidth(text, 6.0f) : mc.textRenderer.getWidth(text);
+            float targetWidth = textWidth + paddingX * 2.0f;
+            float animatedWidth = this.itemTagWidths.compute(itemEntity.getUuid(), (uuid, prev) -> prev == null ? targetWidth : prev + (targetWidth - prev) * 0.15f);
+            float bgX = pos.getX() - animatedWidth / 2.0f;
+            float bgY = pos.getY() - 2.0f;
+
+            Vector4f radii = new Vector4f(0.5f, 0.5f, 0.5f, 0.5f);
+            if (this.blur.getValue()) {
+                DrawUtil.drawRoundBlur(bgX, bgY, animatedWidth - 1.0f, 11.0f, radii, ColorProvider.rgba(200, 200, 200, 255), 12.0f);
+                DrawUtil.drawRound(bgX, bgY, animatedWidth - 1.0f, 11.0f, radii, ColorProvider.rgba(25, 25, 25, (int) (255 * 0.1f)));
+            } else {
+                DrawUtil.drawRound(bgX, bgY, animatedWidth - 1.0f, 11.0f, radii, ColorProvider.rgba(0, 0, 0, 125));
+            }
+
+            if (newStyle) {
+                DrawUtil.drawText(font, text, bgX + paddingX + 1.0f, pos.getY() - 0.5f, 6.0f, 220);
+            } else {
+                MatrixStack matrices = context.getMatrices();
+                matrices.push();
+                matrices.translate(bgX + paddingX + 1.0f, pos.getY() - 0.5f, 0.0f);
+                context.drawText(mc.textRenderer, text, 0, 0, -1, false);
+                matrices.pop();
+            }
+        }
+    }
+
+    private Text createItemName(ItemStack stack) {
+        Formatting rarityColor = switch (stack.getRarity().ordinal()) {
+            case 1 -> Formatting.YELLOW;
+            case 2 -> Formatting.AQUA;
+            case 3 -> Formatting.LIGHT_PURPLE;
+            default -> Formatting.WHITE;
+        };
+
+        Text nameText = stack.getName().getSiblings().isEmpty()
+                ? Text.literal(stack.getName().getString()).setStyle(Style.EMPTY.withColor(rarityColor))
+                : stack.getName();
+
+        MutableText text = nameText.copy();
+        if (stack.getCount() > 1) {
+            text.append(Text.literal(" [").setStyle(Style.EMPTY.withColor(Formatting.GRAY)))
+                    .append(Text.literal(String.valueOf(stack.getCount())).setStyle(Style.EMPTY.withColor(Formatting.RED)))
+                    .append(Text.literal("]").setStyle(Style.EMPTY.withColor(Formatting.GRAY)));
+        }
+        return text;
+    }
+
+    private void restoreRenderState() {
+        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
+        RenderSystem.setShaderTexture(0, 0);
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.disableBlend();
+        RenderSystem.enableCull();
+        RenderSystem.enableDepthTest();
+        RenderSystem.depthMask(true);
+        RenderSystem.lineWidth(1.0f);
+    }
+
+    public static Tags getInstance() {
+        return INSTANCE;
+    }
+}
