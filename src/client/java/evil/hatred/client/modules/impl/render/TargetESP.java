@@ -91,11 +91,8 @@ public final class TargetESP extends Module {
 
     private final LightningRenderer lightningRenderer = new LightningRenderer();
     private final ModeSetting espMode = new ModeSetting("TargetEsp").value(MARKER)
-<<<<<<< HEAD
-            .values(MARKER, FIRE, LIGHTNING, CIRCLE, PRIZRAKI, CUBES, CRYSTALS, CRYSTALS2, GARLANDS);
-=======
-            .values(MARKER, FIRE, CIRCLE, PRIZRAKI, CUBES, CRYSTALS, CRYSTALS2, GARLANDS, ORBITS, DNA, RUNES, CHAIN, SWORDS, CROWN);
->>>>>>> 7f3cdf780f279600e2c2deb24473ab1de9e1e8cc
+            .values(MARKER, FIRE, LIGHTNING, CIRCLE, PRIZRAKI, CUBES, CRYSTALS, CRYSTALS2,
+                    GARLANDS, ORBITS, DNA, RUNES, CHAIN, SWORDS, CROWN);
     private final ModeSetting markerMode = new ModeSetting("MarketMode").value(TYPE_3).values(TYPE_3, TYPE_4)
             .setVisible(() -> this.espMode.is(MARKER));
     private final ArrayList<Particle> particles = new ArrayList<>();
