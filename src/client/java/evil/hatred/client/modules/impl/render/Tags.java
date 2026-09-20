@@ -10,6 +10,7 @@ import evil.hatred.api.module.ModuleRegister;
 import evil.hatred.api.module.setting.BooleanSetting;
 import evil.hatred.api.module.setting.ModeSetting;
 import evil.hatred.api.module.setting.MultiBooleanSetting;
+import evil.hatred.api.module.setting.SliderSetting;
 import evil.hatred.api.system.configs.FriendManager;
 import evil.hatred.api.utils.clickgui.render.math.ProjectionUtil;
 import evil.hatred.api.utils.clickgui.render.msdf.Fonts;
@@ -60,13 +61,22 @@ public class Tags extends Module {
     private final ModeSetting style = new ModeSetting("Style").value("Default").values("Default", "New");
     private final BooleanSetting blur = new BooleanSetting("Blur").value(true);
     private final BooleanSetting showEquipment = new BooleanSetting("Show Equipment").value(true);
+    private final SliderSetting newHeight = new SliderSetting("Height").value(20.0f).range(5.0f, 40.0f).step(1.0f)
+            .setVisible(() -> style.is("New"));
+    private final SliderSetting newScale = new SliderSetting("Scale").value(10.0f).range(4.0f, 30.0f).step(1.0f)
+            .setVisible(() -> style.is("New"));
+    private final SliderSetting newItemScale = new SliderSetting("Item Scale").value(7.0f).range(5.0f, 15.0f).step(1.0f)
+            .setVisible(() -> style.is("New") && showEquipment.getValue());
+    private final BooleanSetting newDistanceScale = new BooleanSetting("Distance Scale").value(true)
+            .setVisible(() -> style.is("New"));
 
     private final List<ItemStack> equipmentCache = new ArrayList<>();
     private final Set<UUID> visibleItemTags = new HashSet<>();
     private final Map<UUID, Float> itemTagWidths = new ConcurrentHashMap<>();
 
     private Tags() {
-        this.addSettings(this.entityTypes, this.style, this.blur, this.showEquipment);
+        this.addSettings(this.entityTypes, this.style, this.blur, this.showEquipment,
+                this.newHeight, this.newScale, this.newItemScale, this.newDistanceScale);
     }
 
     @Override
@@ -106,7 +116,8 @@ public class Tags extends Module {
             }
 
             double x = MathHelper.lerp(tickDelta, entity.lastRenderX, entity.getX());
-            double y = MathHelper.lerp(tickDelta, entity.lastRenderY, entity.getY()) + entity.getHeight() + 0.5;
+            double y = MathHelper.lerp(tickDelta, entity.lastRenderY, entity.getY())
+                    + (newStyle ? this.newHeight.getValue() / 10.0f : entity.getHeight() + 0.5f);
             double z = MathHelper.lerp(tickDelta, entity.lastRenderZ, entity.getZ());
 
             Vector2f pos = ProjectionUtil.project(x, y, z);
@@ -118,33 +129,51 @@ public class Tags extends Module {
             boolean friend = FriendManager.getInstance().contains(entity.getName().getString());
             MutableText name = this.createPlayerName(entity, friend);
 
-            float textWidth = newStyle ? font.getWidth(name, 6.0f) : mc.textRenderer.getWidth(name);
-            float paddingX = newStyle ? 3.0f : 4.0f;
-            float headIconSize = newStyle ? 8.0f : 0.0f;
-            float headIconPadding = newStyle ? 2.0f : 0.0f;
+            float distance = mc.player.distanceTo(entity);
+            float distanceFactor = newStyle && this.newDistanceScale.getValue()
+                    ? MathHelper.clamp(1.0f - (distance - 8.0f) * 0.005f, 0.70f, 1.15f)
+                    : 1.0f;
+            float visualScale = newStyle
+                    ? MathHelper.clamp(this.newScale.getValue() / 10.0f, 0.4f, 3.0f) * distanceFactor
+                    : 1.0f;
+            float newFontSize = 6.0f * visualScale;
+            float textWidth = newStyle ? font.getWidth(name, newFontSize) : mc.textRenderer.getWidth(name);
+            float paddingX = newStyle ? 3.0f * visualScale : 4.0f;
+            float headIconSize = newStyle ? 8.0f * visualScale : 0.0f;
+            float headIconPadding = newStyle ? 2.0f * visualScale : 0.0f;
             float totalWidth = newStyle
                     ? textWidth + paddingX * 2.0f + headIconSize + headIconPadding
                     : textWidth + paddingX * 2.0f - 3.0f;
-            float tagHeight = newStyle ? 10.5f : 11.5f;
-            float tagY = newStyle ? posY + 4.0f : posY - 1.5f;
+            float tagHeight = newStyle ? 10.5f * visualScale : 11.5f;
+            // pos is the projected point above the entity. Anchor the complete
+            // tag by its bottom edge to that point, so neither manual scale nor
+            // perspective/distance scaling can make it grow over the player.
+            float distanceGapProgress = MathHelper.clamp((distance - 8.0f) / 38.0f, 0.0f, 1.0f);
+            float headGap = MathHelper.lerp(distanceGapProgress, 2.5f, 1.0f) * visualScale;
+            float tagY = newStyle
+                    ? pos.getY() - tagHeight - headGap
+                    : posY - 1.5f;
             float defaultTextWidth = mc.textRenderer.getWidth(name);
             float centerX = pos.getX();
             float bgX = newStyle ? centerX - totalWidth / 2.0f : centerX - defaultTextWidth / 2.0f - paddingX;
             float bgY = tagY;
 
-            this.drawTagBackground(bgX, bgY, totalWidth, tagHeight, friend);
-
             if (newStyle) {
-                float headSize = 8.0f;
-                float headX = bgX + 1.5f;
-                float headY = tagY + (tagHeight - headSize) / 2.0f;
-
+                this.drawNewTagBackground(bgX, bgY, totalWidth, tagHeight, friend);
+                float headX = bgX + 1.5f * visualScale;
+                float headY = bgY + (tagHeight - headIconSize) * 0.5f;
                 if (entity instanceof AbstractClientPlayerEntity clientPlayer) {
-                    this.drawPlayerHead(context, clientPlayer, headX, headY, headSize);
+                    this.drawPlayerHead(context, clientPlayer, headX, headY, headIconSize);
                 }
+                DrawUtil.drawText(font, name,
+                        bgX + paddingX + 0.5f * visualScale + headIconSize + headIconPadding,
+                        bgY + 1.5f * visualScale, newFontSize, 220);
 
-                DrawUtil.drawText(font, name, bgX + paddingX + 0.5f + headIconSize + headIconPadding, posY + 5.25f, 6.0f, 220);
+                if (this.showEquipment.getValue()) {
+                    this.renderEquipmentNew(context, entity, centerX, bgY);
+                }
             } else {
+                this.drawTagBackground(bgX, bgY, totalWidth, tagHeight, friend);
                 MatrixStack matrices = context.getMatrices();
                 matrices.push();
                 matrices.translate(centerX - defaultTextWidth / 2.0f, posY + 0.5f, 0.0f);
@@ -152,7 +181,7 @@ public class Tags extends Module {
                 matrices.pop();
             }
 
-            if (this.showEquipment.getValue()) {
+            if (!newStyle && this.showEquipment.getValue()) {
                 this.renderEquipment(context, entity, pos.getX(), posY);
             }
         }
@@ -201,6 +230,43 @@ public class Tags extends Module {
             DrawUtil.drawRound(x, y, width, height, TAG_RADII, base);
         } else {
             DrawUtil.drawRound(x, y, width, height, TAG_RADII, friend ? FRIEND_SOLID_BASE : NORMAL_SOLID_BASE);
+        }
+    }
+
+    private void drawNewTagBackground(float x, float y, float width, float height, boolean friend) {
+        int color = friend ? ColorProvider.rgba(12, 42, 25, 180) : ColorProvider.rgba(0, 0, 0, 180);
+        if (this.blur.getValue()) {
+            DrawUtil.drawRoundBlur(x, y, width, height, TAG_RADII, color, 12.0f);
+        }
+        DrawUtil.drawRound(x, y, width, height, TAG_RADII, color);
+    }
+
+    private void renderEquipmentNew(DrawContext context, PlayerEntity entity, float centerX, float tagY) {
+        this.equipmentCache.clear();
+        this.addEquipment(entity.getMainHandStack());
+        this.addEquipment(entity.getEquippedStack(EquipmentSlot.HEAD));
+        this.addEquipment(entity.getEquippedStack(EquipmentSlot.CHEST));
+        this.addEquipment(entity.getEquippedStack(EquipmentSlot.LEGS));
+        this.addEquipment(entity.getEquippedStack(EquipmentSlot.FEET));
+        this.addEquipment(entity.getOffHandStack());
+        if (this.equipmentCache.isEmpty()) return;
+
+        float scaleFactor = 1.2f * (this.newItemScale.getValue() / 10.0f) * 0.8f;
+        float iconSpacing = 20.0f * scaleFactor * 0.7f;
+        float renderedSize = 16.0f * scaleFactor;
+        float startX = centerX - iconSpacing * (this.equipmentCache.size() - 1) * 0.5f;
+        float itemY = tagY - renderedSize * 0.5f - 0.7f;
+        MatrixStack matrices = context.getMatrices();
+
+        for (int i = 0; i < this.equipmentCache.size(); i++) {
+            ItemStack stack = this.equipmentCache.get(i);
+            float slotX = startX + i * iconSpacing;
+            matrices.push();
+            matrices.translate(slotX - 8.0f * scaleFactor, itemY - 8.0f * scaleFactor, 0.0f);
+            matrices.scale(scaleFactor, scaleFactor, 1.0f);
+            context.drawItem(stack, 0, 0);
+            context.drawStackOverlay(mc.textRenderer, stack, 0, 0);
+            matrices.pop();
         }
     }
 

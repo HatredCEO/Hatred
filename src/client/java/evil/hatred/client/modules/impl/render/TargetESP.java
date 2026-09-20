@@ -864,9 +864,9 @@ public final class TargetESP extends Module {
         long now = System.currentTimeMillis();
         float time = (now % 3600000L) / 1000.0F * 45.0F;
 
-        // Damage impact response: compress radius and flash brighter
+        // A hit may brighten the chain, but must not change its geometry.
         float impact = target.hurtTime > 0 ? (target.hurtTime / 10.0F) : 0.0F;
-        float radius = baseRadius * (1.0F - impact * 0.22F);
+        float radius = baseRadius;
 
         Color theme = this.themeColor();
         int baseColor = theme.getRGB();

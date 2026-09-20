@@ -109,9 +109,16 @@ public final class Interface2MediaPlayer {
         float progress = preview || shown.durationSeconds() <= 0L ? 0.0F
                 : Math.min(1.0F, MediaSessionProvider.INSTANCE.positionMillis(shown) / (shown.durationSeconds() * 1000.0F));
         float barY = y + 25.0F;
-        Interface2Render.roundedRect(context, textX, barY, textWidth, 2.0F, 1.0F, 0xFF292930);
-        if (progress > 0.0F)
-            Interface2Render.roundedRect(context, textX, barY, textWidth * progress, 2.0F, 1.0F, accent);
+        float barHeight = 2.0F;
+        float barRadius = barHeight * 0.5F;
+        Interface2Render.roundedRect(context, textX, barY, textWidth, barHeight,
+                barRadius, barRadius, barRadius, barRadius, 0xFF292930);
+        if (progress > 0.0F) {
+            float fillWidth = textWidth * progress;
+            float fillRadius = Math.min(barRadius, fillWidth * 0.5F);
+            Interface2Render.roundedRect(context, textX, barY, fillWidth, barHeight,
+                    fillRadius, fillRadius, fillRadius, fillRadius, accent);
+        }
 
         // Timestamps and controls under progress bar
         ctrlCy = y + 33.5F;
@@ -144,8 +151,7 @@ public final class Interface2MediaPlayer {
         boolean playing = !preview && shown.playing();
         int normalIconColor = 0xCCFFFFFF;
         int hoverIconColor  = 0xFFFFFFFF;
-        int accentIcon      = ColorProvider.setAlpha(accent, 235);
-        int playIconColor   = playHover ? 0xFFFFFFFF : accentIcon;
+        int playIconColor   = playHover ? hoverIconColor : normalIconColor;
 
         // Draw control buttons via MSDF font generated directly from SVGs
         if (mediaIconsFont == null) {
@@ -156,22 +162,20 @@ public final class Interface2MediaPlayer {
 
         if (mediaIconsFont != null) {
             float iconSize = 6.5F;
+            float commonBaseline = mediaIconsFont.centeredBaseline("s", iconSize, ctrlCy);
 
             // Previous: "s"
             float prevX = mediaIconsFont.centeredX("s", iconSize, prevBtnCx);
-            float prevY = mediaIconsFont.centeredBaseline("s", iconSize, ctrlCy);
-            mediaIconsFont.draw(context, "s", prevX, prevY, iconSize, prevHover ? hoverIconColor : normalIconColor);
+            mediaIconsFont.draw(context, "s", prevX, commonBaseline, iconSize, prevHover ? hoverIconColor : normalIconColor);
 
             // Pause: "o" / Resume (Play): "p"
             String playChar = playing ? "o" : "p";
             float playX = mediaIconsFont.centeredX(playChar, iconSize, playBtnCx);
-            float playY = mediaIconsFont.centeredBaseline(playChar, iconSize, ctrlCy);
-            mediaIconsFont.draw(context, playChar, playX, playY, iconSize, playIconColor);
+            mediaIconsFont.draw(context, playChar, playX, commonBaseline, iconSize, playIconColor);
 
             // Next: "n"
             float nextX = mediaIconsFont.centeredX("n", iconSize, nextBtnCx);
-            float nextY = mediaIconsFont.centeredBaseline("n", iconSize, ctrlCy);
-            mediaIconsFont.draw(context, "n", nextX, nextY, iconSize, nextHover ? hoverIconColor : normalIconColor);
+            mediaIconsFont.draw(context, "n", nextX, commonBaseline, iconSize, nextHover ? hoverIconColor : normalIconColor);
         } else {
             drawPrevIcon(context, prevBtnCx, ctrlCy, 4.5F, prevHover ? hoverIconColor : normalIconColor);
             if (playing) {
