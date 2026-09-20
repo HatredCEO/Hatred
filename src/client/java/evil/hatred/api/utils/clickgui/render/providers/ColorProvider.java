@@ -3,6 +3,7 @@ package evil.hatred.api.utils.clickgui.render.providers;
 import net.minecraft.util.math.MathHelper;
 import evil.hatred.client.ui.clickgui.theme.ThemeManager;
 import evil.hatred.api.utils.clickgui.render.math.MathUtil;
+import evil.hatred.client.modules.impl.render.Themes;
 
 import java.awt.*;
 
@@ -24,16 +25,16 @@ public final class ColorProvider {
 	}
 
 	public static int getThemeColor() {
-		return ThemeManager.getInstance().getCurrentTheme().getColorFirst();
+		return Themes.getAccentColor(255).getRGB();
 	}
 
 	public static int getThemeColorTwo() {
-		return ThemeManager.getInstance().getCurrentTheme().getColorSecond();
+		return Themes.getModuleEnabledColor(255).getRGB();
 	}
 
 	// Theme color accessors.
 	public static int getColorMain()               { return ThemeManager.getInstance().getCurrentTheme().colorMain; }
-	public static int getColorVisualModules()      { return ThemeManager.getInstance().getCurrentTheme().colorVisualModules; }
+	public static int getColorVisualModules()      { return Themes.getAccentColor(255).getRGB(); }
 	public static int getColorText()               { return ThemeManager.getInstance().getCurrentTheme().colorText; }
 	public static int getColorInactiveText()       { return ThemeManager.getInstance().getCurrentTheme().colorInactiveText; }
 	public static int getColorHeaderBg()           { return ThemeManager.getInstance().getCurrentTheme().colorHeaderBg; }
@@ -51,7 +52,7 @@ public final class ColorProvider {
 	public static int getColorTooltipText()        { return ThemeManager.getInstance().getCurrentTheme().colorTooltipText; }
 	public static int getColorWindowBg()           { return ThemeManager.getInstance().getCurrentTheme().colorWindowBg; }
 	public static int getColorIcons()              { return ThemeManager.getInstance().getCurrentTheme().colorIcons; }
-	public static int getColorClient()             { return ThemeManager.getInstance().getCurrentTheme().colorClient; }
+	public static int getColorClient()             { return Themes.getAccentColor(255).getRGB(); }
 	public static int[] getOrbitalRect(int c1, int c2, double speed, int alpha) {
 		int[] colors = new int[4];
 		double time = System.currentTimeMillis() / speed;

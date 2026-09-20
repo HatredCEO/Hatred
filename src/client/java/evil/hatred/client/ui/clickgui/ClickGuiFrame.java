@@ -3,6 +3,7 @@ package evil.hatred.client.ui.clickgui;
 import lombok.Getter;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 import evil.hatred.api.module.Category;
@@ -24,8 +25,9 @@ public class ClickGuiFrame extends Screen implements IMinecraft {
 
     private final List<Panel> panels = new ArrayList<>();
     private final SearchField searchField;
-
     private final ThemeManagerWindow themeManager;
+    private final evil.hatred.api.utils.clickgui.render.math.Animation fadeAnimation = new evil.hatred.api.utils.clickgui.render.math.Animation(Easing.EXPO_OUT, 240);
+    private boolean closing = false;
 
     public ClickGuiFrame() {
         super(Text.of("Avalora Frame"));
@@ -38,11 +40,58 @@ public class ClickGuiFrame extends Screen implements IMinecraft {
     }
 
     @Override
+    protected void init() {
+        super.init();
+        closing = false;
+        fadeAnimation.setValue(0.0f);
+        fadeAnimation.reset();
+        fadeAnimation.run(1.0f);
+        for (Panel panel : panels) {
+            panel.getAnimationAlpha().setEasing(Easing.EXPO_OUT);
+            panel.getAnimationAlpha().setDuration(240);
+            panel.getAnimationAlpha().setValue(0.0f);
+            panel.getAnimationAlpha().reset();
+            panel.getAnimationAlpha().run(1.0f);
+        }
+    }
+
+    @Override
+    public void close() {
+        if (!closing) {
+            closing = true;
+            fadeAnimation.setDuration(110);
+            fadeAnimation.run(0.0f);
+            for (Panel panel : panels) {
+                panel.getAnimationAlpha().setDuration(110);
+                panel.getAnimationAlpha().run(0.0f);
+            }
+        }
+    }
+
+    @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         CursorManager.resetRequests();
 
+        float progress = fadeAnimation.getValue();
+        if (closing && progress <= 0.03f) {
+            CursorManager.restoreDefault(mc.getWindow().getHandle());
+            mc.setScreen(null);
+            closing = false;
+            return;
+        }
+
         int windowWidth = mc.getWindow().getScaledWidth();
         int windowHeight = mc.getWindow().getScaledHeight();
+
+        float scale = 0.94f + 0.06f * progress;
+        float centerX = windowWidth / 2.0f;
+        float centerY = windowHeight / 2.0f;
+
+        MatrixStack matrices = context.getMatrices();
+        matrices.push();
+        matrices.translate(centerX, centerY, 0.0f);
+        matrices.scale(scale, scale, 1.0f);
+        matrices.translate(-centerX, -centerY, 0.0f);
 
         float panelWidth = 105f;
         float spacing = 4f;
@@ -54,16 +103,12 @@ public class ClickGuiFrame extends Screen implements IMinecraft {
 
         for (int i = 0; i < panels.size(); i++) {
             Panel panel = panels.get(i);
-            panel.getAnimationAlpha().setDuration(650);
-            panel.getAnimationAlpha().run(1);
-            panel.getAnimationAlpha().setEasing(Easing.QUINTIC_OUT);
-
             panel.setX(startX + i * (panelWidth + spacing));
             panel.setY(panelY);
             panel.setWidth(panelWidth);
             panel.setHeight(panelHeight);
 
-            panel.render(context.getMatrices(), mouseX, mouseY, delta);
+            panel.render(matrices, mouseX, mouseY, delta);
         }
 
         float searchW = 90;
@@ -74,7 +119,7 @@ public class ClickGuiFrame extends Screen implements IMinecraft {
         searchField.setBounds(searchX, searchY, searchW, searchH);
         searchField.render(context, mouseX, mouseY, delta);
 
-        themeManager.renderPresetStrip(context.getMatrices(), startX, panelY - 32f, panelTotalWidth, mouseX, mouseY, delta);
+        themeManager.renderPresetStrip(matrices, startX, panelY - 32f, panelTotalWidth, mouseX, mouseY, delta);
 
         Module hoveredModule = null;
         for (Panel panel : panels) {
@@ -89,6 +134,8 @@ public class ClickGuiFrame extends Screen implements IMinecraft {
         if (hoveredModule != null) {
             renderModuleDescription(windowWidth, windowHeight, hoveredModule);
         }
+
+        matrices.pop();
 
         long window = mc.getWindow().getHandle();
         CursorManager.apply(window);
@@ -158,6 +205,7 @@ public class ClickGuiFrame extends Screen implements IMinecraft {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (closing) return false;
         if (themeManager.mouseClickedPresetStrip(mouseX, mouseY, button)) {
             return true;
         }
@@ -180,6 +228,7 @@ public class ClickGuiFrame extends Screen implements IMinecraft {
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (closing) return false;
         for (Panel panel : panels) {
             panel.mouseReleased(mouseX, mouseY, button);
         }
@@ -188,6 +237,7 @@ public class ClickGuiFrame extends Screen implements IMinecraft {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        if (closing) return false;
         if (themeManager.mouseScrolledPresetStrip(mouseX, mouseY, horizontalAmount, verticalAmount)) {
             return true;
         }
@@ -199,16 +249,15 @@ public class ClickGuiFrame extends Screen implements IMinecraft {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
-            long window = mc.getWindow().getHandle();
-            CursorManager.restoreDefault(window);
+        if (keyCode == GLFW.GLFW_KEY_ESCAPE || (evil.hatred.client.modules.impl.render.ClickGUI.getInstance().getBind() != 0 && keyCode == evil.hatred.client.modules.impl.render.ClickGUI.getInstance().getBind())) {
+            close();
+            return true;
+        }
+        if (closing) {
+            return true;
         }
         searchField.keyPressed(keyCode, scanCode, modifiers);
         for (Panel panel : panels) {
-            if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
-                panel.getAnimationAlpha().setValue(0);
-                panel.getAnimationAlpha().reset();
-            }
             panel.keyPressed(keyCode, scanCode, modifiers);
         }
         return super.keyPressed(keyCode, scanCode, modifiers);
@@ -216,6 +265,7 @@ public class ClickGuiFrame extends Screen implements IMinecraft {
 
     @Override
     public boolean charTyped(char chr, int modifiers) {
+        if (closing) return false;
         searchField.charTyped(chr, modifiers);
         for (Panel panel : panels) {
             panel.charTyped(chr, modifiers);

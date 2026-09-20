@@ -4,7 +4,6 @@ import evil.hatred.api.module.Category;
 import evil.hatred.api.module.Module;
 import evil.hatred.api.module.ModuleRegister;
 import evil.hatred.api.module.setting.BooleanSetting;
-import evil.hatred.api.module.setting.ColorSetting;
 import evil.hatred.api.module.setting.ModeSetting;
 import evil.hatred.api.module.setting.SliderSetting;
 import evil.hatred.api.utils.color.ColorUtil;
@@ -14,8 +13,6 @@ import net.minecraft.client.render.Fog;
 import net.minecraft.client.render.FogShape;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.biome.Biome;
-
-import java.awt.Color;
 
 @ModuleRegister(name = "Ambience", category = Category.RENDER, description = "Настраивает атмосферу и окружение игрового мира")
 public final class Ambience extends Module {
@@ -33,9 +30,6 @@ public final class Ambience extends Module {
             .value(NO_CHANGE)
             .values(NO_CHANGE, SUNNY, RAIN, SNOW, THUNDER);
     private final BooleanSetting customFog = new BooleanSetting("Custom Fog").value(false);
-    private final ColorSetting fogColor = new ColorSetting("Fog Color")
-            .value(new Color(255, 255, 255, 255))
-            .setVisible(customFog::getValue);
     private final SliderSetting fogDistance = new SliderSetting("Fog Distance")
             .value(-8.0f)
             .range(-8.0f, 25.0f)
@@ -46,9 +40,14 @@ public final class Ambience extends Module {
             .range(0.0f, 100.0f)
             .step(1.0f)
             .setVisible(customFog::getValue);
+    private final SliderSetting fogThickness = new SliderSetting("Fog Thickness")
+            .value(0.0f)
+            .range(0.0f, 100.0f)
+            .step(1.0f)
+            .setVisible(customFog::getValue);
 
     private Ambience() {
-        addSettings(worldTime, weather, customFog, fogColor, fogDistance, fogDensity);
+        addSettings(worldTime, weather, customFog, fogDistance, fogDensity, fogThickness);
     }
 
     @Override
@@ -115,7 +114,20 @@ public final class Ambience extends Module {
     }
 
     public float[] fogColorComponents() {
-        return ColorUtil.normalize(fogColor.getValue());
+        return ColorUtil.normalize(Themes.getAccentColor(255));
+    }
+
+    public float shaderSkyFogMix() {
+        if (!isCustomFog()) {
+            return 0.0F;
+        }
+
+        // Keep the procedural sky visible behind the ambience veil. Density and
+        // thickness strengthen that veil, but never flatten the entire sky into
+        // one solid color; the fragment shader separately makes the horizon opaque.
+        float density = fogDensity.getValue() / 100.0F;
+        float thickness = fogThickness.getValue() / 100.0F;
+        return MathHelper.clamp(0.12F + density * 0.38F + thickness * 0.20F, 0.12F, 0.70F);
     }
 
     public Fog modifyFog(Camera camera, float viewDistance, Fog original) {
@@ -130,7 +142,9 @@ public final class Ambience extends Module {
 
         float[] rgba = fogColorComponents();
         float start = MathHelper.clamp(fogDistance.getValue(), -8.0f, viewDistance);
-        float end = MathHelper.clamp(fogDistance.getValue() + fogDensity.getValue(), 0.0f, viewDistance);
+        float thickness = fogThickness.getValue() / 100.0f;
+        float fogSpan = fogDensity.getValue() * (1.0f - thickness * 0.95f);
+        float end = MathHelper.clamp(fogDistance.getValue() + fogSpan, 0.0f, viewDistance);
         return new Fog(start, end, shape, rgba[0], rgba[1], rgba[2], rgba[3]);
     }
 

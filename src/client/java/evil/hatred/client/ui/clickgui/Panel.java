@@ -66,8 +66,7 @@ public class Panel implements IMinecraft {
     }
 
     public void render(MatrixStack matrixStack, int mouseX, int mouseY, float partialTicks) {
-        animationAlpha.setValue(1);
-        float alpha = Math.min(255 * animationAlpha.getValue(), 255);
+        float alpha = MathHelper.clamp(255.0f * animationAlpha.getValue(), 0.0f, 255.0f);
         float alphaRatio = alpha / 255f;
         float cornerRadius = 8f;
         float headerHeight = HEADER_HEIGHT;

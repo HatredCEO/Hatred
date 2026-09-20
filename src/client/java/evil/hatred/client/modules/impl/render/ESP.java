@@ -9,7 +9,6 @@ import evil.hatred.api.event.events.render.Render3DEvent;
 import evil.hatred.api.module.Category;
 import evil.hatred.api.module.Module;
 import evil.hatred.api.module.ModuleRegister;
-import evil.hatred.api.module.setting.ColorSetting;
 import evil.hatred.api.module.setting.ModeSetting;
 import net.minecraft.client.gl.ShaderProgramKeys;
 import net.minecraft.client.gui.DrawContext;
@@ -36,7 +35,6 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.lwjgl.opengl.GL11;
 
-import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -49,26 +47,17 @@ public final class ESP extends Module {
     private static final String CORNERS = "Corners";
     private static final String FILL = "Fill";
     private static final String DISABLED = "Disabled";
-    private static final String CLIENT = "Client";
-    private static final String STATIC = "Static";
     private static final String STANDARD = "Standard";
 
     private final ModeSetting visualMode = new ModeSetting("Visual Mode")
             .value(SQUARE)
             .values(SQUARE, CORNERS, FILL, DISABLED);
-    private final ModeSetting colorSource = new ModeSetting("Color Source")
-            .value(CLIENT)
-            .values(CLIENT, STATIC);
     private final ModeSetting healthBarMode = new ModeSetting("Health Bar")
             .value(DISABLED)
             .values(DISABLED, STANDARD)
             .setVisible(() -> visualMode.is(SQUARE) || visualMode.is(CORNERS));
-    private final ColorSetting color = new ColorSetting("Color")
-            .value(new Color(255, 255, 255, 255))
-            .setVisible(() -> colorSource.is(STATIC));
-
     private ESP() {
-        addSettings(visualMode, colorSource, healthBarMode, color);
+        addSettings(visualMode, healthBarMode);
     }
 
     @Override
@@ -97,7 +86,7 @@ public final class ESP extends Module {
             boolean healthBar = !healthBarMode.is(DISABLED) && living != null;
             float percent = healthBar ? Math.min(Math.max(0.0f, living.getHealth()) / Math.max(1.0f, living.getMaxHealth()), 1.0f) : 0.0f;
             int healthColor = lerpColor(convertToARGB(255, 0, 0, 255), convertToARGB(0, 255, 0, 255), percent);
-            int boxColor = colorSource.is(STATIC) ? color.getValue().getRGB() : combineColorWithAlpha(Themes.getAccentColor(255).getRGB(), 255);
+            int boxColor = combineColorWithAlpha(Themes.getAccentColor(255).getRGB(), 255);
             batch.add2D(context.getMatrices().peek().getPositionMatrix(), bounds.minX(), bounds.minY(), bounds.maxX(), bounds.maxY(), boxColor, visualMode.is(CORNERS), healthBar, percent, healthColor);
         }
         batch.render2D();
@@ -110,7 +99,7 @@ public final class ESP extends Module {
 
         EntityBoxBatch batch = new EntityBoxBatch();
         float tickDelta = event.partialTicks();
-        int boxColor = colorSource.is(STATIC) ? color.getValue().getRGB() : Themes.getAccentColor(255).getRGB();
+        int boxColor = Themes.getAccentColor(255).getRGB();
         for (Entity entity : mc.world.getEntities()) {
             if (shouldRender(entity)) {
                 Box box = entity.getBoundingBox().offset(interpolatedPos(entity, tickDelta).subtract(entity.getPos()));

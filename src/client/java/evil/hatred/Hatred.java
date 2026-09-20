@@ -18,8 +18,12 @@ import evil.hatred.client.modules.impl.other.Cleaner;
 import evil.hatred.client.services.AimRecordService;
 import evil.hatred.client.services.RenderService;
 import evil.hatred.client.services.TpGrimService;
+import evil.hatred.client.render.ChamsDepthCapture;
+import evil.hatred.client.render.ChamsGlowRenderer;
+import evil.hatred.client.modules.impl.render.Chams;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
 import org.lwjgl.glfw.GLFW;
 
@@ -57,6 +61,15 @@ public class Hatred implements ClientModInitializer {
 
 	@Compile
 	private void loadServices() {
+		WorldRenderEvents.BEFORE_ENTITIES.register(context -> {
+			ChamsGlowRenderer.beginFrame();
+			if (Chams.getInstance().isEnabled()) {
+				ChamsDepthCapture.capture();
+			} else {
+				ChamsDepthCapture.invalidate();
+			}
+		});
+		WorldRenderEvents.LAST.register(ChamsGlowRenderer::render);
 		AimRecordService.getInstance().load();
 		RenderService.getInstance().load();
 		TickEvent.getInstance().subscribe(new Listener<TickEvent>(event -> SlownessManager.tick()));

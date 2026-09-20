@@ -30,6 +30,8 @@ public final class DeltaClickGuiFrame extends Screen implements IMinecraft {
 
     private final List<DeltaPanel> panels = new ArrayList<>();
     private final Animation descriptionAnimation = new Animation(Easing.EXPO_OUT, 260);
+    private final Animation fadeAnimation = new Animation(Easing.EXPO_OUT, 240);
+    private boolean closing = false;
     private String searchText = "";
     private String description;
     private boolean searchFocused;
@@ -44,8 +46,48 @@ public final class DeltaClickGuiFrame extends Screen implements IMinecraft {
     }
 
     @Override
+    protected void init() {
+        super.init();
+        closing = false;
+        fadeAnimation.setValue(0.0f);
+        fadeAnimation.reset();
+        fadeAnimation.run(1.0f);
+        for (DeltaPanel panel : panels) {
+            panel.resetOpenAnimation();
+        }
+    }
+
+    @Override
+    public void close() {
+        if (!closing) {
+            closing = true;
+            fadeAnimation.setDuration(110);
+            fadeAnimation.run(0.0f);
+        }
+    }
+
+    @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         CursorManager.resetRequests();
+
+        float progress = fadeAnimation.getValue();
+        if (closing && progress <= 0.03f) {
+            CursorManager.restoreDefault(mc.getWindow().getHandle());
+            mc.setScreen(null);
+            closing = false;
+            return;
+        }
+
+        float scale = 0.94f + 0.06f * progress;
+        float centerX = context.getScaledWindowWidth() / 2.0f;
+        float centerY = context.getScaledWindowHeight() / 2.0f;
+
+        MatrixStack matrices = context.getMatrices();
+        matrices.push();
+        matrices.translate(centerX, centerY, 0.0f);
+        matrices.scale(scale, scale, 1.0f);
+        matrices.translate(-centerX, -centerY, 0.0f);
+
         super.render(context, mouseX, mouseY, delta);
 
         float totalWidth = panels.size() * PANEL_WIDTH + (panels.size() - 1) * PANEL_GAP;
@@ -66,11 +108,13 @@ public final class DeltaClickGuiFrame extends Screen implements IMinecraft {
             panel.renderPopups(context, mouseX, mouseY, delta);
         }
 
-        float centerX = startX + totalWidth / 2.0f;
-        searchX = centerX - SEARCH_WIDTH / 2.0f;
+        float totalCenterX = startX + totalWidth / 2.0f;
+        searchX = totalCenterX - SEARCH_WIDTH / 2.0f;
         searchY = panelY + PANEL_HEIGHT + 12.0f;
-        renderSearch(context.getMatrices(), mouseX, mouseY);
-        renderDescription(context.getMatrices(), hovered, centerX, panelY);
+        renderSearch(matrices, mouseX, mouseY);
+        renderDescription(matrices, hovered, totalCenterX, panelY);
+
+        matrices.pop();
 
         CursorManager.apply(mc.getWindow().getHandle());
     }

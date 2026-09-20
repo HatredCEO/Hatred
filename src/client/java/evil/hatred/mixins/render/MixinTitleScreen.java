@@ -30,7 +30,6 @@ import java.util.Map;
 
 @Mixin(TitleScreen.class)
 public class MixinTitleScreen {
-    @Unique
     private static final DateTimeFormatter HATRED_TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm");
     @Unique
     private static final float HATRED_MENU_WIDTH = 150.0f;
@@ -88,7 +87,7 @@ public class MixinTitleScreen {
         float y = screen.height / 2.0f - 33.0f;
 
         hatred$updateAnimations();
-        hatred$drawThemeBackground(context, screen);
+        hatred$drawThemeBackground(context, screen, mouseX, mouseY);
         LiquidGlassRenderer.captureBackground();
         hatred$drawClock(context, screen.width / 2.0f, y - 22.0f);
         hatred$drawWideButton(context, x, y, "Singleplayer", HATRED_SINGLEPLAYER_ICON, false, mouseX, mouseY);
@@ -241,7 +240,7 @@ public class MixinTitleScreen {
     }
 
     @Unique
-    private void hatred$drawThemeBackground(DrawContext context, TitleScreen screen) {
+    private void hatred$drawThemeBackground(DrawContext context, TitleScreen screen, double mouseX, double mouseY) {
         MainMenuTheme theme = MainMenuTheme.getSelected();
         int textureWidth = theme.getTextureWidth();
         int textureHeight = theme.getTextureHeight();

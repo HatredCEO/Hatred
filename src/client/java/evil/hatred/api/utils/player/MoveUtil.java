@@ -30,6 +30,16 @@ implements QuickImports {
         }
     }
 
+    public static void releaseMovementKeys() {
+        for (KeyBinding movementKey : MoveUtil.getMovementKeys()) {
+            movementKey.setPressed(false);
+        }
+        if (mc.player != null && mc.player.input != null) {
+            mc.player.input.movementForward = 0.0f;
+            mc.player.input.movementSideways = 0.0f;
+        }
+    }
+
     public static boolean w() {
         return MoveUtil.mc.options.forwardKey.isPressed();
     }

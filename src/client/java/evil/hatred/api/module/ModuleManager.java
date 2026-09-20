@@ -3,6 +3,8 @@ package evil.hatred.api.module;
 import ru.metaculture.sdk.Compile;
 import evil.hatred.client.modules.impl.render.Ambience;
 import evil.hatred.client.modules.impl.render.AspectRatio;
+import evil.hatred.client.modules.impl.render.Companion;
+import evil.hatred.client.modules.impl.render.Chams;
 import evil.hatred.client.modules.impl.render.ClickGUI;
 import evil.hatred.client.modules.impl.render.ESP;
 import evil.hatred.client.modules.impl.render.FullBright;
@@ -11,12 +13,14 @@ import evil.hatred.client.modules.impl.render.HandsShader;
 import evil.hatred.client.modules.impl.render.Interface;
 import evil.hatred.client.modules.impl.render.ItemReplacer;
 import evil.hatred.client.modules.impl.render.ItemPhysic;
+import evil.hatred.client.modules.impl.render.Particles;
 import evil.hatred.client.modules.impl.render.Pointers;
 import evil.hatred.client.modules.impl.render.Predictions;
 import evil.hatred.client.modules.impl.render.Removals;
 import evil.hatred.client.modules.impl.render.SantaHat;
 import evil.hatred.client.modules.impl.render.SeeInvisibles;
 import evil.hatred.client.modules.impl.render.ShulkerPreview;
+import evil.hatred.client.modules.impl.render.ShaderSky;
 import evil.hatred.client.modules.impl.render.SnowFlakes;
 import evil.hatred.client.modules.impl.render.SoundESP;
 import evil.hatred.client.modules.impl.render.SwingAnimations;
@@ -94,7 +98,7 @@ public class ModuleManager {
     @Compile
     public void load() {
         this.modules.clear();
-        this.register(Ambience.getInstance(), AspectRatio.getInstance(), ClickGUI.getInstance(), ESP.getInstance(), FullBright.getInstance(), FiguraModels.getInstance(), HandsShader.getInstance(), Interface.getInstance(), ItemPhysic.getInstance(), Pointers.getInstance(), Predictions.getInstance(), Removals.getInstance(), SantaHat.getInstance(), SeeInvisibles.getInstance(), ShulkerPreview.getInstance(), SnowFlakes.getInstance(), SoundESP.getInstance(), SwingAnimations.getInstance(), Tags.getInstance(), TargetESP.getInstance(), ViewModel.getInstance(), AimAssist.getInstance(), AimAssist2.getInstance(), AutoAnchor.getInstance(), AutoTrap.getInstance(), TriggerBot.getInstance(), TargetPearl.getInstance(), Hitbox.getInstance(), KillAura.getInstance(), AutoTotem.getInstance(), NoEntityTrace.getInstance(), NoFriendHurt.getInstance(), Velocity.getInstance(), CritUtils.getInstance(), BoatCrits.getInstance(), BoatFly.getInstance(), Sprint.getInstance(), Strafe.getInstance(), MoveFix.getInstance(), FastStairs.getInstance(), NoJumpDelay.getInstance(), NoPush.getInstance(), NoWeb.getInstance(), DogFly.getInstance(), ElytraFly.getInstance(), ElytraBooster.getInstance(), ElytraRecast.getInstance(), ElytraMotion.getInstance(), ElytraTarget.getInstance(), AirStuck.getInstance(), ClickTP.getInstance(), NoSlow.getInstance(), InventoryMove.getInstance(), AntiTrap.getInstance(), AutoArmadillo.getInstance(), AutoDripstone.getInstance(), PacketMine.getInstance(), AutoFarm.getInstance(), ChatHelper.getInstance(), DiscordRPC.getInstance(), HPFixer.getInstance(), NameProtect.getInstance(), NoInteract.getInstance(), NoServerDesync.getInstance(), NoServerPack.getInstance(), NoSlotChange.getInstance(), NoSignGUI.getInstance(), FakePlayer.getInstance(), Cleaner.getInstance(), Sounds.getInstance(), AutoTool.getInstance(), FakeLag.getInstance(), FastUse.getInstance(), FastPlace.getInstance(), FreeCamera.getInstance(), ThirdPerson.getInstance(), NemosHelper.getInstance(), ClickPearl.getInstance(), ElytraHelper.getInstance(), ItemScroller.getInstance(), LockSlot.getInstance());
+        this.register(Ambience.getInstance(), AspectRatio.getInstance(), Companion.getInstance(), Chams.getInstance(), ClickGUI.getInstance(), ESP.getInstance(), FullBright.getInstance(), FiguraModels.getInstance(), HandsShader.getInstance(), Interface.getInstance(), ItemPhysic.getInstance(), Particles.getInstance(), Pointers.getInstance(), Predictions.getInstance(), Removals.getInstance(), SantaHat.getInstance(), SeeInvisibles.getInstance(), ShaderSky.getInstance(), ShulkerPreview.getInstance(), SnowFlakes.getInstance(), SoundESP.getInstance(), SwingAnimations.getInstance(), Tags.getInstance(), TargetESP.getInstance(), ViewModel.getInstance(), AimAssist.getInstance(), AimAssist2.getInstance(), AutoAnchor.getInstance(), AutoTrap.getInstance(), TriggerBot.getInstance(), TargetPearl.getInstance(), Hitbox.getInstance(), KillAura.getInstance(), AutoTotem.getInstance(), NoEntityTrace.getInstance(), NoFriendHurt.getInstance(), Velocity.getInstance(), CritUtils.getInstance(), BoatCrits.getInstance(), BoatFly.getInstance(), Sprint.getInstance(), Strafe.getInstance(), MoveFix.getInstance(), FastStairs.getInstance(), NoJumpDelay.getInstance(), NoPush.getInstance(), NoWeb.getInstance(), DogFly.getInstance(), ElytraFly.getInstance(), ElytraBooster.getInstance(), ElytraRecast.getInstance(), ElytraMotion.getInstance(), ElytraTarget.getInstance(), AirStuck.getInstance(), ClickTP.getInstance(), NoSlow.getInstance(), InventoryMove.getInstance(), AntiTrap.getInstance(), AutoArmadillo.getInstance(), AutoDripstone.getInstance(), PacketMine.getInstance(), AutoFarm.getInstance(), ChatHelper.getInstance(), DiscordRPC.getInstance(), HPFixer.getInstance(), NameProtect.getInstance(), NoInteract.getInstance(), NoServerDesync.getInstance(), NoServerPack.getInstance(), NoSlotChange.getInstance(), NoSignGUI.getInstance(), FakePlayer.getInstance(), Cleaner.getInstance(), Sounds.getInstance(), AutoTool.getInstance(), FakeLag.getInstance(), FastUse.getInstance(), FastPlace.getInstance(), FreeCamera.getInstance(), ThirdPerson.getInstance(), NemosHelper.getInstance(), ClickPearl.getInstance(), ElytraHelper.getInstance(), ItemScroller.getInstance(), LockSlot.getInstance(), evil.hatred.client.modules.impl.other.ServerHelper.getInstance());
         this.register(ItemReplacer.getInstance());
         this.modules.sort((a, b) -> a.getName().compareToIgnoreCase(b.getName()));
     }

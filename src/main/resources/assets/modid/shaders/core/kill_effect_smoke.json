@@ -1,0 +1,13 @@
+{
+  "vertex": "modid:core/kill_effect_smoke",
+  "fragment": "modid:core/kill_effect_smoke",
+  "samplers": [],
+  "uniforms": [
+    { "name": "ModelViewMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+    { "name": "ProjMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+    { "name": "ColorModulator", "type": "float", "count": 4, "values": [ 1.0, 1.0, 1.0, 1.0 ] },
+    { "name": "Time", "type": "float", "count": 1, "values": [ 0.0 ] },
+    { "name": "ChaosColor", "type": "float", "count": 3, "values": [ 0.12, 0.12, 0.15 ] },
+    { "name": "SecondaryColor", "type": "float", "count": 3, "values": [ 0.06, 0.06, 0.08 ] }
+  ]
+}

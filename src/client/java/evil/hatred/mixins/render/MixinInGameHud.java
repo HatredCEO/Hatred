@@ -34,4 +34,13 @@ public class MixinInGameHud {
             args.set(2, 0.0f);
         }
     }
+
+    @Inject(method = "renderHotbar", at = @At("HEAD"), cancellable = true)
+    private void onRenderHotbar(DrawContext context, net.minecraft.client.render.RenderTickCounter tickCounter, CallbackInfo ci) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.player != null && !client.player.isSpectator()
+                && evil.hatred.client.modules.impl.render.Interface.getInstance().isCustomHotbarEnabled()) {
+            ci.cancel();
+        }
+    }
 }

@@ -53,6 +53,9 @@ public class Theme {
             startAnimation(this.color1, this.color2);
             this.color1 = sat1;
             this.color2 = sat2;
+            // Keep every consumer of the active theme in sync.  Previously only
+            // color1/color2 changed, while HUD icons kept the old colorClient.
+            applyDefaultsFromColors(sat1, sat2);
         }
     }
 

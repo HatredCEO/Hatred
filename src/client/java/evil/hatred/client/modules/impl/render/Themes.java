@@ -13,10 +13,14 @@ import evil.hatred.api.module.setting.ColorSetting;
 import evil.hatred.api.module.setting.ModeSetting;
 import evil.hatred.api.module.setting.RunSetting;
 import java.awt.Color;
+import java.util.Arrays;
+import java.util.List;
 
 @ModuleRegister(name="Themes", category=Category.RENDER, bind=-999)
 public class Themes
 extends Module {
+    public record Preset(String name, Color accent, Color disabled, Color enabled, Color background) {
+    }
     private static final Color DEFAULT_ACCENT_COLOR = new Color(196, 196, 196);
     private static final Color DEFAULT_OFF_COLOR = new Color(35, 34, 35);
     private static final Color DEFAULT_ON_COLOR = new Color(172, 172, 172);
@@ -82,8 +86,57 @@ extends Module {
         this.guiBackgroundColor.setValue(preset.backgroundColor);
     }
 
-    private static Color withAlpha(Color color, int alpha) {
-        return new Color(color.getRed(), color.getGreen(), color.getBlue(), Math.max(0, Math.min(255, alpha)));
+    public void applyReadyTheme(String name) {
+        ReadyTheme preset = ReadyTheme.byName(name);
+        if (preset == null) {
+            return;
+        }
+        this.themeMode.setValue("Ready");
+        this.readyTheme.setValue(preset.getName());
+        this.applyReadyTheme();
+    }
+
+    public static final class AnimatedColor {
+        private float r, g, b;
+        private long lastNanos = System.nanoTime();
+
+        public AnimatedColor(Color initial) {
+            this.r = initial.getRed();
+            this.g = initial.getGreen();
+            this.b = initial.getBlue();
+        }
+
+        public synchronized Color get(Color target, int alpha) {
+            long now = System.nanoTime();
+            float dt = Math.min(0.2f, (now - lastNanos) / 1_000_000_000.0f);
+            lastNanos = now;
+            if (dt > 0.00001f && target != null) {
+                float tr = target.getRed();
+                float tg = target.getGreen();
+                float tb = target.getBlue();
+                float factor = 1.0f - (float) Math.exp(-14.0 * dt);
+                this.r += (tr - this.r) * factor;
+                this.g += (tg - this.g) * factor;
+                this.b += (tb - this.b) * factor;
+            }
+            int ir = Math.max(0, Math.min(255, Math.round(this.r)));
+            int ig = Math.max(0, Math.min(255, Math.round(this.g)));
+            int ib = Math.max(0, Math.min(255, Math.round(this.b)));
+            int ia = Math.max(0, Math.min(255, alpha));
+            return new Color(ir, ig, ib, ia);
+        }
+    }
+
+    private static final AnimatedColor animAccent = new AnimatedColor(DEFAULT_ACCENT_COLOR);
+    private static final AnimatedColor animPanelBg = new AnimatedColor(DEFAULT_GUI_BG_COLOR);
+    private static final AnimatedColor animDisabled = new AnimatedColor(DEFAULT_OFF_COLOR);
+    private static final AnimatedColor animEnabled = new AnimatedColor(DEFAULT_ON_COLOR);
+
+    public static List<Preset> getReadyThemes() {
+        return Arrays.stream(ReadyTheme.values())
+                .map(value -> new Preset(value.name, value.accentColor, value.disabledColor,
+                        value.enabledColor, value.backgroundColor))
+                .toList();
     }
 
     private static Color fallback(Color actual, Color fallback) {
@@ -91,20 +144,25 @@ extends Module {
     }
 
     public static Color getAccentColor(int alpha) {
-        return Themes.withAlpha(Themes.fallback((Color)Themes.getInstance().accentColor.getValue(), DEFAULT_ACCENT_COLOR), alpha);
+        Color target = Themes.fallback((Color)Themes.getInstance().accentColor.getValue(), DEFAULT_ACCENT_COLOR);
+        return animAccent.get(target, alpha);
     }
 
     public static Color getPanelBackgroundColor(int alpha) {
-        return Themes.withAlpha(Themes.fallback((Color)Themes.getInstance().guiBackgroundColor.getValue(), DEFAULT_GUI_BG_COLOR), alpha);
+        Color target = Themes.fallback((Color)Themes.getInstance().guiBackgroundColor.getValue(), DEFAULT_GUI_BG_COLOR);
+        return animPanelBg.get(target, alpha);
     }
 
     public static Color getModuleBaseColor(int alpha) {
-        return Themes.withAlpha(Themes.fallback((Color)Themes.getInstance().disabledModulesColor.getValue(), DEFAULT_OFF_COLOR), alpha);
+        Color target = Themes.fallback((Color)Themes.getInstance().disabledModulesColor.getValue(), DEFAULT_OFF_COLOR);
+        return animDisabled.get(target, alpha);
     }
 
     public static Color getModuleEnabledColor(int alpha) {
-        return Themes.withAlpha(Themes.fallback((Color)Themes.getInstance().enabledModulesColor.getValue(), DEFAULT_ON_COLOR), alpha);
+        Color target = Themes.fallback((Color)Themes.getInstance().enabledModulesColor.getValue(), DEFAULT_ON_COLOR);
+        return animEnabled.get(target, alpha);
     }
+
     public static Themes getInstance() {
         return instance;
     }
@@ -164,4 +222,3 @@ extends Module {
         }
     }
 }
-

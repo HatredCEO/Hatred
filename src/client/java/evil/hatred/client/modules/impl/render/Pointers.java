@@ -9,7 +9,6 @@ import evil.hatred.api.module.Category;
 import evil.hatred.api.module.Module;
 import evil.hatred.api.module.ModuleRegister;
 import evil.hatred.api.module.setting.BooleanSetting;
-import evil.hatred.api.module.setting.ColorSetting;
 import evil.hatred.api.module.setting.MultiBooleanSetting;
 import evil.hatred.api.module.setting.SliderSetting;
 import evil.hatred.client.modules.impl.other.FakePlayer;
@@ -38,8 +37,6 @@ import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix4f;
 
-import java.awt.Color;
-
 @ModuleRegister(name = "Pointers", category = Category.RENDER, description = "Указывает лучами направление к игрокам")
 public final class Pointers extends Module {
     private static final Pointers INSTANCE = new Pointers();
@@ -59,23 +56,10 @@ public final class Pointers extends Module {
     );
     private final SliderSetting arrowSize = new SliderSetting("Arrow Size").value(7.0f).range(5.0f, 15.0f).step(1.0f);
     private final SliderSetting centerOffset = new SliderSetting("Center Offset").value(30.0f).range(20.0f, 50.0f).step(1.0f);
-    private final ColorSetting playersColor = new ColorSetting("Players Color")
-            .value(new Color(255, 255, 255, 216))
-            .setVisible(() -> targets.isEnabled("Players"));
-    private final ColorSetting mobsColor = new ColorSetting("Mobs Color")
-            .value(new Color(255, 85, 85, 216))
-            .setVisible(() -> targets.isEnabled("Mobs"));
-    private final ColorSetting animalsColor = new ColorSetting("Animals Color")
-            .value(new Color(255, 165, 0, 216))
-            .setVisible(() -> targets.isEnabled("Animals"));
-    private final ColorSetting nakedColor = new ColorSetting("Naked Color")
-            .value(new Color(85, 215, 255, 216))
-            .setVisible(() -> targets.isEnabled("Naked"));
-
     private float smoothedYaw;
 
     private Pointers() {
-        addSettings(visuals, targets, arrowSize, centerOffset, playersColor, mobsColor, animalsColor, nakedColor);
+        addSettings(visuals, targets, arrowSize, centerOffset);
     }
 
     @Override
@@ -233,17 +217,7 @@ public final class Pointers extends Module {
     }
 
     private int color(Entity target) {
-        if (target instanceof PlayerEntity player) {
-            return pack(player.getArmor() == 0 ? nakedColor.getValue() : playersColor.getValue());
-        }
-        if (target instanceof PassiveEntity || target instanceof FishEntity) {
-            return pack(animalsColor.getValue());
-        }
-        return pack(mobsColor.getValue());
-    }
-
-    private static int pack(Color color) {
-        return color.getAlpha() << 24 | color.getRed() << 16 | color.getGreen() << 8 | color.getBlue();
+        return Themes.getAccentColor(216).getRGB();
     }
 
     public static Pointers getInstance() {

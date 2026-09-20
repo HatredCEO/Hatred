@@ -38,6 +38,16 @@ public class Fonts {
     public static final Supplier<MsdfFont> SIRIUS_NUNITO_BOLD = font("sirius_nunito_bold", "bold");
     public static final Supplier<MsdfFont> SIRIUS_MONTSERRAT_BOLD = font("sirius_mntsb", "bold");
     public static final Supplier<MsdfFont> SIRIUS_TENACITY_BOLD = font("sirius_tenacity_bold", "bold");
+    public static final Supplier<MsdfFont> CUSTOM_LOGO_H = font("custom_logo_h", "hatred_logo");
+    public static final Supplier<MsdfFont> CUSTOM_ICON_LAPTOP = font("custom_icon_laptop", "icons");
+    public static final Supplier<MsdfFont> CUSTOM_ICON_WIFI = font("custom_icon_wifi", "icons");
+    public static final Supplier<MsdfFont> CUSTOM_ICON_TPS = font("custom_icon_tps", "icons");
+    public static final Supplier<MsdfFont> CUSTOM_KEYBOARD = font("custom_keyboard", "icons");
+    public static final Supplier<MsdfFont> CUSTOM_POTION = font("custom_potion", "icons");
+    public static final Supplier<MsdfFont> CUSTOM_COOLDOWN = font("custom_cooldown", "icons");
+    public static final Supplier<MsdfFont> CHECKMARK = font("checkmark", "icons");
+    public static final Supplier<MsdfFont> INTER = font("inter", "medium");
+    public static final Supplier<MsdfFont> BOTTOM_ICONS = font("bottom_icons", "icons");
 
     private static Supplier<MsdfFont> font(String name, String fallbackName) {
         return Suppliers.memoize(() -> {

@@ -117,7 +117,7 @@ public final class SoundESP extends Module {
         float iconY = y + (height - iconSize) / 2.0f;
         float textX = iconX + iconSize + 4.5f;
 
-        Color accent = marker.kind().accent();
+        Color accent = UIColors.primary();
         int glow = ColorUtil.setAlpha(accent, 70).getRGB();
         int left = ColorUtil.setAlpha(accent, 46).getRGB();
         int right = 0xB016171C;
@@ -158,24 +158,18 @@ public final class SoundESP extends Module {
     }
 
     private enum SoundKind {
-        TRIDENT(new ItemStack(Items.TRIDENT), new Color(92, 194, 210)),
-        FIREWORK(new ItemStack(Items.FIREWORK_ROCKET), UIColors.primary()),
-        EXPLOSION(new ItemStack(Items.TNT), new Color(255, 90, 64));
+        TRIDENT(new ItemStack(Items.TRIDENT)),
+        FIREWORK(new ItemStack(Items.FIREWORK_ROCKET)),
+        EXPLOSION(new ItemStack(Items.TNT));
 
         private final ItemStack stack;
-        private final Color accent;
 
-        SoundKind(ItemStack stack, Color accent) {
+        SoundKind(ItemStack stack) {
             this.stack = stack;
-            this.accent = accent;
         }
 
         private ItemStack stack() {
             return stack;
-        }
-
-        private Color accent() {
-            return accent;
         }
 
         private static SoundKind from(Identifier id) {

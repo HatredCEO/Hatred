@@ -80,6 +80,7 @@ dependencies {
 
 	implementation(include("com.github.oshi:oshi-core:6.4.8"))
 	implementation(include("com.google.code.gson:gson:2.10.1"))
+	implementation(include("net.java.dev.jna:jna:5.15.0"))
 	include modImplementation("ai.djl:api:0.32.0")
 	include modImplementation("ai.djl.pytorch:pytorch-engine:0.32.0")
 	runtimeOnly "ai.djl.pytorch:pytorch-native-cpu:2.1.2"
@@ -117,6 +118,10 @@ processResources {
 
 tasks.withType(JavaCompile).configureEach {
 	it.options.release = 21
+}
+
+tasks.withType(Jar).configureEach {
+	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
 
 java {

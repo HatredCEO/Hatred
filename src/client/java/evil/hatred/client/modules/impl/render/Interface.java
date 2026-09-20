@@ -62,7 +62,7 @@ import org.joml.Matrix4f;
 import org.lwjgl.glfw.GLFW;
 import ru.metaculture.profile.Profile;
 
-@ModuleRegister(name = "Interface", category = Category.RENDER, description = "Отображает выбранные элементы интерфейса на экране")
+@ModuleRegister(name = "Interface", category = Category.RENDER, description = "đ×Đéđżđ▒ĐÇđ░đÂđ░đÁĐé đ▓Đőđ▒ĐÇđ░đŻđŻĐőđÁ ĐŹđ╗đÁđ╝đÁđŻĐéĐő đŞđŻĐéđÁĐÇĐäđÁđ╣Đüđ░ đŻđ░ ĐŹđ║ĐÇđ░đŻđÁ")
 public class Interface extends Module {
     private static final Interface INSTANCE = new Interface();
     private static final String WATERMARK_TEXT = "Release";
@@ -93,6 +93,7 @@ public class Interface extends Module {
     private static final float STAFF_MODE_MENU_HEIGHT = 28.0f;
     private static final float DRAG_SNAP_DISTANCE = 5.0f;
 
+    private final ModeSetting interfaceStyle = new ModeSetting("Style").value("Interface 2").values("Interface 1", "Interface 2");
     private final MultiBooleanSetting elements = new MultiBooleanSetting("Elements").value(
             new BooleanSetting("Watermark").value(true),
             new BooleanSetting("Binds").value(true),
@@ -100,8 +101,16 @@ public class Interface extends Module {
             new BooleanSetting("Array List").value(true),
             new BooleanSetting("Coords").value(true),
             new BooleanSetting("Potions").value(true),
-            new BooleanSetting("StaffList").value(true)
+            new BooleanSetting("StaffList").value(true),
+            new BooleanSetting("Server Helper").value(true),
+            new BooleanSetting("Hotbar").value(true),
+            new BooleanSetting("Media Player").value(true)
     );
+    private final ModeSetting interface2Font = new ModeSetting("Font").value("Inter").values("Inter", "Geist").setVisible(() -> interfaceStyle.is("Interface 2"));
+    private final SliderSetting rounding = new SliderSetting("Rounding").value(5.5f).range(0.0f, 15.0f).step(0.5f).setVisible(() -> interfaceStyle.is("Interface 2"));
+    private final BooleanSetting interface2Bloom = new BooleanSetting("Glow").value(true).setVisible(() -> interfaceStyle.is("Interface 2"));
+    private final SliderSetting interface2Opacity = new SliderSetting("Opacity").value(1.0f).range(0.05f, 1.0f).step(0.01f).setVisible(() -> interfaceStyle.is("Interface 2"));
+    private final BooleanSetting interface2Blur = new BooleanSetting("Blur").value(true).setVisible(() -> interfaceStyle.is("Interface 2"));
     private final ModeSetting hotkeysModeSetting = new ModeSetting("Hotkeys Mode").value("Default").values("Default", "Modern", "Old", "Celka").setVisible(() -> false);
     private final ModeSetting targetModeSetting = new ModeSetting("Target Hud Mode").value("Default").values("Default", "Old", "Nurik", "Moonward", "Celka", "Akr").setVisible(() -> false);
     private final ModeSetting watermarkModeSetting = new ModeSetting("Watermark Mode").value("Default").values("Default", "Old", "Celka").setVisible(() -> false);
@@ -125,6 +134,10 @@ public class Interface extends Module {
     private final Draggable targetDrag = DragManager.installDrag(this, "InterfaceTarget", 4.0f, 100.0f);
     private final Draggable potionsDrag = DragManager.installDrag(this, "InterfacePotions", 10.0f, 300.0f);
     private final Draggable staffDrag = DragManager.installDrag(this, "InterfaceStaffList", 200.0f, 100.0f);
+    private final Draggable serverHelperDrag = DragManager.installDrag(this, "InterfaceServerHelper", 200.0f, 200.0f);
+    private final Draggable arrayListDrag = DragManager.installDrag(this, "InterfaceArrayList", 720.0f, 6.0f);
+    private final Draggable hotbarDrag = DragManager.installDrag(this, "InterfaceHotbar", -1.0f, -1.0f);
+    private final Draggable mediaPlayerDrag = DragManager.installDrag(this, "InterfaceMediaPlayer", 225.0f, 215.0f);
 
     private Draggable dragging;
     private float dragOffsetX;
@@ -182,10 +195,24 @@ public class Interface extends Module {
     private float staffAlpha;
 
     private Interface() {
-        addSettings(elements, hotkeysModeSetting, targetModeSetting, watermarkModeSetting, potionsModeSetting, staffModeSetting,
+        addSettings(interfaceStyle, elements,
+                interface2Font, rounding, interface2Bloom, interface2Opacity, interface2Blur,
+                hotkeysModeSetting, targetModeSetting, watermarkModeSetting, potionsModeSetting, staffModeSetting,
                 hotkeysBackgroundBlur, hotkeysBackgroundOpacity, hotkeysIconLeft,
                 potionsIconLeft, potionsPotionLeft, potionsBackgroundBlur, potionsBackgroundOpacity, potionsDefaultShowIcon,
                 targetBackgroundBlur, targetBackgroundOpacity, targetShowEquipment);
+    }
+
+    public String getInterface2Font() {
+        return interface2Font != null ? interface2Font.getValue() : "Inter";
+    }
+
+    public float getRoundingSetting() {
+        return rounding != null ? rounding.getValue() : 5.5f;
+    }
+
+    public boolean isCustomHotbarEnabled() {
+        return isEnabled() && elements.isEnabled("Hotbar");
     }
 
     @Override
@@ -203,6 +230,68 @@ public class Interface extends Module {
         DrawContext context = event.graphics();
         handleDragging();
 
+        if (interfaceStyle.is("Interface 2")) {
+            evil.hatred.client.ui.interface2.Interface2Fonts.select(interface2Font.getValue());
+            evil.hatred.client.ui.interface2.Interface2Render.configure(
+                    interface2Bloom.getValue(),
+                    interface2Opacity.getValue(),
+                    interface2Blur.getValue()
+            );
+            evil.hatred.client.ui.interface2.Interface2Render.setRounding(rounding.getValue());
+
+            if (elements.isEnabled("Watermark")) {
+                evil.hatred.client.ui.interface2.Interface2Watermark.getInstance().render(context, logoDrag.getX(), logoDrag.getY());
+                logoDrag.setWidth(evil.hatred.client.ui.interface2.Interface2Watermark.getInstance().getWidth());
+                logoDrag.setHeight(evil.hatred.client.ui.interface2.Interface2Watermark.getInstance().getHeight());
+            }
+            if (elements.isEnabled("Binds")) {
+                evil.hatred.client.ui.interface2.Interface2Keybinds.getInstance().render(context, hotkeysDrag.getX(), hotkeysDrag.getY());
+                hotkeysDrag.setWidth(evil.hatred.client.ui.interface2.Interface2Keybinds.getInstance().getWidth());
+                hotkeysDrag.setHeight(evil.hatred.client.ui.interface2.Interface2Keybinds.getInstance().getHeight());
+            }
+            if (elements.isEnabled("Target Hud")) {
+                evil.hatred.client.ui.interface2.Interface2TargetHud.getInstance().render(context, targetDrag.getX(), targetDrag.getY());
+                targetDrag.setWidth(evil.hatred.client.ui.interface2.Interface2TargetHud.getInstance().getWidth());
+                targetDrag.setHeight(evil.hatred.client.ui.interface2.Interface2TargetHud.getInstance().getHeight());
+            }
+            if (elements.isEnabled("Array List")) {
+                evil.hatred.client.ui.interface2.Interface2ArrayList.getInstance().render(context, arrayListDrag);
+            }
+            if (elements.isEnabled("Coords")) {
+                renderCoords();
+            }
+            if (elements.isEnabled("Potions")) {
+                evil.hatred.client.ui.interface2.Interface2PotionList.getInstance().render(context, potionsDrag.getX(), potionsDrag.getY());
+                potionsDrag.setWidth(evil.hatred.client.ui.interface2.Interface2PotionList.getInstance().getWidth());
+                potionsDrag.setHeight(evil.hatred.client.ui.interface2.Interface2PotionList.getInstance().getHeight());
+            }
+            if (elements.isEnabled("Server Helper") && evil.hatred.client.modules.impl.other.ServerHelper.getInstance().isEnabled()) {
+                evil.hatred.client.ui.interface2.Interface2ServerHelper.getInstance().render(context, serverHelperDrag.getX(), serverHelperDrag.getY());
+                serverHelperDrag.setWidth(evil.hatred.client.ui.interface2.Interface2ServerHelper.getInstance().getWidth());
+                serverHelperDrag.setHeight(evil.hatred.client.ui.interface2.Interface2ServerHelper.getInstance().getHeight());
+            } else {
+                serverHelperDrag.setWidth(0.0f);
+                serverHelperDrag.setHeight(0.0f);
+            }
+            if (elements.isEnabled("Hotbar")) {
+                evil.hatred.client.ui.interface2.Interface2Hotbar.getInstance().render(context, hotbarDrag);
+            } else {
+                hotbarDrag.setWidth(0.0f);
+                hotbarDrag.setHeight(0.0f);
+            }
+            if (elements.isEnabled("Media Player")) {
+                evil.hatred.client.ui.interface2.Interface2MediaPlayer.getInstance().render(context, mediaPlayerDrag.getX(), mediaPlayerDrag.getY());
+                mediaPlayerDrag.setWidth(evil.hatred.client.ui.interface2.Interface2MediaPlayer.getInstance().getWidth());
+                mediaPlayerDrag.setHeight(evil.hatred.client.ui.interface2.Interface2MediaPlayer.getInstance().getHeight());
+            } else {
+                mediaPlayerDrag.setWidth(0.0f);
+                mediaPlayerDrag.setHeight(0.0f);
+            }
+            renderStaffList();
+            renderDragGuides(context);
+            return;
+        }
+
         if (elements.isEnabled("Watermark")) {
             renderWatermark();
         }
@@ -213,18 +302,41 @@ public class Interface extends Module {
             renderTargetHud(context);
         }
         if (elements.isEnabled("Array List")) {
-            renderArrayList(context.getScaledWindowWidth());
+            renderArrayList(context);
         }
         if (elements.isEnabled("Coords")) {
             renderCoords();
         }
         renderPotions(context);
         renderStaffList();
+        if (elements.isEnabled("Server Helper") && evil.hatred.client.modules.impl.other.ServerHelper.getInstance().isEnabled()) {
+            evil.hatred.client.ui.interface2.Interface2ServerHelper.getInstance().render(context, serverHelperDrag.getX(), serverHelperDrag.getY());
+            serverHelperDrag.setWidth(evil.hatred.client.ui.interface2.Interface2ServerHelper.getInstance().getWidth());
+            serverHelperDrag.setHeight(evil.hatred.client.ui.interface2.Interface2ServerHelper.getInstance().getHeight());
+        } else {
+            serverHelperDrag.setWidth(0.0f);
+            serverHelperDrag.setHeight(0.0f);
+        }
+        if (elements.isEnabled("Hotbar")) {
+            evil.hatred.client.ui.interface2.Interface2Hotbar.getInstance().render(context, hotbarDrag);
+        } else {
+            hotbarDrag.setWidth(0.0f);
+            hotbarDrag.setHeight(0.0f);
+        }
+        if (elements.isEnabled("Media Player")) {
+            evil.hatred.client.ui.interface2.Interface2MediaPlayer.getInstance().render(context, mediaPlayerDrag.getX(), mediaPlayerDrag.getY());
+            mediaPlayerDrag.setWidth(evil.hatred.client.ui.interface2.Interface2MediaPlayer.getInstance().getWidth());
+            mediaPlayerDrag.setHeight(evil.hatred.client.ui.interface2.Interface2MediaPlayer.getInstance().getHeight());
+        } else {
+            mediaPlayerDrag.setWidth(0.0f);
+            mediaPlayerDrag.setHeight(0.0f);
+        }
         renderPotionsModeMenu();
         renderDragGuides(context);
     }
 
     private void normalizeModes() {
+        normalizeMode(interfaceStyle, "Interface 2");
         normalizeMode(hotkeysModeSetting, "Default");
         normalizeMode(targetModeSetting, "Default");
         normalizeMode(watermarkModeSetting, "Default");
@@ -1240,12 +1352,18 @@ public class Interface extends Module {
         float modelY = centerY + (y + 35.5f - centerY) * scale;
         float clipX = centerX + (x + 3.0f - centerX) * scale;
         float clipY = centerY + (y + 2.0f - centerY) * scale;
-        context.draw();
-        Scissor.push();
-        Scissor.setFromComponentCoordinates(clipX, clipY, 31.0f * scale, 33.5f * scale);
-        drawOldTargetEntity(modelX, modelY, 15.5f * scale, shown);
-        Scissor.unset();
-        Scissor.pop();
+        if (shown instanceof AbstractClientPlayerEntity) {
+            context.draw();
+            Scissor.push();
+            Scissor.setFromComponentCoordinates(clipX, clipY, 31.0f * scale, 33.5f * scale);
+            drawOldTargetEntity(modelX, modelY, 15.5f * scale, shown);
+            Scissor.unset();
+            Scissor.pop();
+        } else {
+            float hurtPercent = shown.hurtTime / 10.0f;
+            int headColor = ColorProvider.rgba(255, (int)(255 * (1.0f - hurtPercent)), (int)(255 * (1.0f - hurtPercent)), alpha);
+            DrawUtil.drawText(Fonts.ICONS_NURIK.get(), "N", x + 6.0f, y + 26.0f, headColor, 28.0f);
+        }
 
         String name = shown.getName().getString();
         DrawUtil.drawText(Fonts.SIRIUS_TENACITY_BOLD.get(), name, x + 41.0f, y + 2.0f,
@@ -1506,22 +1624,28 @@ public class Interface extends Module {
         float headSize = 28.0f;
         float headX = x + width - headSize - 4.0f;
         float headY = y + (height - headSize) / 2.0f;
-        context.draw();
-        evil.hatred.api.utils.clickgui.render.stencil.StencilUtil.push();
-        DrawUtil.drawRound(headX, headY, headSize, headSize, headSize / 2.0f, -1);
-        evil.hatred.api.utils.clickgui.render.stencil.StencilUtil.read(1);
-        float entityScale = (headSize / 1.3f) * (float) targetHudArmorAnimation.getValue();
-        if (entityScale > 0.1f) {
-            float entityX = headX + headSize / 2.0f;
-            float entityY = headY + headSize + 15.0f * (float) targetHudArmorAnimation.getValue();
-            float elytra = livingEntity.isGliding() ? -10.0f : 0.0f;
-            if (livingEntity.isGliding()) {
-                entityY -= 20.0f * (float) targetHudArmorAnimation.getValue();
+        if (livingEntity instanceof AbstractClientPlayerEntity) {
+            context.draw();
+            evil.hatred.api.utils.clickgui.render.stencil.StencilUtil.push();
+            DrawUtil.drawRound(headX, headY, headSize, headSize, headSize / 2.0f, -1);
+            evil.hatred.api.utils.clickgui.render.stencil.StencilUtil.read(1);
+            float entityScale = (headSize / 1.3f) * (float) targetHudArmorAnimation.getValue();
+            if (entityScale > 0.1f) {
+                float entityX = headX + headSize / 2.0f;
+                float entityY = headY + headSize + 15.0f * (float) targetHudArmorAnimation.getValue();
+                float elytra = livingEntity.isGliding() ? -10.0f : 0.0f;
+                if (livingEntity.isGliding()) {
+                    entityY -= 20.0f * (float) targetHudArmorAnimation.getValue();
+                }
+                drawTargetEntity(entityX - elytra, entityY + elytra, entityScale, -33.0f, 0.0f, livingEntity);
             }
-            drawTargetEntity(entityX - elytra, entityY + elytra, entityScale, -33.0f, 0.0f, livingEntity);
+            context.draw();
+            evil.hatred.api.utils.clickgui.render.stencil.StencilUtil.pop();
+        } else {
+            float hurtPercent = livingEntity.hurtTime / 10.0f;
+            int headColor = ColorProvider.rgba(255, (int)(255 * (1.0f - hurtPercent)), (int)(255 * (1.0f - hurtPercent)), alphaInt);
+            DrawUtil.drawText(Fonts.ICONS_NURIK.get(), "N", headX + 1.0f, headY + headSize * 0.75f, headColor, headSize * 1.1f);
         }
-        context.draw();
-        evil.hatred.api.utils.clickgui.render.stencil.StencilUtil.pop();
         RenderSystem.disableDepthTest();
         RenderSystem.depthMask(true);
         RenderSystem.enableBlend();
@@ -1988,28 +2112,8 @@ public class Interface extends Module {
         return HPFixer.getInstance().getHealth(entity, absorption);
     }
 
-    private void renderArrayList(int screenWidth) {
-        List<Module> modules = ModuleManager.getInstance().getModules().stream()
-                .filter(Module::isEnabled)
-                .filter(module -> module != this)
-                .sorted(Comparator.comparingDouble(module -> -Fonts.SFREGULAR.get().getWidth(module.getName(), 7.0f)))
-                .toList();
-
-        float y = 7.0f;
-        int index = 0;
-        for (Module module : modules) {
-            String name = module.getName();
-            float textWidth = Fonts.SFREGULAR.get().getWidth(name, 7.0f);
-            float width = textWidth + 11.0f;
-            float x = screenWidth - width - 7.0f;
-            int accent = ColorProvider.gradient(380, index * 35, ColorProvider.getThemeColor(), ColorProvider.getThemeColorTwo());
-
-            drawPanel(x, y, width, 15.0f, 4.0f);
-            DrawUtil.drawRound(x + width - 2.0f, y + 3.0f, 1.0f, 9.0f, 0.5f, ColorProvider.setAlpha(accent, 210));
-            DrawUtil.drawText(Fonts.SFREGULAR.get(), name, x + 5.0f, y + 3.6f, ColorProvider.rgba(242, 244, 250, 245), 7.0f);
-            y += 16.5f;
-            index++;
-        }
+    private void renderArrayList(DrawContext context) {
+        evil.hatred.client.ui.interface2.Interface2ArrayList.getInstance().render(context, arrayListDrag);
     }
 
     private void renderCoords() {
@@ -2587,9 +2691,9 @@ public class Interface extends Module {
                 || display.contains("admin")
                 || display.contains("owner")
                 || display.contains("curator")
-                || display.contains("Ã‘â€¦ÃÂµÃÂ»ÃÂ¿ÃÂµÃ‘â‚¬")
-                || display.contains("ÃÂ¼ÃÂ¾ÃÂ´ÃÂµÃ‘â‚¬")
-                || display.contains("ÃÂ°ÃÂ´ÃÂ¼ÃÂ¸ÃÂ½")
+                || display.contains("├âÔÇś├óÔéČ┬Ž├â┬É├é┬Á├â┬É├é┬╗├â┬É├é┬┐├â┬É├é┬Á├âÔÇś├óÔÇÜ┬Č")
+                || display.contains("├â┬É├é┬╝├â┬É├é┬ż├â┬É├é┬┤├â┬É├é┬Á├âÔÇś├óÔÇÜ┬Č")
+                || display.contains("├â┬É├é┬░├â┬É├é┬┤├â┬É├é┬╝├â┬É├é┬Ş├â┬É├é┬Ż")
                 || display.contains("yt+");
     }
 
@@ -2887,6 +2991,8 @@ public class Interface extends Module {
                 dragging = null;
             } else if (staffModeMenuOpen && handleStaffModeMenuClick(mouseX, mouseY)) {
                 dragging = null;
+            } else if (elements.isEnabled("Media Player") && evil.hatred.client.ui.interface2.Interface2MediaPlayer.getInstance().handleClick(mouseX, mouseY)) {
+                dragging = null;
             } else {
                 if (hotkeysModeMenuOpen && !isHovered(hotkeysDrag, mouseX, mouseY) && !isHotkeysModeMenuHovered(mouseX, mouseY)) {
                     hotkeysModeMenuOpen = false;
@@ -2937,6 +3043,9 @@ public class Interface extends Module {
     }
 
     private void updateDragPosition(float x, float y, Draggable draggable) {
+        if (draggable == hotbarDrag) {
+            evil.hatred.client.ui.interface2.Interface2Hotbar.getInstance().markCustomPlaced();
+        }
         float maxX = Math.max(0.0f, mc.getWindow().getScaledWidth() - draggable.getWidth());
         float maxY = Math.max(0.0f, mc.getWindow().getScaledHeight() - draggable.getHeight());
         float nextX = MathHelper.clamp(x, 0.0f, maxX);
@@ -3029,7 +3138,7 @@ public class Interface extends Module {
     }
 
     private Draggable findHovered(float mouseX, float mouseY) {
-        Draggable[] draggables = {staffDrag, potionsDrag, targetDrag, hotkeysDrag, logoDrag};
+        Draggable[] draggables = {staffDrag, potionsDrag, targetDrag, hotkeysDrag, logoDrag, arrayListDrag, serverHelperDrag, hotbarDrag, mediaPlayerDrag};
         for (Draggable draggable : draggables) {
             if (isHovered(draggable, mouseX, mouseY)) {
                 return draggable;

@@ -1,0 +1,1994 @@
+{
+  "/i/users/me": {
+    "isAnonymous": true,
+    "features": [
+      "ff_analytics_package",
+      "ff_validate_forbidden_words",
+      "ff_process_texture_with_protection",
+      "ff_editor_console",
+      "ff_elasticsearch_browse",
+      "ff_display_inspector_watermarking",
+      "ff_useonevieweratatime",
+      "ff_collection_thumbnails",
+      "ff_ue_plugin",
+      "ff_process_model_with_protection",
+      "ff_glb_archive",
+      "ff_backfill_from_replica",
+      "ff_debug_deleted_modelversion",
+      "ff_onetrust",
+      "ff_elasticsearch_other",
+      "ff_paypal_shipping_address",
+      "ff_eg_analytics",
+      "ff_fab_public_release",
+      "ff_display_texture_with_protection",
+      "ff_newsfeed_v2",
+      "ff_eg_log_events",
+      "ff_data_handling",
+      "ff_epic_auth_lockdown",
+      "ff_epic_only_auth_new_users",
+      "ff_artstation_pro_offer",
+      "ff_plan_renewal_email_monthly",
+      "ff_settings_notifications",
+      "ff_moderation_delete_objects",
+      "ff_promotional_content",
+      "ff_fab_disconnected",
+      "ff_dsa_sanction_email",
+      "ff_help_center_migration",
+      "ff_diplay_model_with_protection",
+      "ff_protection_use_derived_bytecode"
+    ],
+    "allowsRestricted": false
+  },
+  "/i/categories": {
+    "results": [
+      {
+        "uid": "ed9e048550b2478eb1ab2faaba192832",
+        "name": "Animals & Pets",
+        "slug": "animals-pets"
+      },
+      {
+        "uid": "f825c721edb541dbbc8cd210123616c7",
+        "name": "Architecture",
+        "slug": "architecture"
+      },
+      {
+        "uid": "e56c5de1e9344241909de76c5886f551",
+        "name": "Art & Abstract",
+        "slug": "art-abstract"
+      },
+      {
+        "uid": "22a2f677efad4d7bbca5ad45f9b5868e",
+        "name": "Cars & Vehicles",
+        "slug": "cars-vehicles"
+      },
+      {
+        "uid": "2d643ff5ed03405b9c34ecdffff9d8d8",
+        "name": "Characters & Creatures",
+        "slug": "characters-creatures"
+      },
+      {
+        "uid": "86f23935367b4a1f9647c8a20e03d716",
+        "name": "Cultural Heritage & History",
+        "slug": "cultural-heritage-history"
+      },
+      {
+        "uid": "d7cebaeca8604ebab1480e413404b679",
+        "name": "Electronics & Gadgets",
+        "slug": "electronics-gadgets"
+      },
+      {
+        "uid": "81bfbbfa2c9b4f218eed8609e3cf7aa6",
+        "name": "Fashion & Style",
+        "slug": "fashion-style"
+      },
+      {
+        "uid": "b3631aefd82b4eeba37aa5fc0b73b05a",
+        "name": "Food & Drink",
+        "slug": "food-drink"
+      },
+      {
+        "uid": "606f202e5a3c4e62bf9aab1cd9f63e1b",
+        "name": "Furniture & Home",
+        "slug": "furniture-home"
+      },
+      {
+        "uid": "357487fbb30a44ee8a0adf9b24829919",
+        "name": "Music",
+        "slug": "music"
+      },
+      {
+        "uid": "1a99e2b67fc84de0b3ea0d3925208a04",
+        "name": "Nature & Plants",
+        "slug": "nature-plants"
+      },
+      {
+        "uid": "34edc263260f43e693ed527495b6d9a4",
+        "name": "News & Politics",
+        "slug": "news-politics"
+      },
+      {
+        "uid": "93e6d27da62149c6b963039835f45997",
+        "name": "People",
+        "slug": "people"
+      },
+      {
+        "uid": "c51b29706d4e4e93a82e5eea7cbe6f91",
+        "name": "Places & Travel",
+        "slug": "places-travel"
+      },
+      {
+        "uid": "17d20ca7b35243d4a45171838b50704c",
+        "name": "Science & Technology",
+        "slug": "science-technology"
+      },
+      {
+        "uid": "ac8a0065d9e34fca8a3ffa9c6db39bff",
+        "name": "Sports & Fitness",
+        "slug": "sports-fitness"
+      },
+      {
+        "uid": "3badf36bd9f549bdba295334d75e04d3",
+        "name": "Weapons & Military",
+        "slug": "weapons-military"
+      }
+    ],
+    "count": 18
+  },
+  "displayStatus": "ok",
+  "/i/models/562eaaaf08644cc8a80bde9fb9c75640": {
+    "uid": "562eaaaf08644cc8a80bde9fb9c75640",
+    "user": {
+      "account": "basic",
+      "avatars": {
+        "uid": "e44eab15aa0947f198f71d49747a1f64",
+        "images": [
+          {
+            "width": 32,
+            "height": 32,
+            "size": 1130,
+            "url": "https://media.sketchfab.com/avatars/e44eab15aa0947f198f71d49747a1f64/ba4a227674814579b8ef435a8a51f37e.jpeg"
+          },
+          {
+            "width": 48,
+            "height": 48,
+            "size": 1512,
+            "url": "https://media.sketchfab.com/avatars/e44eab15aa0947f198f71d49747a1f64/b4d4ecd4388149fc8e822b8470e851fa.jpeg"
+          },
+          {
+            "width": 90,
+            "height": 90,
+            "size": 3065,
+            "url": "https://media.sketchfab.com/avatars/e44eab15aa0947f198f71d49747a1f64/3d74f82216174527a7a0e561b0c533c5.jpeg"
+          },
+          {
+            "width": 100,
+            "height": 100,
+            "size": 3378,
+            "url": "https://media.sketchfab.com/avatars/e44eab15aa0947f198f71d49747a1f64/38528822b5f24083ae96e05d9e21a80c.jpeg"
+          }
+        ]
+      },
+      "displayName": "xX_obunga-gaming_Xx",
+      "isAiRestricted": false,
+      "traderSettings": {
+        "isTrader": null,
+        "isVerifiedTrader": false
+      },
+      "planDetail": null,
+      "profileUrl": "https://sketchfab.com/xX_obunga-gaming_Xx",
+      "uid": "2c25537d711a49009e6f31221043e547",
+      "username": "xX_obunga-gaming_Xx"
+    },
+    "name": "Nintendo 64 - South Park - Kenny",
+    "description": "",
+    "thumbnails": {
+      "uid": "0983ae7e6e364800a0e40dcbdab81c82",
+      "images": [
+        {
+          "uid": "a729d10bad3f4f0c822d828d1755428e",
+          "width": 1920,
+          "height": 1080,
+          "size": 57603,
+          "url": "https://media.sketchfab.com/models/562eaaaf08644cc8a80bde9fb9c75640/thumbnails/0983ae7e6e364800a0e40dcbdab81c82/5ad77421723c4c44a191376a7348452c.jpeg"
+        },
+        {
+          "uid": "abe05091222849cb853d9f1bafa76895",
+          "width": 1024,
+          "height": 576,
+          "size": 21065,
+          "url": "https://media.sketchfab.com/models/562eaaaf08644cc8a80bde9fb9c75640/thumbnails/0983ae7e6e364800a0e40dcbdab81c82/431a5446e91a47738e1a9686fb5981b2.jpeg"
+        },
+        {
+          "uid": "e3fc7a261f4b411ab6585a690159226a",
+          "width": 720,
+          "height": 405,
+          "size": 12699,
+          "url": "https://media.sketchfab.com/models/562eaaaf08644cc8a80bde9fb9c75640/thumbnails/0983ae7e6e364800a0e40dcbdab81c82/b326d6e4281b42febe483726a1cb18ee.jpeg"
+        },
+        {
+          "uid": "17f4d660985049a288b53dc3da39a4fb",
+          "width": 256,
+          "height": 144,
+          "size": 3332,
+          "url": "https://media.sketchfab.com/models/562eaaaf08644cc8a80bde9fb9c75640/thumbnails/0983ae7e6e364800a0e40dcbdab81c82/8d76906685444299a6948058c82a7171.jpeg"
+        },
+        {
+          "uid": "54e824e296da4495920eb91768f3dd09",
+          "width": 64,
+          "height": 36,
+          "size": 1031,
+          "url": "https://media.sketchfab.com/models/562eaaaf08644cc8a80bde9fb9c75640/thumbnails/0983ae7e6e364800a0e40dcbdab81c82/8dbdd86af2524fcea0a0d5824ae1a53f.jpeg"
+        }
+      ]
+    },
+    "viewCount": 3882,
+    "likeCount": 25,
+    "animationCount": 0,
+    "vertexCount": 159,
+    "faceCount": 284,
+    "staffpickedAt": null,
+    "publishedAt": "2022-08-29T18:55:16.412769",
+    "viewerUrl": "https://sketchfab.com/3d-models/nintendo-64-south-park-kenny-562eaaaf08644cc8a80bde9fb9c75640",
+    "embedUrl": "https://sketchfab.com/models/562eaaaf08644cc8a80bde9fb9c75640/embed",
+    "editorUrl": "https://sketchfab.com/models/562eaaaf08644cc8a80bde9fb9c75640/edit",
+    "license": null,
+    "isPublished": true,
+    "downloadType": "no",
+    "isInspectable": true,
+    "isDeleted": false,
+    "processingStatus": 2,
+    "processedAt": "2022-08-29T18:54:40.555410",
+    "status": {
+      "processing": "SUCCEEDED"
+    },
+    "isRestricted": false,
+    "files": [
+      {
+        "uid": "944b1aae4bcb4c51ac464e0f0cae5db9",
+        "flag": 0,
+        "osgjsUrl": "https://media.sketchfab.com/models/562eaaaf08644cc8a80bde9fb9c75640/06e32f631b224bf08c5c765b8480107e/files/944b1aae4bcb4c51ac464e0f0cae5db9/file.binz",
+        "modelSize": 3857,
+        "osgjsSize": 2220,
+        "wireframeSize": 1365,
+        "p": [
+          {
+            "v": 1,
+            "b": "mXriPxKdIi+vblUBYFOY0KFwws3XQZwPq52PRDGynjCZDmpw07T5HZH5gASOqt00UUJm5EMKxleb\n6fg+0WNPFTRlgY5kb7llCjUANAA3AHHGSvnjnbJ6zIUyzoD6fzT6J3lTGeesoBCFqEGhilaD8r0n\nTWGhc+gSFgSqMbLXSXupT6IDTTWcUoMrkerVK5EqQK9mES47ykNAgn+0xfi2f9BtY3cSkzymMs6t\nHlMOpZwsjnXMwSF3HJyDGVtcTBq8/OdDh/Inpbg8GK5dHszArKeMiEqfMqiGWTcbw6g323fRgY1W\nugMbtfomjf79Sxn72YJoGzfD8gjL9waWkvxUCcS4GHdD2924Ht+2U9aP40wVxDwuMRfjTVrsuCT0\nD2BiJBUo4CagMQ9wAjRpqwFtBq+CFRyACIPtiUpiov6H/nl2VJO5YCHs9++akeayRdK8eA==",
+            "d": true
+          }
+        ]
+      }
+    ],
+    "options": {
+      "scene": {
+        "postProcess": {
+          "dof": {
+            "enable": false,
+            "blurFar": 0.5,
+            "blurNear": 0.5,
+            "focusPoint": [
+              0,
+              0,
+              0
+            ]
+          },
+          "ssr": {
+            "enable": false,
+            "factor": 1
+          },
+          "taa": {
+            "enable": true,
+            "transparent": true
+          },
+          "ssao": {
+            "bias": 0.2068499411478299,
+            "enable": false,
+            "radius": 1.0342497057391495,
+            "intensity": 0.5
+          },
+          "bloom": {
+            "enable": false,
+            "factor": 0.5,
+            "radius": 0.7,
+            "threshold": 0
+          },
+          "grain": {
+            "enable": false,
+            "factor": 0.15,
+            "animated": false
+          },
+          "enable": true,
+          "sharpen": {
+            "enable": false,
+            "factor": 0.2
+          },
+          "vignette": {
+            "amount": 0.475,
+            "enable": false,
+            "hardness": 0.725
+          },
+          "toneMapping": {
+            "enable": false,
+            "method": "default",
+            "contrast": 0,
+            "exposure": 1,
+            "brightness": 0,
+            "saturation": 1
+          },
+          "colorBalance": {
+            "low": [
+              0,
+              0,
+              0
+            ],
+            "mid": [
+              0,
+              0,
+              0
+            ],
+            "high": [
+              0,
+              0,
+              0
+            ],
+            "enable": false
+          },
+          "chromaticAberration": {
+            "enable": false,
+            "factor": 0.05
+          }
+        },
+        "sssProfiles": [
+          {
+            "falloff": [
+              1,
+              0.37,
+              0.3
+            ],
+            "strength": [
+              0.48,
+              0.41,
+              0.28
+            ]
+          },
+          {
+            "falloff": [
+              0.5,
+              0.67,
+              0.6
+            ],
+            "strength": [
+              0.38,
+              0.61,
+              0.68
+            ]
+          },
+          {
+            "falloff": [
+              0.7,
+              0.77,
+              0.3
+            ],
+            "strength": [
+              0.88,
+              0.61,
+              0.28
+            ]
+          }
+        ]
+      },
+      "lighting": {
+        "enable": false,
+        "lights": [
+          {
+            "type": "DIRECTION",
+            "angle": 45,
+            "color": [
+              0.7806122448979592,
+              0.7985214493960848,
+              1
+            ],
+            "enable": true,
+            "ground": [
+              0.3,
+              0.2,
+              0.2
+            ],
+            "matrix": [
+              -0.9815804500275482,
+              0.1909922167095499,
+              -0.004668327333101102,
+              0,
+              0.13548347102422797,
+              0.7131126062169096,
+              0.6878332937084056,
+              0,
+              0.13469984856318096,
+              0.6745312327912614,
+              -0.7258536813891331,
+              0,
+              4.457791269458974,
+              20.967749139325132,
+              1.5346860004193168,
+              1
+            ],
+            "falloff": 0.00228238676360957,
+            "hardness": 0.5,
+            "intensity": 0.96,
+            "shadowBias": 0.005,
+            "castShadows": false,
+            "intensityGround": 1,
+            "attachedToCamera": false
+          },
+          {
+            "type": "DIRECTION",
+            "angle": 45,
+            "color": [
+              1,
+              0.8783319450229073,
+              0.7091836734693877
+            ],
+            "enable": true,
+            "ground": [
+              0.3,
+              0.2,
+              0.2
+            ],
+            "matrix": [
+              0.7755211495104662,
+              -0.0666602860002539,
+              0.6277924441503967,
+              0,
+              0.2690483737361956,
+              0.9344846523281437,
+              -0.233133882464682,
+              0,
+              -0.5711216326246741,
+              0.3497067926613838,
+              0.7426474533145686,
+              0,
+              -18.90206982567414,
+              10.217362527446415,
+              50.13618572665646,
+              1
+            ],
+            "falloff": 0.00228238676360957,
+            "hardness": 0.5,
+            "intensity": 1,
+            "shadowBias": 0.005,
+            "castShadows": false,
+            "intensityGround": 1,
+            "attachedToCamera": false
+          },
+          {
+            "type": "DIRECTION",
+            "angle": 45,
+            "color": [
+              0.423469387755102,
+              0.7352665556018328,
+              1
+            ],
+            "enable": true,
+            "ground": [
+              0.9642857142857143,
+              0.6484128636877489,
+              0.2607507288629738
+            ],
+            "matrix": [
+              0.6903299131022926,
+              -0.7076363669144057,
+              -0.15064986988498263,
+              0,
+              -0.011089698239978026,
+              0.19785137301620165,
+              -0.9801692980238416,
+              0,
+              0.7234097246160907,
+              0.6783108479272498,
+              0.12873524736872857,
+              0,
+              23.941727783809473,
+              21.092839246275638,
+              29.818153139483428,
+              1
+            ],
+            "falloff": 0.00228238676360957,
+            "hardness": 0.5,
+            "intensity": 0.12,
+            "shadowBias": 0.005,
+            "castShadows": false,
+            "intensityGround": 0.06,
+            "attachedToCamera": false
+          }
+        ]
+      },
+      "shading": {
+        "type": "lit",
+        "renderer": "pbr",
+        "pointSize": 2,
+        "vertexColor": {
+          "enable": false,
+          "useAlpha": false,
+          "colorSpace": "srgb"
+        }
+      },
+      "orientation": {
+        "matrix": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "camera": {
+        "up": 1.555089,
+        "fov": 45,
+        "down": -1.555089,
+        "left": -3.141593,
+        "right": 3.141593,
+        "target": [
+          -0.00023365020751953125,
+          -1.3565301895141602,
+          25.557532604783773
+        ],
+        "zoomIn": 0,
+        "zoomOut": 5584,
+        "position": [
+          -0.00023365020753277028,
+          -104.17048438036663,
+          58.9638113689795
+        ],
+        "nearFarRatio": 0.005,
+        "usePanConstraints": true,
+        "useYawConstraints": false,
+        "useZoomConstraints": false,
+        "usePitchConstraints": false,
+        "useCameraConstraints": false
+      },
+      "wireframe": {
+        "color": "000000FF",
+        "enable": false
+      },
+      "materials": {
+        "updatedAt": 16617992804,
+        "0d566cc3-0432-4f58-ae36-3cb52de2bbd1": {
+          "id": "0d566cc3-0432-4f58-ae36-3cb52de2bbd1",
+          "name": "kenny",
+          "version": 3,
+          "channels": {
+            "AOPBR": {
+              "enable": false,
+              "factor": 1,
+              "occludeSpecular": false
+            },
+            "Sheen": {
+              "enable": false,
+              "factor": 1,
+              "colorFactor": [
+                1,
+                1,
+                1
+              ]
+            },
+            "Matcap": {
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "enable": true,
+              "factor": 1,
+              "texture": {
+                "uid": "35c4d334eded44d8a657f390954a32dd",
+                "wrapS": "REPEAT",
+                "wrapT": "REPEAT",
+                "magFilter": "LINEAR",
+                "minFilter": "LINEAR_MIPMAP_LINEAR",
+                "texCoordUnit": 0,
+                "textureTarget": "TEXTURE_2D",
+                "internalFormat": "RGB"
+              },
+              "curvature": 0
+            },
+            "BumpMap": {
+              "enable": false,
+              "factor": 1
+            },
+            "Opacity": {
+              "ior": 1.05,
+              "type": "alphaBlend",
+              "enable": true,
+              "factor": 1,
+              "invert": false,
+              "thinLayer": false,
+              "useAlbedoTint": false,
+              "refractionColor": [
+                1,
+                1,
+                1
+              ],
+              "roughnessFactor": 0,
+              "useNormalOffset": false,
+              "useMicrosurfaceTexture": true
+            },
+            "AlbedoPBR": {
+              "enable": true,
+              "factor": 1,
+              "texture": {
+                "uid": "ec17c4a0802a4a6291412ef87b3518d1",
+                "wrapS": "REPEAT",
+                "wrapT": "REPEAT",
+                "magFilter": "LINEAR",
+                "minFilter": "LINEAR_MIPMAP_LINEAR",
+                "texCoordUnit": 0,
+                "textureTarget": "TEXTURE_2D",
+                "internalFormat": "RGB"
+              }
+            },
+            "AlphaMask": {
+              "enable": false,
+              "factor": 1,
+              "invert": false
+            },
+            "CavityPBR": {
+              "enable": false,
+              "factor": 1
+            },
+            "ClearCoat": {
+              "tint": [
+                0.914,
+                0.914,
+                0.914
+              ],
+              "enable": false,
+              "factor": 1,
+              "thickness": 5,
+              "reflectivity": 0
+            },
+            "EmitColor": {
+              "type": "additive",
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "enable": true,
+              "factor": 0
+            },
+            "NormalMap": {
+              "flipY": true,
+              "enable": false,
+              "factor": 1
+            },
+            "Anisotropy": {
+              "enable": false,
+              "factor": 1,
+              "flipXY": true,
+              "direction": 0
+            },
+            "DiffusePBR": {
+              "enable": false,
+              "factor": 1,
+              "texture": {
+                "uid": "ec17c4a0802a4a6291412ef87b3518d1",
+                "wrapS": "REPEAT",
+                "wrapT": "REPEAT",
+                "magFilter": "LINEAR",
+                "minFilter": "LINEAR_MIPMAP_LINEAR",
+                "texCoordUnit": 0,
+                "textureTarget": "TEXTURE_2D",
+                "internalFormat": "RGB"
+              }
+            },
+            "SpecularF0": {
+              "enable": true,
+              "factor": 0.5
+            },
+            "SpecularPBR": {
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "enable": false,
+              "factor": 0.05
+            },
+            "DiffuseColor": {
+              "enable": true,
+              "factor": 1,
+              "texture": {
+                "uid": "ec17c4a0802a4a6291412ef87b3518d1",
+                "wrapS": "REPEAT",
+                "wrapT": "REPEAT",
+                "magFilter": "LINEAR",
+                "minFilter": "LINEAR_MIPMAP_LINEAR",
+                "texCoordUnit": 0,
+                "textureTarget": "TEXTURE_2D",
+                "internalFormat": "RGB"
+              }
+            },
+            "Displacement": {
+              "enable": false,
+              "factor": 0
+            },
+            "MetalnessPBR": {
+              "enable": true,
+              "factor": 0
+            },
+            "RoughnessPBR": {
+              "enable": false,
+              "factor": 0.6
+            },
+            "GlossinessPBR": {
+              "enable": true,
+              "factor": 0
+            },
+            "SpecularColor": {
+              "color": [
+                0,
+                0,
+                0
+              ],
+              "enable": true,
+              "factor": 1
+            },
+            "SheenRoughness": {
+              "enable": false,
+              "factor": 1
+            },
+            "DiffuseIntensity": {
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "enable": true,
+              "factor": 1
+            },
+            "SpecularHardness": {
+              "enable": true,
+              "factor": 0
+            },
+            "ClearCoatNormalMap": {
+              "flipY": true,
+              "enable": true,
+              "factor": 1
+            },
+            "ClearCoatRoughness": {
+              "enable": true,
+              "factor": 0.04
+            },
+            "SubsurfaceScattering": {
+              "enable": false,
+              "factor": 2.068499411478299,
+              "profile": 1
+            },
+            "SubsurfaceTranslucency": {
+              "color": [
+                1,
+                0.37,
+                0.3
+              ],
+              "enable": false,
+              "factor": 1,
+              "thicknessFactor": 2.068499411478299
+            }
+          },
+          "cullFace": "DISABLE",
+          "shadeless": false,
+          "reflection": 0.1,
+          "stateSetID": 1
+        },
+        "b4c8aeef-9117-4065-a704-90e238cb415a": {
+          "id": "b4c8aeef-9117-4065-a704-90e238cb415a",
+          "name": "kenny_eyes",
+          "version": 3,
+          "channels": {
+            "AOPBR": {
+              "enable": false,
+              "factor": 1,
+              "occludeSpecular": false
+            },
+            "Sheen": {
+              "enable": false,
+              "factor": 1,
+              "colorFactor": [
+                1,
+                1,
+                1
+              ]
+            },
+            "Matcap": {
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "enable": true,
+              "factor": 1,
+              "texture": {
+                "uid": "35c4d334eded44d8a657f390954a32dd",
+                "wrapS": "REPEAT",
+                "wrapT": "REPEAT",
+                "magFilter": "LINEAR",
+                "minFilter": "LINEAR_MIPMAP_LINEAR",
+                "texCoordUnit": 0,
+                "textureTarget": "TEXTURE_2D",
+                "internalFormat": "RGB"
+              },
+              "curvature": 0
+            },
+            "BumpMap": {
+              "enable": false,
+              "factor": 1
+            },
+            "Opacity": {
+              "ior": 1.05,
+              "type": "alphaBlend",
+              "enable": true,
+              "factor": 1,
+              "invert": false,
+              "thinLayer": false,
+              "useAlbedoTint": false,
+              "refractionColor": [
+                1,
+                1,
+                1
+              ],
+              "roughnessFactor": 0,
+              "useNormalOffset": false,
+              "useMicrosurfaceTexture": true
+            },
+            "AlbedoPBR": {
+              "enable": true,
+              "factor": 1,
+              "texture": {
+                "uid": "7afc124fd59541d98b291459bf5f03e0",
+                "wrapS": "REPEAT",
+                "wrapT": "REPEAT",
+                "magFilter": "LINEAR",
+                "minFilter": "LINEAR_MIPMAP_LINEAR",
+                "texCoordUnit": 0,
+                "textureTarget": "TEXTURE_2D",
+                "internalFormat": "RGB"
+              }
+            },
+            "AlphaMask": {
+              "enable": false,
+              "factor": 1,
+              "invert": false
+            },
+            "CavityPBR": {
+              "enable": false,
+              "factor": 1
+            },
+            "ClearCoat": {
+              "tint": [
+                0.914,
+                0.914,
+                0.914
+              ],
+              "enable": false,
+              "factor": 1,
+              "thickness": 5,
+              "reflectivity": 0
+            },
+            "EmitColor": {
+              "type": "additive",
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "enable": true,
+              "factor": 0
+            },
+            "NormalMap": {
+              "flipY": true,
+              "enable": false,
+              "factor": 1
+            },
+            "Anisotropy": {
+              "enable": false,
+              "factor": 1,
+              "flipXY": true,
+              "direction": 0
+            },
+            "DiffusePBR": {
+              "enable": false,
+              "factor": 1,
+              "texture": {
+                "uid": "7afc124fd59541d98b291459bf5f03e0",
+                "wrapS": "REPEAT",
+                "wrapT": "REPEAT",
+                "magFilter": "LINEAR",
+                "minFilter": "LINEAR_MIPMAP_LINEAR",
+                "texCoordUnit": 0,
+                "textureTarget": "TEXTURE_2D",
+                "internalFormat": "RGB"
+              }
+            },
+            "SpecularF0": {
+              "enable": true,
+              "factor": 0.5
+            },
+            "SpecularPBR": {
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "enable": false,
+              "factor": 0.05
+            },
+            "DiffuseColor": {
+              "enable": true,
+              "factor": 1,
+              "texture": {
+                "uid": "7afc124fd59541d98b291459bf5f03e0",
+                "wrapS": "REPEAT",
+                "wrapT": "REPEAT",
+                "magFilter": "LINEAR",
+                "minFilter": "LINEAR_MIPMAP_LINEAR",
+                "texCoordUnit": 0,
+                "textureTarget": "TEXTURE_2D",
+                "internalFormat": "RGB"
+              }
+            },
+            "Displacement": {
+              "enable": false,
+              "factor": 0
+            },
+            "MetalnessPBR": {
+              "enable": true,
+              "factor": 0
+            },
+            "RoughnessPBR": {
+              "enable": false,
+              "factor": 0.6
+            },
+            "GlossinessPBR": {
+              "enable": true,
+              "factor": 0
+            },
+            "SpecularColor": {
+              "color": [
+                0,
+                0,
+                0
+              ],
+              "enable": true,
+              "factor": 1
+            },
+            "SheenRoughness": {
+              "enable": false,
+              "factor": 1
+            },
+            "DiffuseIntensity": {
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "enable": true,
+              "factor": 1
+            },
+            "SpecularHardness": {
+              "enable": true,
+              "factor": 0
+            },
+            "ClearCoatNormalMap": {
+              "flipY": true,
+              "enable": true,
+              "factor": 1
+            },
+            "ClearCoatRoughness": {
+              "enable": true,
+              "factor": 0.04
+            },
+            "SubsurfaceScattering": {
+              "enable": false,
+              "factor": 2.068499411478299,
+              "profile": 1
+            },
+            "SubsurfaceTranslucency": {
+              "color": [
+                1,
+                0.37,
+                0.3
+              ],
+              "enable": false,
+              "factor": 1,
+              "thicknessFactor": 2.068499411478299
+            }
+          },
+          "cullFace": "DISABLE",
+          "shadeless": false,
+          "reflection": 0.1,
+          "stateSetID": 2
+        }
+      },
+      "environment": {
+        "uid": "9190e8da70694ef3b9d1d0c01541917e",
+        "blur": 0.1,
+        "enable": true,
+        "exposure": 1,
+        "rotation": 0,
+        "shadowBias": 0.005,
+        "shadowEnable": true,
+        "lightIntensity": 3,
+        "backgroundExposure": 1
+      },
+      "background": {
+        "uid": "51af6a870cce449eb75b0345feebaebb",
+        "color": [
+          0.86667,
+          0.86667,
+          0.86667
+        ],
+        "enable": "color"
+      },
+      "version": 9,
+      "animation": {
+        "order": [],
+        "speed": 1,
+        "cycleMode": "one",
+        "initializeWithRestPose": false
+      },
+      "hotspot": {
+        "visible": true,
+        "hotspots": []
+      },
+      "vr": {
+        "floorHeight": 0.058973900973796844,
+        "worldFactor": 20.684994114782988,
+        "displayFloor": true,
+        "initialCamera": {
+          "position": [
+            -0.00023365020751953125,
+            -51.00051606499333,
+            0.058973900973796844
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      },
+      "sound": [],
+      "ground": {
+        "fade": 0.25,
+        "scale": 62.054982344348964,
+        "enable": false,
+        "opacity": 1,
+        "position": [
+          -0.00023365020751953125,
+          -1.3565301895141602,
+          0.06407361271455884
+        ],
+        "shadowMode": "ShadowCatcher",
+        "samplingRange": 0.6
+      },
+      "createdAt": "2022-08-29T18:53:42.878655",
+      "updatedAt": "2022-08-29T18:54:40.487388"
+    },
+    "preferOriginalNormalMap": false,
+    "inStore": false,
+    "isDisabled": false,
+    "displayStatus": "ok",
+    "visibility": "public",
+    "org": null,
+    "isArEnabled": false,
+    "version": {
+      "uid": "06e32f631b224bf08c5c765b8480107e",
+      "status": {
+        "processing": "SUCCEEDED"
+      },
+      "isCurrentVersion": true,
+      "isCandidateVersion": false,
+      "createdAt": "2022-08-29T18:53:42.878655",
+      "processedAt": "2022-08-29T18:54:40.481622",
+      "reason": "upload"
+    },
+    "soundCount": 0
+  },
+  "/i/models/562eaaaf08644cc8a80bde9fb9c75640/textures?optimized=1": {
+    "results": [
+      {
+        "uid": "7afc124fd59541d98b291459bf5f03e0",
+        "name": "kenny_eyes_1.png",
+        "images": [
+          {
+            "uid": "68c386fad43f4fd9b2b04a98b25f831b",
+            "size": 530,
+            "width": 64,
+            "height": 32,
+            "url": "https://media.sketchfab.com/models/562eaaaf08644cc8a80bde9fb9c75640/06e32f631b224bf08c5c765b8480107e/textures/7afc124fd59541d98b291459bf5f03e0/68c386fad43f4fd9b2b04a98b25f831b.png",
+            "options": {
+              "format": "RGB",
+              "quality": 95
+            },
+            "createdAt": "2022-08-29T18:55:42.132473",
+            "updatedAt": "2022-08-29T18:55:42.051708",
+            "pk": null,
+            "pv": null
+          },
+          {
+            "uid": "9ea1064a16fa475e9996c2de4e857ad2",
+            "size": 489,
+            "width": 64,
+            "height": 32,
+            "url": "https://media.sketchfab.com/models/562eaaaf08644cc8a80bde9fb9c75640/06e32f631b224bf08c5c765b8480107e/textures/7afc124fd59541d98b291459bf5f03e0/9ea1064a16fa475e9996c2de4e857ad2.png",
+            "options": {},
+            "createdAt": "2022-08-29T18:54:06.158281",
+            "updatedAt": "2022-08-29T18:54:06.119709",
+            "pk": null,
+            "pv": null
+          },
+          {
+            "uid": "06e6b48992dd4a16902896628e9ea4f4",
+            "size": 1344,
+            "width": 32,
+            "height": 32,
+            "url": "https://media.sketchfab.com/models/562eaaaf08644cc8a80bde9fb9c75640/06e32f631b224bf08c5c765b8480107e/textures/7afc124fd59541d98b291459bf5f03e0/06e6b48992dd4a16902896628e9ea4f4.png",
+            "options": {},
+            "createdAt": "2022-08-29T18:54:06.115011",
+            "updatedAt": "2022-08-29T18:54:06.052802",
+            "pk": null,
+            "pv": null
+          },
+          {
+            "uid": "bca7a2693abc4c4398adf89baa78e4f9",
+            "size": 491,
+            "width": 64,
+            "height": 32,
+            "url": "https://media.sketchfab.com/models/562eaaaf08644cc8a80bde9fb9c75640/06e32f631b224bf08c5c765b8480107e/textures/7afc124fd59541d98b291459bf5f03e0/bca7a2693abc4c4398adf89baa78e4f9.png",
+            "options": {},
+            "createdAt": "2022-08-29T18:54:03.451749",
+            "updatedAt": "2022-08-29T18:54:03.548892",
+            "pk": null,
+            "pv": null
+          }
+        ],
+        "colorSpace": "unknown",
+        "createdAt": "2022-08-29T18:54:03.442220",
+        "updatedAt": "2022-08-29T18:54:06.166472"
+      },
+      {
+        "uid": "ec17c4a0802a4a6291412ef87b3518d1",
+        "name": "kenny_body.png",
+        "images": [
+          {
+            "uid": "35c18000dce14e31963c143fb2e511b7",
+            "size": 429,
+            "width": 64,
+            "height": 64,
+            "url": "https://media.sketchfab.com/models/562eaaaf08644cc8a80bde9fb9c75640/06e32f631b224bf08c5c765b8480107e/textures/ec17c4a0802a4a6291412ef87b3518d1/35c18000dce14e31963c143fb2e511b7.png",
+            "options": {
+              "format": "RGB",
+              "quality": 95
+            },
+            "createdAt": "2022-08-29T18:55:42.985879",
+            "updatedAt": "2022-08-29T18:55:42.951024",
+            "pk": 217407,
+            "pv": 1
+          },
+          {
+            "uid": "68b37c51afdb4022aba565a3dea270bf",
+            "size": 456,
+            "width": 64,
+            "height": 64,
+            "url": "https://media.sketchfab.com/models/562eaaaf08644cc8a80bde9fb9c75640/06e32f631b224bf08c5c765b8480107e/textures/ec17c4a0802a4a6291412ef87b3518d1/68b37c51afdb4022aba565a3dea270bf.png",
+            "options": {},
+            "createdAt": "2022-08-29T18:54:03.419805",
+            "updatedAt": "2022-08-29T18:54:03.362750",
+            "pk": 217407,
+            "pv": 1
+          },
+          {
+            "uid": "78f38a4e8eaf433d8892c97087809c37",
+            "size": 601,
+            "width": 32,
+            "height": 32,
+            "url": "https://media.sketchfab.com/models/562eaaaf08644cc8a80bde9fb9c75640/06e32f631b224bf08c5c765b8480107e/textures/ec17c4a0802a4a6291412ef87b3518d1/78f38a4e8eaf433d8892c97087809c37.png",
+            "options": {},
+            "createdAt": "2022-08-29T18:54:03.313303",
+            "updatedAt": "2022-08-29T18:54:03.272915",
+            "pk": null,
+            "pv": null
+          }
+        ],
+        "colorSpace": "unknown",
+        "createdAt": "2022-08-29T18:54:00.608761",
+        "updatedAt": "2022-08-29T18:54:03.427863"
+      }
+    ],
+    "count": 2
+  },
+  "/i/models/562eaaaf08644cc8a80bde9fb9c75640/animations?optimized=1": {
+    "results": [],
+    "count": 0
+  },
+  "/i/models/562eaaaf08644cc8a80bde9fb9c75640/hotspots?optimized=1": {
+    "results": [],
+    "count": 0
+  },
+  "/i/models/562eaaaf08644cc8a80bde9fb9c75640/sounds?optimized=1": {
+    "results": [],
+    "count": 0
+  },
+  "/i/models/562eaaaf08644cc8a80bde9fb9c75640/backgrounds?optimized=1": {
+    "results": [
+      {
+        "uid": "51af6a870cce449eb75b0345feebaebb",
+        "name": "clean_dark",
+        "images": [
+          {
+            "width": 1280,
+            "height": 720,
+            "size": 43123,
+            "url": "https://media.sketchfab.com/backgrounds/51af6a870cce449eb75b0345feebaebb/de17f3816dc748c49bd6c5268f485a68.jpeg",
+            "createdAt": "2014-04-06T15:11:27",
+            "updatedAt": "2014-04-06T15:11:27"
+          },
+          {
+            "width": 1366,
+            "height": 768,
+            "size": 51074,
+            "url": "https://media.sketchfab.com/backgrounds/51af6a870cce449eb75b0345feebaebb/a32e4522a9dc470f89209ed1847b8e61.jpeg",
+            "createdAt": "2014-04-06T15:11:27",
+            "updatedAt": "2014-04-06T15:11:27"
+          },
+          {
+            "width": 1600,
+            "height": 900,
+            "size": 78920,
+            "url": "https://media.sketchfab.com/backgrounds/51af6a870cce449eb75b0345feebaebb/b75b1ef99c26403bbc88c805917fee02.jpeg",
+            "createdAt": "2014-04-06T15:11:27",
+            "updatedAt": "2014-04-06T15:11:27"
+          },
+          {
+            "width": 1920,
+            "height": 1080,
+            "size": 113550,
+            "url": "https://media.sketchfab.com/backgrounds/51af6a870cce449eb75b0345feebaebb/1f02ba0b83464d6f89a61c6652849413.jpeg",
+            "createdAt": "2014-04-06T15:11:26",
+            "updatedAt": "2014-04-06T15:11:27"
+          },
+          {
+            "width": 480,
+            "height": 270,
+            "size": 3782,
+            "url": "https://media.sketchfab.com/backgrounds/51af6a870cce449eb75b0345feebaebb/e829ac65c215469181668152f5553356.jpeg",
+            "createdAt": "2014-04-06T15:11:28",
+            "updatedAt": "2014-04-06T15:11:28"
+          },
+          {
+            "width": 640,
+            "height": 360,
+            "size": 7068,
+            "url": "https://media.sketchfab.com/backgrounds/51af6a870cce449eb75b0345feebaebb/8431088bea764d9687b42bbad5bc0762.jpeg",
+            "createdAt": "2014-04-06T15:11:28",
+            "updatedAt": "2014-04-06T15:11:28"
+          },
+          {
+            "width": 1024,
+            "height": 576,
+            "size": 22984,
+            "url": "https://media.sketchfab.com/backgrounds/51af6a870cce449eb75b0345feebaebb/1ebd1e9921a240b7b89a4dcd2ad418e6.jpeg",
+            "createdAt": "2014-04-06T15:11:28",
+            "updatedAt": "2014-04-06T15:11:28"
+          }
+        ],
+        "createdAt": "2014-04-06T15:11:26",
+        "updatedAt": "2020-10-01T15:27:24.209010",
+        "isDefault": true
+      }
+    ],
+    "count": 1
+  },
+  "/i/models/562eaaaf08644cc8a80bde9fb9c75640/environments?optimized=1": {
+    "results": [
+      {
+        "uid": "9190e8da70694ef3b9d1d0c01541917e",
+        "name": "Industrial Room",
+        "isDefault": true,
+        "diffuseSPH": [
+          1.34908,
+          1.39439,
+          1.39945,
+          -0.338943,
+          -0.398987,
+          -0.40696,
+          0.118194,
+          0.117758,
+          0.111451,
+          -0.00642046,
+          -0.0215961,
+          -0.0431814,
+          -0.00755833,
+          -0.0115278,
+          -0.0118768,
+          -0.0323442,
+          -0.0418896,
+          -0.0441104,
+          0.00280449,
+          0.00590183,
+          0.0135519,
+          -0.00892509,
+          -0.00664812,
+          -0.00776749,
+          0.0230785,
+          0.0210402,
+          0.0241277,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          -0.00184392,
+          -0.000590132,
+          -0.000156289,
+          0.00260381,
+          0.00300644,
+          0.00342111,
+          0.00428431,
+          0.00356301,
+          0.00329096,
+          -0.00443033,
+          -0.00461551,
+          -0.0046364,
+          0.0128541,
+          0.0152708,
+          0.015319,
+          -0.00146119,
+          -0.0019894,
+          -0.00198031,
+          0.0122421,
+          0.0128962,
+          0.0122471,
+          -0.000306155,
+          -0.00016019,
+          0.000170848,
+          0.00118546,
+          0.00163561,
+          0.0013967
+        ],
+        "textures": [
+          {
+            "type": "thumbnail",
+            "format": "panorama",
+            "images": [
+              {
+                "uid": "cea140f573a546b5b512e008c83b6e38",
+                "file": "https://media.sketchfab.com/environments/9190e8da70694ef3b9d1d0c01541917e/2968257bf3834c128758909c2f7f6c14.jpg",
+                "name": "thumbnail_256.jpg",
+                "width": 256,
+                "height": 128
+              }
+            ],
+            "encoding": "srgb"
+          },
+          {
+            "type": "background",
+            "format": "cubemap",
+            "images": [
+              {
+                "uid": "4c5e2963b71f490ab3d8c2f86ab54869",
+                "blur": 0.15,
+                "file": "https://media.sketchfab.com/environments/9190e8da70694ef3b9d1d0c01541917e/52e915854bc54d3bba7d21889376d709.bin.gz",
+                "name": "background_cubemap_64_0.15_luv.bin.gz",
+                "width": 64,
+                "height": 64,
+                "samples": 512,
+                "sizeCompressed": 35501,
+                "sizeUncompressed": 98304
+              },
+              {
+                "uid": "36e3866aa03b4264bb82bf586c9033ac",
+                "blur": 0.1,
+                "file": "https://media.sketchfab.com/environments/9190e8da70694ef3b9d1d0c01541917e/8bd445eccc9b43a5a4ae9136649f9593.bin.gz",
+                "name": "background_cubemap_128_0.1_luv.bin.gz",
+                "width": 128,
+                "height": 128,
+                "samples": 512,
+                "sizeCompressed": 123534,
+                "sizeUncompressed": 393216
+              },
+              {
+                "uid": "a5bb4304e56743949379fd2a89855bc2",
+                "blur": 0.055,
+                "file": "https://media.sketchfab.com/environments/9190e8da70694ef3b9d1d0c01541917e/7db9ecde9a5243fc863f32f998d4d4ab.bin.gz",
+                "name": "background_cubemap_256_0.055_luv.bin.gz",
+                "width": 256,
+                "height": 256,
+                "samples": 512,
+                "sizeCompressed": 421775,
+                "sizeUncompressed": 1572864
+              },
+              {
+                "uid": "452dc949d2a74821906f1a5b35b94a42",
+                "blur": 0.02,
+                "file": "https://media.sketchfab.com/environments/9190e8da70694ef3b9d1d0c01541917e/f113ea9cf7ab4011be342572be2e7142.bin.gz",
+                "name": "background_cubemap_512_0.02_luv.bin.gz",
+                "width": 512,
+                "height": 512,
+                "samples": 512,
+                "sizeCompressed": 1567658,
+                "sizeUncompressed": 6291456
+              },
+              {
+                "uid": "a952a26811b84bab89ea8d5b26ec3844",
+                "blur": 0.0,
+                "file": "https://media.sketchfab.com/environments/9190e8da70694ef3b9d1d0c01541917e/a2f169fef3fd43748f0699c756e53989.bin.gz",
+                "name": "background_cubemap_512_0.0_luv.bin.gz",
+                "width": 512,
+                "height": 512,
+                "samples": 512,
+                "sizeCompressed": 2060490,
+                "sizeUncompressed": 6291456
+              }
+            ],
+            "encoding": "luv"
+          },
+          {
+            "type": "specular_ue4",
+            "format": "panorama",
+            "images": [
+              {
+                "uid": "9444350fe37f46a8840501144cb4a012",
+                "file": "https://media.sketchfab.com/environments/9190e8da70694ef3b9d1d0c01541917e/5425f04780e24c9abd5f68056304bc5a.bin.gz",
+                "name": "specular_panorama_ue4_1024_luv.bin.gz",
+                "width": 1024,
+                "height": 1024,
+                "samples": 1024,
+                "sizeCompressed": 856467,
+                "sizeUncompressed": 4194304
+              },
+              {
+                "uid": "e9835b272f834a2192d88a5d9151c376",
+                "file": "https://media.sketchfab.com/environments/9190e8da70694ef3b9d1d0c01541917e/1bd82d98f782444787d716b52578ba0d.bin.gz",
+                "name": "specular_panorama_ue4_256_luv.bin.gz",
+                "width": 256,
+                "height": 256,
+                "samples": 1024,
+                "sizeCompressed": 63580,
+                "sizeUncompressed": 262144
+              }
+            ],
+            "encoding": "luv",
+            "limitSize": 32
+          },
+          {
+            "type": "specular_ue4",
+            "format": "cubemap",
+            "images": [
+              {
+                "uid": "c5c1fd15c562409eab2487534217b71c",
+                "file": "https://media.sketchfab.com/environments/9190e8da70694ef3b9d1d0c01541917e/ead7a9a8547c4c799cebdcc4ee1bb1d2.bin.gz",
+                "name": "specular_cubemap_ue4_256_luv.bin.gz",
+                "width": 256,
+                "height": 256,
+                "samples": 1024,
+                "sizeCompressed": 757527,
+                "sizeUncompressed": 2097144
+              },
+              {
+                "uid": "fe614f6d703f43feb9c5abf5a8ba5bdc",
+                "file": "https://media.sketchfab.com/environments/9190e8da70694ef3b9d1d0c01541917e/06a9b1334f6740afaa480cfa85fe2399.bin.gz",
+                "name": "specular_cubemap_ue4_64_luv.bin.gz",
+                "width": 64,
+                "height": 64,
+                "samples": 1024,
+                "sizeCompressed": 57395,
+                "sizeUncompressed": 131064
+              }
+            ],
+            "encoding": "luv",
+            "limitSize": 8
+          },
+          {
+            "type": "brdf_ue4",
+            "format": "lut",
+            "images": [
+              {
+                "uid": "788fb0aee90143c5b20bd680e880f494",
+                "file": "https://media.sketchfab.com/environments/9190e8da70694ef3b9d1d0c01541917e/1d3aa058485e499e932c5ecb91a54b92.bin.gz",
+                "name": "brdf_ue4.bin.gz",
+                "width": 128,
+                "height": 128,
+                "samples": 1024,
+                "sizeCompressed": 59987,
+                "sizeUncompressed": 65536
+              }
+            ],
+            "encoding": "rg16"
+          }
+        ],
+        "processing": "Succeeded",
+        "brightness": 1.6868,
+        "lights": [
+          {
+            "sum": 0.167512,
+            "area": {
+              "h": 0.0703125,
+              "w": 0.0732422,
+              "x": 0.908691,
+              "y": 0.211914
+            },
+            "color": [
+              2.8707,
+              3.2549,
+              3.30094
+            ],
+            "error": 0,
+            "variance": 5.40249e-06,
+            "direction": [
+              -0.335229,
+              -0.786455,
+              -0.518758
+            ],
+            "lum_ratio": 0.0341326,
+            "luminosity": 41.4268
+          }
+        ]
+      }
+    ],
+    "count": 1
+  },
+  "/i/models/562eaaaf08644cc8a80bde9fb9c75640/matcaps?optimized=1": {
+    "results": [
+      {
+        "uid": "43a40dd3e9c34fc0b7da9cbf07b82ac8",
+        "name": "metal.png",
+        "images": [
+          {
+            "width": 1024,
+            "height": 1024,
+            "size": 37249,
+            "url": "https://media.sketchfab.com/matcaps/43a40dd3e9c34fc0b7da9cbf07b82ac8/2c08715b53aa4d0184bd40589b88bb7a.jpeg",
+            "createdAt": "2017-06-13T10:42:18.575615",
+            "updatedAt": "2017-06-13T10:42:18.575629"
+          },
+          {
+            "width": 1024,
+            "height": 1024,
+            "size": 37249,
+            "url": "https://media.sketchfab.com/matcaps/43a40dd3e9c34fc0b7da9cbf07b82ac8/e6f59dec94594d51ab1edd74ed75bac5.jpeg",
+            "createdAt": "2017-06-13T10:42:18.211446",
+            "updatedAt": "2017-06-13T10:42:18.211458"
+          },
+          {
+            "width": 512,
+            "height": 512,
+            "size": 13185,
+            "url": "https://media.sketchfab.com/matcaps/43a40dd3e9c34fc0b7da9cbf07b82ac8/06976fbe40944f1aa0a4f1146e02d064.jpeg",
+            "createdAt": "2017-06-13T10:42:18.132783",
+            "updatedAt": "2017-06-13T10:42:18.132795"
+          },
+          {
+            "width": 512,
+            "height": 512,
+            "size": 13185,
+            "url": "https://media.sketchfab.com/matcaps/43a40dd3e9c34fc0b7da9cbf07b82ac8/3d9326e3e9bd47419353550cd0e22175.jpeg",
+            "createdAt": "2017-06-13T10:42:18.018176",
+            "updatedAt": "2017-06-13T10:42:18.018188"
+          },
+          {
+            "width": 256,
+            "height": 256,
+            "size": 5182,
+            "url": "https://media.sketchfab.com/matcaps/43a40dd3e9c34fc0b7da9cbf07b82ac8/be9d6e4a392a4b1a93431c895d59edec.jpeg",
+            "createdAt": "2017-06-13T10:42:17.907488",
+            "updatedAt": "2017-06-13T10:42:17.907503"
+          },
+          {
+            "width": 256,
+            "height": 256,
+            "size": 5802,
+            "url": "https://media.sketchfab.com/matcaps/43a40dd3e9c34fc0b7da9cbf07b82ac8/7a9b1337041041a1aa378c07b1503a91.jpeg",
+            "createdAt": "2017-06-13T10:42:17.756153",
+            "updatedAt": "2017-06-13T10:42:17.756171"
+          },
+          {
+            "width": 128,
+            "height": 128,
+            "size": 2090,
+            "url": "https://media.sketchfab.com/matcaps/43a40dd3e9c34fc0b7da9cbf07b82ac8/d374d6bc98f24284b584368426f6ec73.jpeg",
+            "createdAt": "2017-06-13T10:42:17.693979",
+            "updatedAt": "2017-06-13T10:42:17.693992"
+          },
+          {
+            "width": 64,
+            "height": 64,
+            "size": 956,
+            "url": "https://media.sketchfab.com/matcaps/43a40dd3e9c34fc0b7da9cbf07b82ac8/39e5f04d945b4970baa87988e00c683e.jpeg",
+            "createdAt": "2017-06-13T10:42:17.497738",
+            "updatedAt": "2017-06-13T10:42:17.497753"
+          },
+          {
+            "width": 128,
+            "height": 128,
+            "size": 2468,
+            "url": "https://media.sketchfab.com/matcaps/43a40dd3e9c34fc0b7da9cbf07b82ac8/2b1e83688e1145a1a337abd439a54dde.jpeg",
+            "createdAt": "2017-06-13T10:42:17.450627",
+            "updatedAt": "2017-06-13T10:42:17.450639"
+          },
+          {
+            "width": 64,
+            "height": 64,
+            "size": 1278,
+            "url": "https://media.sketchfab.com/matcaps/43a40dd3e9c34fc0b7da9cbf07b82ac8/928f27d223574a18bc3122b6f88f4d54.jpeg",
+            "createdAt": "2017-06-13T10:42:17.236928",
+            "updatedAt": "2017-06-13T10:42:17.236940"
+          },
+          {
+            "width": 32,
+            "height": 32,
+            "size": 856,
+            "url": "https://media.sketchfab.com/matcaps/43a40dd3e9c34fc0b7da9cbf07b82ac8/23bde41abc30449d89f6803d1ce8693a.jpeg",
+            "createdAt": "2017-06-13T10:42:16.958799",
+            "updatedAt": "2017-06-13T10:42:16.958825"
+          },
+          {
+            "width": 32,
+            "height": 32,
+            "size": 856,
+            "url": "https://media.sketchfab.com/matcaps/43a40dd3e9c34fc0b7da9cbf07b82ac8/d0c3a4aaf8744d608f0f425abd3474a3.jpeg",
+            "createdAt": "2017-06-13T10:42:16.929709",
+            "updatedAt": "2017-06-13T10:42:16.929721"
+          }
+        ],
+        "createdAt": "2017-06-13T10:42:15.630044",
+        "updatedAt": "2020-10-01T14:52:44.793250",
+        "isDefault": true
+      },
+      {
+        "uid": "35c4d334eded44d8a657f390954a32dd",
+        "name": "skin_soft.png",
+        "images": [
+          {
+            "width": 1024,
+            "height": 1024,
+            "size": 27120,
+            "url": "https://media.sketchfab.com/matcaps/35c4d334eded44d8a657f390954a32dd/a77379e6fc3145a998102df4cccf2332.jpeg",
+            "createdAt": "2017-06-13T10:42:27.152098",
+            "updatedAt": "2017-06-13T10:42:27.152111"
+          },
+          {
+            "width": 512,
+            "height": 512,
+            "size": 9631,
+            "url": "https://media.sketchfab.com/matcaps/35c4d334eded44d8a657f390954a32dd/a3e162e6e0524a5097410bdc03154d3c.jpeg",
+            "createdAt": "2017-06-13T10:42:26.895368",
+            "updatedAt": "2017-06-13T10:42:26.895382"
+          },
+          {
+            "width": 1024,
+            "height": 1024,
+            "size": 27120,
+            "url": "https://media.sketchfab.com/matcaps/35c4d334eded44d8a657f390954a32dd/e7035fc0cfc84ae0bfe9df4a7703bfae.jpeg",
+            "createdAt": "2017-06-13T10:42:26.628241",
+            "updatedAt": "2017-06-13T10:42:26.628273"
+          },
+          {
+            "width": 256,
+            "height": 256,
+            "size": 3800,
+            "url": "https://media.sketchfab.com/matcaps/35c4d334eded44d8a657f390954a32dd/57290d088562432f896dd6bf10519bbb.jpeg",
+            "createdAt": "2017-06-13T10:42:26.609339",
+            "updatedAt": "2017-06-13T10:42:26.609353"
+          },
+          {
+            "width": 512,
+            "height": 512,
+            "size": 11313,
+            "url": "https://media.sketchfab.com/matcaps/35c4d334eded44d8a657f390954a32dd/e895d660f71249d2a4ea1114dcf6348d.jpeg",
+            "createdAt": "2017-06-13T10:42:26.445156",
+            "updatedAt": "2017-06-13T10:42:26.445170"
+          },
+          {
+            "width": 256,
+            "height": 256,
+            "size": 4424,
+            "url": "https://media.sketchfab.com/matcaps/35c4d334eded44d8a657f390954a32dd/23a7755128a74912b9fb9317ebedcbe6.jpeg",
+            "createdAt": "2017-06-13T10:42:26.274657",
+            "updatedAt": "2017-06-13T10:42:26.274671"
+          },
+          {
+            "width": 128,
+            "height": 128,
+            "size": 1608,
+            "url": "https://media.sketchfab.com/matcaps/35c4d334eded44d8a657f390954a32dd/f69430ab5cfa40ecab7a1ca115206ac8.jpeg",
+            "createdAt": "2017-06-13T10:42:26.147615",
+            "updatedAt": "2017-06-13T10:42:26.147628"
+          },
+          {
+            "width": 128,
+            "height": 128,
+            "size": 2002,
+            "url": "https://media.sketchfab.com/matcaps/35c4d334eded44d8a657f390954a32dd/e3f7ee638dbb4c0295b9b82aa63e3186.jpeg",
+            "createdAt": "2017-06-13T10:42:26.109007",
+            "updatedAt": "2017-06-13T10:42:26.109022"
+          },
+          {
+            "width": 64,
+            "height": 64,
+            "size": 1141,
+            "url": "https://media.sketchfab.com/matcaps/35c4d334eded44d8a657f390954a32dd/cc47a38e76914f42ba20fe208e7520ea.jpeg",
+            "createdAt": "2017-06-13T10:42:25.943279",
+            "updatedAt": "2017-06-13T10:42:25.943292"
+          },
+          {
+            "width": 64,
+            "height": 64,
+            "size": 1141,
+            "url": "https://media.sketchfab.com/matcaps/35c4d334eded44d8a657f390954a32dd/1bda0b59fe6c456988f3a9465379e6de.jpeg",
+            "createdAt": "2017-06-13T10:42:25.858227",
+            "updatedAt": "2017-06-13T10:42:25.858241"
+          },
+          {
+            "width": 32,
+            "height": 32,
+            "size": 815,
+            "url": "https://media.sketchfab.com/matcaps/35c4d334eded44d8a657f390954a32dd/48f1c7b4b72b44639d1c5b4f76c24b1b.jpeg",
+            "createdAt": "2017-06-13T10:42:25.775409",
+            "updatedAt": "2017-06-13T10:42:25.775423"
+          },
+          {
+            "width": 32,
+            "height": 32,
+            "size": 815,
+            "url": "https://media.sketchfab.com/matcaps/35c4d334eded44d8a657f390954a32dd/24aa2c3128f24b90b3d3e71a49b825e2.jpeg",
+            "createdAt": "2017-06-13T10:42:25.593726",
+            "updatedAt": "2017-06-13T10:42:25.593739"
+          }
+        ],
+        "createdAt": "2017-06-13T10:42:24.132261",
+        "updatedAt": "2020-10-01T14:52:54.748044",
+        "isDefault": true
+      }
+    ],
+    "count": 2
+  },
+  "embedOptions": {
+    "allowSwiftShader": false,
+    "animationAutoplay": true,
+    "anisotropy": true,
+    "annotation": 0,
+    "annotationCycle": null,
+    "annotationsVisible": null,
+    "annotationTooltipVisible": true,
+    "apiHookEnv": null,
+    "apiLog": null,
+    "apiVersion": null,
+    "arkit": false,
+    "arkitDebug": false,
+    "asyncImage": false,
+    "asyncShader": 1,
+    "autoMaterial": 0,
+    "autospin": 0,
+    "autostart": false,
+    "camera": true,
+    "cameraConstraints": true,
+    "cameraEasing": null,
+    "cameraEye": null,
+    "cameraFollowBones": 0,
+    "cameraTarget": null,
+    "cardboard": 0,
+    "carmel": false,
+    "cleanShader": false,
+    "continuousRender": false,
+    "convertVertexColor8Bit": true,
+    "debug3D": false,
+    "debugDecals": false,
+    "depthMipmap": 0,
+    "dnt": false,
+    "dofAttenuateDistance": true,
+    "dofAttenuateSpeed": false,
+    "dofCircle": true,
+    "dofRes": 2,
+    "dofSticky": false,
+    "dofTransition": true,
+    "doubleClick": true,
+    "downloadPicture": false,
+    "drs": true,
+    "drsRatio": 1.0,
+    "drsFps": 15,
+    "drsMin": null,
+    "drsTest": false,
+    "epsilonAlpha": 1e-05,
+    "floatRtt": 2,
+    "forceController": "",
+    "forceControllerOrientation": -0.5,
+    "forceControllerRayOrientation": -0.075,
+    "forceFallback": false,
+    "forceMs": 0,
+    "forceTriangles": null,
+    "fpsSpeed": 5,
+    "fxaa": null,
+    "grainSpeed": 64,
+    "graphOptimizer": null,
+    "imageCompression": null,
+    "internal": false,
+    "isApp": false,
+    "keepEmptyGeometries": false,
+    "materialAo": null,
+    "materialCavity": null,
+    "materialDiffuse": null,
+    "materialDisplacement": null,
+    "materialDisplacementFactor": null,
+    "materialEmissive": null,
+    "materialF0": null,
+    "materialGlossiness": null,
+    "materialMetalness": null,
+    "materialNames": "main_material",
+    "materialNormal": null,
+    "materialPacking": null,
+    "materialRoughness": null,
+    "materialShowcase": false,
+    "materialSpecular": null,
+    "materialTransparency": null,
+    "maxTextureUnits": 32,
+    "maxDevicePixelRatio": 1.5,
+    "maxTextureSize": 8192,
+    "maxVertexUniforms": 8192,
+    "mergeMaterials": null,
+    "messaging": null,
+    "model": null,
+    "modelOptimization": null,
+    "morphEpsilon": 0.05,
+    "morphGpu": 4,
+    "navigation": "orbit",
+    "orbitConstraintPan": null,
+    "orbitConstraintPitchDown": null,
+    "orbitConstraintPitchUp": null,
+    "orbitConstraintYawLeft": null,
+    "orbitConstraintYawRight": null,
+    "orbitConstraintZoomIn": null,
+    "orbitConstraintZoomOut": null,
+    "orbitPanFactor": 1.0,
+    "orbitRotationFactor": 1.0,
+    "orbitZoomFactor": 1.0,
+    "panorama": false,
+    "pixelBudget": null,
+    "pratio": null,
+    "postProcess": null,
+    "postProcessAscii": null,
+    "powerPreference": "high-performance",
+    "preload": false,
+    "preserveDrawingBuffer": false,
+    "preventUserLightRotation": null,
+    "processMaterial": false,
+    "processOptions": false,
+    "quality": null,
+    "refractionRes": 1,
+    "resizeTimeout": 1000,
+    "rgbm": true,
+    "scale": 1.0,
+    "scaleEpsilon": 1e-05,
+    "scrollwheel": true,
+    "shadow": true,
+    "shadowAtlas": true,
+    "shadowJitterOffset": "default",
+    "shadowNormalOffset": false,
+    "shadowPCF": "1Tap(4texFetch)",
+    "shadowTextureSize": 1024,
+    "share": false,
+    "singleSided": null,
+    "snapKeyframe": false,
+    "soundEnable": true,
+    "soundMute": false,
+    "soundPreload": false,
+    "splitLimit": 65535,
+    "ssaoNormal": false,
+    "ssr": null,
+    "ssrTransparent": false,
+    "sssJitter": 1.0,
+    "sssKernel": 17,
+    "stats": false,
+    "svgSize": 2048,
+    "substanceDisplacement": false,
+    "supersample": true,
+    "tracking": true,
+    "taa": null,
+    "taaAnimation": false,
+    "taaFeedbackMax": 0.97,
+    "taaFeedbackMin": 0.88,
+    "taaJitter": null,
+    "taaTransparent": null,
+    "tab": null,
+    "textureFrameBudget": 512,
+    "transparent": false,
+    "uiAnimations": true,
+    "uiAnnotations": true,
+    "uiAr": false,
+    "uiArHelp": true,
+    "uiArQrcode": true,
+    "uiColor": "",
+    "uiControls": true,
+    "uiFadeout": true,
+    "uiFullscreen": true,
+    "uiGeneralControls": true,
+    "uiHelp": true,
+    "uiHint": 1,
+    "uiInfos": true,
+    "uiInspector": true,
+    "uiInspectorOpen": false,
+    "uiLoading": true,
+    "uiSettings": true,
+    "uiSnapshots": false,
+    "uiSound": true,
+    "uiStart": true,
+    "uiStop": true,
+    "uiTheatre": false,
+    "uiTheme": null,
+    "uiVr": true,
+    "uiWatermark": true,
+    "uiWatermarkLink": true,
+    "unitRenderLocal": false,
+    "unitRenderReporter": "html",
+    "unitRenderTask": null,
+    "useVao": true,
+    "varyingSorting": true,
+    "vrAr": false,
+    "vrBrowserEnv": "c0022acc4f3242e2bcae8043e08df8cc",
+    "vrFade": 200,
+    "vrLauncherAlphaCardFactor": 1,
+    "vrMirror": false,
+    "vrMobileMaxFaces": 50000,
+    "vrQuality": null,
+    "vrGenerateUiTextures": true,
+    "vrForceRaf": false,
+    "vrLinkNavigation": 0,
+    "vrInNavigation": 0,
+    "vrScaleRtt": 0,
+    "vrMaxRttSize": null,
+    "vrStereo": true,
+    "webgl2": true,
+    "webglExt": true,
+    "webglRenderTexture": null,
+    "webglRestore": 3,
+    "webglTimerGpu": false,
+    "webglUniforms": false,
+    "wireframePreload": null,
+    "zoct": false,
+    "zq": true,
+    "zw": true,
+    "zratio": 50,
+    "zz": null,
+    "allowDownload": false,
+    "inStore": false,
+    "displayStatus": "ok"
+  }
+}

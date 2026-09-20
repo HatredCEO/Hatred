@@ -43,6 +43,7 @@
 		"render.MixinHeartType",
 		"render.MixinWorldRendererWeather",
 		"render.MixinRenderSystem",
+		"render.MixinRenderLayerChams",
 		"render.MixinWeatherRendering",
 		"render.MixinEntityRenderer",
 		"render.GuiMixin",

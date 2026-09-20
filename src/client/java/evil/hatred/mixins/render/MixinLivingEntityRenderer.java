@@ -30,6 +30,9 @@ import evil.hatred.api.utils.rotation.manager.RotationManager;
 import evil.hatred.api.utils.rotation.manager.RotationPlan;
 import evil.hatred.client.cosmetics.CosmeticRenderState;
 import evil.hatred.client.modules.impl.render.SeeInvisibles;
+import evil.hatred.client.modules.impl.render.Chams;
+import evil.hatred.client.render.ChamsRenderLayers;
+import evil.hatred.client.render.ChamsGlowRenderer;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
@@ -39,6 +42,7 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.Identifier;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -104,8 +108,24 @@ public abstract class MixinLivingEntityRenderer<T extends LivingEntity, S extend
     @Nullable
     protected abstract RenderLayer getRenderLayer(LivingEntityRenderState var1, boolean var2, boolean var3, boolean var4);
 
+    @Shadow
+    public abstract Identifier getTexture(S state);
+
+    @Inject(method={"render(Lnet/minecraft/client/render/entity/state/LivingEntityRenderState;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;I)V"}, at={@At("HEAD")})
+    private void beginChams(S state, MatrixStack matrices, net.minecraft.client.render.VertexConsumerProvider provider, int light, CallbackInfo ci) {
+        ChamsRenderLayers.begin(this.currentEntity);
+    }
+
+    @Inject(method={"render(Lnet/minecraft/client/render/entity/state/LivingEntityRenderState;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;I)V"}, at={@At("RETURN")})
+    private void endChams(S state, MatrixStack matrices, net.minecraft.client.render.VertexConsumerProvider provider, int light, CallbackInfo ci) {
+        ChamsRenderLayers.end();
+    }
+
     @Redirect(method={"render(Lnet/minecraft/client/render/entity/state/LivingEntityRenderState;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;I)V"}, at=@At(value="INVOKE", target="Lnet/minecraft/client/render/entity/LivingEntityRenderer;getRenderLayer(Lnet/minecraft/client/render/entity/state/LivingEntityRenderState;ZZZ)Lnet/minecraft/client/render/RenderLayer;"))
     private RenderLayer renderHook(LivingEntityRenderer instance, LivingEntityRenderState state, boolean showBody, boolean translucent, boolean showOutline) {
+        if (ChamsRenderLayers.active()) {
+            return ChamsRenderLayers.entity(this.getTexture((S) state));
+        }
         if (!translucent && state.width == 0.6f) {
             int defaultColor = -1;
             EntityColorEvent.EntityColorEventData eventData = new EntityColorEvent.EntityColorEventData(defaultColor);
@@ -135,7 +155,9 @@ public abstract class MixinLivingEntityRenderer<T extends LivingEntity, S extend
     }
 
     @Redirect(method={"render(Lnet/minecraft/client/render/entity/state/LivingEntityRenderState;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;I)V"}, at=@At(value="INVOKE", target="Lnet/minecraft/client/render/entity/model/EntityModel;render(Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumer;III)V"))
-    private void renderModelHook(EntityModel<?> instance, MatrixStack matrixStack, VertexConsumer vertexConsumer, int i, int j, int l, @Local(ordinal=0, argsOnly=true) LivingEntityRenderState renderState) {
+    private void renderModelHook(EntityModel<?> instance, MatrixStack matrixStack, VertexConsumer vertexConsumer,
+                                 int i, int j, int l, S renderState, MatrixStack renderMatrices,
+                                 net.minecraft.client.render.VertexConsumerProvider provider, int renderLight) {
         if (CosmeticRenderState.shouldHideVanillaPlayerModel(renderState)) {
             return;
         }
@@ -144,6 +166,12 @@ public abstract class MixinLivingEntityRenderer<T extends LivingEntity, S extend
             EntityColorEvent.getInstance().call(event);
         }
         instance.render(matrixStack, vertexConsumer, i, j, event.color());
+        if (ChamsRenderLayers.active() && ChamsGlowRenderer.active()) {
+            RenderLayer glowLayer = ChamsRenderLayers.glow(this.getTexture(renderState));
+            VertexConsumer glowConsumer = provider.getBuffer(glowLayer);
+            instance.render(matrixStack, glowConsumer, i, j, 0xFFFFFFFF);
+            ChamsGlowRenderer.flush(provider, glowLayer);
+        }
     }
 
     @Unique

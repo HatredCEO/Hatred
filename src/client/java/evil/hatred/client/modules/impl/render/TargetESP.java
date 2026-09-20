@@ -11,6 +11,22 @@ import evil.hatred.api.module.ModuleRegister;
 import evil.hatred.api.module.setting.ModeSetting;
 import evil.hatred.client.modules.impl.combat.KillAura;
 import net.minecraft.client.gl.ShaderProgramKeys;
+import net.minecraft.client.gl.Defines;
+import net.minecraft.client.gl.GlUniform;
+import net.minecraft.client.gl.ShaderProgram;
+import net.minecraft.client.gl.ShaderProgramKey;
+import net.minecraft.client.render.BufferBuilder;
+import net.minecraft.client.render.BufferRenderer;
+import net.minecraft.client.render.Camera;
+import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.VertexFormat;
+import net.minecraft.client.render.VertexFormats;
+import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.decoration.ArmorStandEntity;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.Box;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.BufferRenderer;
 import net.minecraft.client.render.Camera;
@@ -39,6 +55,7 @@ public final class TargetESP extends Module {
 
     private static final String MARKER = "Marker";
     private static final String FIRE = "Fire";
+    private static final String LIGHTNING = "Lightning";
     private static final String CIRCLE = "Circle";
     private static final String PRIZRAKI = "Prizraki";
     private static final String CUBES = "Cubes";
@@ -62,8 +79,9 @@ public final class TargetESP extends Module {
     private static long lastUpdateTime = System.currentTimeMillis();
     private static long lastPrizrakTime = System.currentTimeMillis();
 
+    private final LightningRenderer lightningRenderer = new LightningRenderer();
     private final ModeSetting espMode = new ModeSetting("TargetEsp").value(MARKER)
-            .values(MARKER, FIRE, CIRCLE, PRIZRAKI, CUBES, CRYSTALS, CRYSTALS2, GARLANDS);
+            .values(MARKER, FIRE, LIGHTNING, CIRCLE, PRIZRAKI, CUBES, CRYSTALS, CRYSTALS2, GARLANDS);
     private final ModeSetting markerMode = new ModeSetting("MarketMode").value(TYPE_3).values(TYPE_3, TYPE_4)
             .setVisible(() -> this.espMode.is(MARKER));
     private final ArrayList<Particle> particles = new ArrayList<>();
@@ -90,6 +108,8 @@ public final class TargetESP extends Module {
 
         if (this.espMode.is(FIRE)) {
             this.renderFire(target, event.matrixStack(), event.partialTicks());
+        } else if (this.espMode.is(LIGHTNING)) {
+            this.lightningRenderer.render(event.matrixStack(), (LivingEntity) target, event.partialTicks(), 1.0F, this.themeColor());
         } else if (this.espMode.is(CIRCLE)) {
             this.renderCircle(target, event.matrixStack(), event.partialTicks());
         } else if (this.espMode.is(PRIZRAKI)) {
@@ -237,6 +257,7 @@ public final class TargetESP extends Module {
         RenderSystem.blendFunc(GlStateManager.SrcFactor.SRC_ALPHA, GlStateManager.DstFactor.ONE);
         RenderSystem.setShaderTexture(0, FIRE_TEXTURE);
         RenderSystem.setShader(ShaderProgramKeys.POSITION_TEX_COLOR);
+        Color themeColor = this.themeColor();
 
         boolean visible = mc.player != null && mc.player.canSee(target);
         if (visible) {
@@ -248,7 +269,6 @@ public final class TargetESP extends Module {
 
         BufferBuilder buffer = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
         float ageMultiplier = age * 2.5F;
-        Color themeColor = this.themeColor();
 
         for (int j = 0; j < 3; j++) {
             float jOffset = j * 120.0F;
@@ -285,6 +305,22 @@ public final class TargetESP extends Module {
         RenderSystem.disableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+    }
+
+
+
+    private static void setUniform(ShaderProgram shader, String name, float value) {
+        GlUniform uniform = shader.getUniform(name);
+        if (uniform != null) {
+            uniform.set(value);
+        }
+    }
+
+    private static void setUniform3(ShaderProgram shader, String name, float x, float y, float z) {
+        GlUniform uniform = shader.getUniform(name);
+        if (uniform != null) {
+            uniform.set(x, y, z);
+        }
     }
 
     private void renderGarlands(LivingEntity target, MatrixStack matrices, float tickDelta) {
@@ -572,13 +608,9 @@ public final class TargetESP extends Module {
     }
 
     private int getFestiveColor(int index) {
-        return switch (index % 4) {
-            case 0 -> 0xFFFF0000;
-            case 1 -> 0xFFFFD700;
-            case 2 -> 0xFF00FF00;
-            case 3 -> 0xFF00BFFF;
-            default -> 0xFFFFFFFF;
-        };
+        return (index & 1) == 0
+                ? Themes.getAccentColor(255).getRGB()
+                : Themes.getModuleEnabledColor(255).getRGB();
     }
 
     private void putBloomQuad(BufferBuilder buffer, MatrixStack matrices, double x, double y, double z,
