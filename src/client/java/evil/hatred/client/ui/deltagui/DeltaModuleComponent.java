@@ -186,6 +186,10 @@ public final class DeltaModuleComponent {
 
     void mouseClicked(double mouseX, double mouseY, int button) {
         if (binding) {
+            if (button == 2 && HoverUtil.isHovered(mouseX, mouseY, x, y, width, BASE_HEIGHT)) {
+                binding = false;
+                return;
+            }
             module.setBind(KeyStorage.mouseButtonToBind(button));
             binding = false;
             return;
@@ -229,7 +233,9 @@ public final class DeltaModuleComponent {
 
         if (open) {
             for (DeltaSettingComponent component : components) {
-                component.keyPressed(keyCode, scanCode, modifiers);
+                if (component.keyPressed(keyCode, scanCode, modifiers)) {
+                    return true;
+                }
             }
         }
         return false;
@@ -250,6 +256,14 @@ public final class DeltaModuleComponent {
 
     void setBinding(boolean binding) {
         this.binding = binding;
+    }
+
+    void resetBindings() {
+        this.binding = false;
+        for (DeltaSettingComponent component : components) {
+            component.setBinding(false);
+            component.setFocused(false);
+        }
     }
 
     Module getModule() {

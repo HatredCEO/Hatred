@@ -74,4 +74,12 @@ public class TextComponent extends Component {
     public boolean isVisible() {
         return setting.isVisible();
     }
+
+    public boolean isFocused() {
+        return focused;
+    }
+
+    public void setFocused(boolean focused) {
+        this.focused = focused;
+    }
 }

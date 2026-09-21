@@ -28,6 +28,7 @@ public class ClickGuiFrame extends Screen implements IMinecraft {
     private final ThemeManagerWindow themeManager;
     private final evil.hatred.api.utils.clickgui.render.math.Animation fadeAnimation = new evil.hatred.api.utils.clickgui.render.math.Animation(Easing.EXPO_OUT, 240);
     private boolean closing = false;
+    private boolean bindReady = false;
 
     public ClickGuiFrame() {
         super(Text.of("Avalora Frame"));
@@ -43,20 +44,24 @@ public class ClickGuiFrame extends Screen implements IMinecraft {
     protected void init() {
         super.init();
         closing = false;
+        resetAllBindings();
+        long window = mc.getWindow().getHandle();
+        int bind = evil.hatred.client.modules.impl.render.ClickGUI.getInstance().getBind();
+        bindReady = bind == 0 || bind == -1 || bind == -999 || GLFW.glfwGetKey(window, bind) != GLFW.GLFW_PRESS;
+        fadeAnimation.setDuration(240);
         fadeAnimation.setValue(0.0f);
-        fadeAnimation.reset();
         fadeAnimation.run(1.0f);
         for (Panel panel : panels) {
             panel.getAnimationAlpha().setEasing(Easing.EXPO_OUT);
             panel.getAnimationAlpha().setDuration(240);
             panel.getAnimationAlpha().setValue(0.0f);
-            panel.getAnimationAlpha().reset();
             panel.getAnimationAlpha().run(1.0f);
         }
     }
 
     @Override
     public void close() {
+        resetAllBindings();
         if (!closing) {
             closing = true;
             fadeAnimation.setDuration(110);
@@ -72,12 +77,17 @@ public class ClickGuiFrame extends Screen implements IMinecraft {
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         CursorManager.resetRequests();
 
+        fadeAnimation.run(closing ? 0.0f : 1.0f);
         float progress = fadeAnimation.getValue();
         if (closing && progress <= 0.03f) {
             CursorManager.restoreDefault(mc.getWindow().getHandle());
             mc.setScreen(null);
             closing = false;
             return;
+        }
+
+        for (Panel panel : panels) {
+            panel.getAnimationAlpha().run(closing ? 0.0f : 1.0f);
         }
 
         int windowWidth = mc.getWindow().getScaledWidth();
@@ -249,18 +259,51 @@ public class ClickGuiFrame extends Screen implements IMinecraft {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == GLFW.GLFW_KEY_ESCAPE || (evil.hatred.client.modules.impl.render.ClickGUI.getInstance().getBind() != 0 && keyCode == evil.hatred.client.modules.impl.render.ClickGUI.getInstance().getBind())) {
-            close();
-            return true;
-        }
         if (closing) {
             return true;
         }
-        searchField.keyPressed(keyCode, scanCode, modifiers);
+
+        boolean handled = false;
         for (Panel panel : panels) {
-            panel.keyPressed(keyCode, scanCode, modifiers);
+            if (panel.keyPressed(keyCode, scanCode, modifiers)) {
+                handled = true;
+            }
         }
+        if (handled) {
+            return true;
+        }
+
+        if (searchField.isFocused()) {
+            searchField.keyPressed(keyCode, scanCode, modifiers);
+            return true;
+        }
+
+        if (themeManager.isOpen() && keyCode == GLFW.GLFW_KEY_ESCAPE) {
+            themeManager.setOpen(false);
+            return true;
+        }
+
+        int bind = evil.hatred.client.modules.impl.render.ClickGUI.getInstance().getBind();
+        if (bind != 0 && keyCode == bind && !bindReady) {
+            return true;
+        }
+        if (keyCode == GLFW.GLFW_KEY_ESCAPE || (bind != 0 && keyCode == bind)) {
+            close();
+            return true;
+        }
+
+        searchField.keyPressed(keyCode, scanCode, modifiers);
         return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
+        int bind = evil.hatred.client.modules.impl.render.ClickGUI.getInstance().getBind();
+        if (keyCode == bind) {
+            bindReady = true;
+            return true;
+        }
+        return super.keyReleased(keyCode, scanCode, modifiers);
     }
 
     @Override
@@ -280,7 +323,19 @@ public class ClickGuiFrame extends Screen implements IMinecraft {
 
     @Override
     public void removed() {
+        resetAllBindings();
         CursorManager.restoreDefault(mc.getWindow().getHandle());
         super.removed();
+    }
+
+    public void resetAllBindings() {
+        for (Panel panel : panels) {
+            for (ModuleComponent mc : panel.getModuleComponents()) {
+                mc.resetBindings();
+            }
+        }
+        if (searchField != null) {
+            searchField.setFocused(false);
+        }
     }
 }

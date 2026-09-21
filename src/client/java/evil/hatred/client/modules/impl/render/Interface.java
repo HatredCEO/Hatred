@@ -73,27 +73,30 @@ public class Interface extends Module {
     private static final float HOTKEYS_RIGHT_PADDING = 3.0f;
     private static final float HOTKEYS_COLUMN_GAP = 7.0f;
     private static final float HOTKEYS_BIND_TEXT_OFFSET_X = 0.5f;
-    private static final float HOTKEYS_MODE_MENU_WIDTH = 86.0f;
+    private static final float HOTKEYS_MODE_MENU_WIDTH = 118.0f;
     private static final float HOTKEYS_MODE_MENU_HEIGHT = 78.0f;
     private static final float HOTKEYS_MODE_MENU_OLD_HEIGHT = 41.0f;
+    private static final float HOTKEYS_MODE_MENU_HATRED_HEIGHT = 121.0f;
     private static final float HOTKEYS_MODE_BUTTON_Y = 13.0f;
     private static final float HOTKEYS_MODE_BUTTON_HEIGHT = 11.0f;
     private static final float HOTKEYS_MODE_BUTTON_GAP = 2.0f;
     private static final float TARGET_MODE_MENU_WIDTH = 118.0f;
     private static final float TARGET_MODE_MENU_HEIGHT = 100.0f;
-    private static final float TARGET_MODE_MENU_OLD_HEIGHT = 53.0f;
-    private static final float WATERMARK_MODE_MENU_WIDTH = 86.0f;
+    private static final float TARGET_MODE_MENU_OLD_HEIGHT = 55.0f;
+    private static final float TARGET_MODE_MENU_HATRED_HEIGHT = 121.0f;
+    private static final float WATERMARK_MODE_MENU_WIDTH = 118.0f;
     private static final float WATERMARK_MODE_MENU_HEIGHT = 30.0f;
-    private static final float POTIONS_MODE_MENU_WIDTH = 92.0f;
+    private static final float WATERMARK_MODE_MENU_HATRED_HEIGHT = 121.0f;
+    private static final float POTIONS_MODE_MENU_WIDTH = 118.0f;
     private static final float POTIONS_MODE_MENU_HEIGHT = 99.0f;
     private static final float POTIONS_MODE_MENU_DEFAULT_HEIGHT = 54.0f;
     private static final float POTIONS_MODE_MENU_OLD_HEIGHT = 41.0f;
     private static final float POTIONS_MODE_MENU_CELESTIAL_HEIGHT = 41.0f;
+    private static final float POTIONS_MODE_MENU_HATRED_HEIGHT = 121.0f;
     private static final float STAFF_MODE_MENU_WIDTH = 86.0f;
     private static final float STAFF_MODE_MENU_HEIGHT = 28.0f;
     private static final float DRAG_SNAP_DISTANCE = 5.0f;
 
-    private final ModeSetting interfaceStyle = new ModeSetting("Style").value("Interface 2").values("Interface 1", "Interface 2");
     private final MultiBooleanSetting elements = new MultiBooleanSetting("Elements").value(
             new BooleanSetting("Watermark").value(true),
             new BooleanSetting("Binds").value(true),
@@ -106,15 +109,10 @@ public class Interface extends Module {
             new BooleanSetting("Hotbar").value(true),
             new BooleanSetting("Media Player").value(true)
     );
-    private final ModeSetting interface2Font = new ModeSetting("Font").value("Inter").values("Inter", "Geist").setVisible(() -> interfaceStyle.is("Interface 2"));
-    private final SliderSetting rounding = new SliderSetting("Rounding").value(5.5f).range(0.0f, 15.0f).step(0.5f).setVisible(() -> interfaceStyle.is("Interface 2"));
-    private final BooleanSetting interface2Bloom = new BooleanSetting("Glow").value(true).setVisible(() -> interfaceStyle.is("Interface 2"));
-    private final SliderSetting interface2Opacity = new SliderSetting("Opacity").value(1.0f).range(0.05f, 1.0f).step(0.01f).setVisible(() -> interfaceStyle.is("Interface 2"));
-    private final BooleanSetting interface2Blur = new BooleanSetting("Blur").value(true).setVisible(() -> interfaceStyle.is("Interface 2"));
-    private final ModeSetting hotkeysModeSetting = new ModeSetting("Hotkeys Mode").value("Default").values("Default", "Modern", "Old", "Celka").setVisible(() -> false);
-    private final ModeSetting targetModeSetting = new ModeSetting("Target Hud Mode").value("Default").values("Default", "Old", "Nurik", "Moonward", "Celka", "Akr").setVisible(() -> false);
-    private final ModeSetting watermarkModeSetting = new ModeSetting("Watermark Mode").value("Default").values("Default", "Old", "Celka").setVisible(() -> false);
-    private final ModeSetting potionsModeSetting = new ModeSetting("Potions Mode").value("Old").values("Default", "Old", "Weird", "Modern", "Celka").setVisible(() -> false);
+    private final ModeSetting hotkeysModeSetting = new ModeSetting("Hotkeys Mode").value("Hatred").values("Hatred", "Pol", "Modern", "Old", "Celka").setVisible(() -> false);
+    private final ModeSetting targetModeSetting = new ModeSetting("Target Hud Mode").value("Hatred").values("Hatred", "Pol", "Old", "Nurik", "Moonward", "Celka", "Akr").setVisible(() -> false);
+    private final ModeSetting watermarkModeSetting = new ModeSetting("Watermark Mode").value("Hatred").values("Hatred", "Pol", "Old", "Celka").setVisible(() -> false);
+    private final ModeSetting potionsModeSetting = new ModeSetting("Potions Mode").value("Hatred").values("Hatred", "Pol", "Old", "Weird", "Modern", "Celka").setVisible(() -> false);
     private final ModeSetting staffModeSetting = new ModeSetting("StaffList Mode").value("Default").values("Default", "Celka").setVisible(() -> false);
     private final BooleanSetting hotkeysBackgroundBlur = new BooleanSetting("Hotkeys Background Blur").value(true).setVisible(() -> false);
     private final SliderSetting hotkeysBackgroundOpacity = new SliderSetting("Hotkeys Background Opacity").value(0.5f).range(0.05f, 1.0f).step(0.01f).setVisible(() -> false);
@@ -127,6 +125,22 @@ public class Interface extends Module {
     private final BooleanSetting targetBackgroundBlur = new BooleanSetting("Target Hud Background Blur").value(true).setVisible(() -> false);
     private final SliderSetting targetBackgroundOpacity = new SliderSetting("Target Hud Background Opacity").value(0.5f).range(0.05f, 1.0f).step(0.01f).setVisible(() -> false);
     private final BooleanSetting targetShowEquipment = new BooleanSetting("Target Hud Show Equipment").value(true).setVisible(() -> false);
+    private final SliderSetting targetHatredRounding = new SliderSetting("Target Hud Hatred Rounding").value(5.5f).range(0.0f, 15.0f).step(0.5f).setVisible(() -> false);
+    private final BooleanSetting targetHatredGlow = new BooleanSetting("Target Hud Hatred Glow").value(true).setVisible(() -> false);
+    private final SliderSetting targetHatredOpacity = new SliderSetting("Target Hud Hatred Opacity").value(1.0f).range(0.0f, 1.0f).step(0.01f).setVisible(() -> false);
+    private final BooleanSetting targetHatredBlur = new BooleanSetting("Target Hud Hatred Blur").value(true).setVisible(() -> false);
+    private final SliderSetting potionsHatredRounding = new SliderSetting("Potions Hatred Rounding").value(5.5f).range(0.0f, 15.0f).step(0.5f).setVisible(() -> false);
+    private final BooleanSetting potionsHatredGlow = new BooleanSetting("Potions Hatred Glow").value(true).setVisible(() -> false);
+    private final SliderSetting potionsHatredOpacity = new SliderSetting("Potions Hatred Opacity").value(1.0f).range(0.0f, 1.0f).step(0.01f).setVisible(() -> false);
+    private final BooleanSetting potionsHatredBlur = new BooleanSetting("Potions Hatred Blur").value(true).setVisible(() -> false);
+    private final SliderSetting hotkeysHatredRounding = new SliderSetting("Hotkeys Hatred Rounding").value(5.5f).range(0.0f, 15.0f).step(0.5f).setVisible(() -> false);
+    private final SliderSetting hotkeysHatredOpacity = new SliderSetting("Hotkeys Hatred Opacity").value(1.0f).range(0.0f, 1.0f).step(0.01f).setVisible(() -> false);
+    private final BooleanSetting hotkeysHatredGlow = new BooleanSetting("Hotkeys Hatred Glow").value(true).setVisible(() -> false);
+    private final BooleanSetting hotkeysHatredBlur = new BooleanSetting("Hotkeys Hatred Blur").value(true).setVisible(() -> false);
+    private final SliderSetting watermarkHatredRounding = new SliderSetting("Watermark Hatred Rounding").value(5.5f).range(0.0f, 15.0f).step(0.5f).setVisible(() -> false);
+    private final SliderSetting watermarkHatredOpacity = new SliderSetting("Watermark Hatred Opacity").value(1.0f).range(0.0f, 1.0f).step(0.01f).setVisible(() -> false);
+    private final BooleanSetting watermarkHatredGlow = new BooleanSetting("Watermark Hatred Glow").value(true).setVisible(() -> false);
+    private final BooleanSetting watermarkHatredBlur = new BooleanSetting("Watermark Hatred Blur").value(true).setVisible(() -> false);
 
     private final Draggable logoDrag = DragManager.installDrag(this, "InterfaceLogo", 4.0f, 4.0f);
     private final Draggable releaseDrag = DragManager.installDrag(this, "InterfaceRelease", 24.0f, 4.0f);
@@ -159,6 +173,14 @@ public class Interface extends Module {
     private boolean draggingHotkeysOpacitySlider;
     private boolean draggingTargetOpacitySlider;
     private boolean draggingPotionsOpacitySlider;
+    private boolean draggingTargetHatredRoundingSlider;
+    private boolean draggingTargetHatredOpacitySlider;
+    private boolean draggingPotionsHatredRoundingSlider;
+    private boolean draggingPotionsHatredOpacitySlider;
+    private boolean draggingHotkeysHatredRoundingSlider;
+    private boolean draggingHotkeysHatredOpacitySlider;
+    private boolean draggingWatermarkHatredRoundingSlider;
+    private boolean draggingWatermarkHatredOpacitySlider;
     private String lastTargetHudMode = "";
     private final Animation targetHudAnimation = new Animation(Easing.EXPO_OUT, 300);
     private final Animation targetHudArmorAnimation = new Animation(Easing.EXPO_OUT, 300);
@@ -195,20 +217,28 @@ public class Interface extends Module {
     private float staffAlpha;
 
     private Interface() {
-        addSettings(interfaceStyle, elements,
-                interface2Font, rounding, interface2Bloom, interface2Opacity, interface2Blur,
+        addSettings(elements,
                 hotkeysModeSetting, targetModeSetting, watermarkModeSetting, potionsModeSetting, staffModeSetting,
                 hotkeysBackgroundBlur, hotkeysBackgroundOpacity, hotkeysIconLeft,
                 potionsIconLeft, potionsPotionLeft, potionsBackgroundBlur, potionsBackgroundOpacity, potionsDefaultShowIcon,
-                targetBackgroundBlur, targetBackgroundOpacity, targetShowEquipment);
+                targetBackgroundBlur, targetBackgroundOpacity, targetShowEquipment,
+                targetHatredRounding, targetHatredGlow, targetHatredOpacity, targetHatredBlur,
+                potionsHatredRounding, potionsHatredGlow, potionsHatredOpacity, potionsHatredBlur,
+                hotkeysHatredRounding, hotkeysHatredOpacity, hotkeysHatredGlow, hotkeysHatredBlur,
+                watermarkHatredRounding, watermarkHatredOpacity, watermarkHatredGlow, watermarkHatredBlur);
     }
 
     public String getInterface2Font() {
-        return interface2Font != null ? interface2Font.getValue() : "Inter";
+        return "Inter";
     }
 
     public float getRoundingSetting() {
-        return rounding != null ? rounding.getValue() : 5.5f;
+        return 5.5f;
+    }
+
+    private void resetInterface2RenderDefaults() {
+        evil.hatred.client.ui.interface2.Interface2Render.configure(true, 1.0f, true);
+        evil.hatred.client.ui.interface2.Interface2Render.setRounding(5.5f);
     }
 
     public boolean isCustomHotbarEnabled() {
@@ -230,74 +260,8 @@ public class Interface extends Module {
         DrawContext context = event.graphics();
         handleDragging();
 
-        if (interfaceStyle.is("Interface 2")) {
-            evil.hatred.client.ui.interface2.Interface2Fonts.select(interface2Font.getValue());
-            evil.hatred.client.ui.interface2.Interface2Render.configure(
-                    interface2Bloom.getValue(),
-                    interface2Opacity.getValue(),
-                    interface2Blur.getValue()
-            );
-            evil.hatred.client.ui.interface2.Interface2Render.setRounding(rounding.getValue());
-
-            if (elements.isEnabled("Watermark")) {
-                evil.hatred.client.ui.interface2.Interface2Watermark.getInstance().render(context, logoDrag.getX(), logoDrag.getY());
-                logoDrag.setWidth(evil.hatred.client.ui.interface2.Interface2Watermark.getInstance().getWidth());
-                logoDrag.setHeight(evil.hatred.client.ui.interface2.Interface2Watermark.getInstance().getHeight());
-            }
-            if (elements.isEnabled("Binds")) {
-                evil.hatred.client.ui.interface2.Interface2Keybinds.getInstance().render(context, hotkeysDrag.getX(), hotkeysDrag.getY());
-                hotkeysDrag.setWidth(evil.hatred.client.ui.interface2.Interface2Keybinds.getInstance().getWidth());
-                hotkeysDrag.setHeight(evil.hatred.client.ui.interface2.Interface2Keybinds.getInstance().getHeight());
-            }
-            if (elements.isEnabled("Target Hud")) {
-                evil.hatred.client.ui.interface2.Interface2TargetHud.getInstance().render(context, targetDrag.getX(), targetDrag.getY());
-                targetDrag.setWidth(evil.hatred.client.ui.interface2.Interface2TargetHud.getInstance().getWidth());
-                targetDrag.setHeight(evil.hatred.client.ui.interface2.Interface2TargetHud.getInstance().getHeight());
-            }
-            if (elements.isEnabled("Array List")) {
-                evil.hatred.client.ui.interface2.Interface2ArrayList.getInstance().render(context, arrayListDrag);
-            }
-            if (elements.isEnabled("Coords")) {
-                renderCoords();
-            }
-            if (elements.isEnabled("Potions")) {
-                evil.hatred.client.ui.interface2.Interface2PotionList.getInstance().render(context, potionsDrag.getX(), potionsDrag.getY());
-                potionsDrag.setWidth(evil.hatred.client.ui.interface2.Interface2PotionList.getInstance().getWidth());
-                potionsDrag.setHeight(evil.hatred.client.ui.interface2.Interface2PotionList.getInstance().getHeight());
-            }
-            if (elements.isEnabled("Server Helper") && evil.hatred.client.modules.impl.other.ServerHelper.getInstance().isEnabled()) {
-                evil.hatred.client.ui.interface2.Interface2ServerHelper.getInstance().render(context, serverHelperDrag.getX(), serverHelperDrag.getY());
-                serverHelperDrag.setWidth(evil.hatred.client.ui.interface2.Interface2ServerHelper.getInstance().getWidth());
-                serverHelperDrag.setHeight(evil.hatred.client.ui.interface2.Interface2ServerHelper.getInstance().getHeight());
-            } else {
-                serverHelperDrag.setWidth(0.0f);
-                serverHelperDrag.setHeight(0.0f);
-            }
-            if (elements.isEnabled("Hotbar")) {
-                evil.hatred.client.ui.interface2.Interface2Hotbar.getInstance().render(context, hotbarDrag);
-            } else {
-                hotbarDrag.setWidth(0.0f);
-                hotbarDrag.setHeight(0.0f);
-            }
-            if (elements.isEnabled("Media Player")) {
-                evil.hatred.client.ui.interface2.Interface2MediaPlayer.getInstance().render(context, mediaPlayerDrag.getX(), mediaPlayerDrag.getY());
-                mediaPlayerDrag.setWidth(evil.hatred.client.ui.interface2.Interface2MediaPlayer.getInstance().getWidth());
-                mediaPlayerDrag.setHeight(evil.hatred.client.ui.interface2.Interface2MediaPlayer.getInstance().getHeight());
-            } else {
-                mediaPlayerDrag.setWidth(0.0f);
-                mediaPlayerDrag.setHeight(0.0f);
-            }
-            renderStaffList();
-            renderDragGuides(context);
-            return;
-        }
-
-        if (elements.isEnabled("Watermark")) {
-            renderWatermark();
-        }
-        if (elements.isEnabled("Binds")) {
-            renderHotkeys();
-        }
+        renderWatermark(context);
+        renderHotkeys(context);
         if (elements.isEnabled("Target Hud")) {
             renderTargetHud(context);
         }
@@ -336,11 +300,22 @@ public class Interface extends Module {
     }
 
     private void normalizeModes() {
-        normalizeMode(interfaceStyle, "Interface 2");
-        normalizeMode(hotkeysModeSetting, "Default");
-        normalizeMode(targetModeSetting, "Default");
-        normalizeMode(watermarkModeSetting, "Default");
-        normalizeMode(potionsModeSetting, "Old");
+        if ("Default".equals(hotkeysModeSetting.getValue())) {
+            hotkeysModeSetting.setValue("Pol");
+        }
+        normalizeMode(hotkeysModeSetting, "Hatred");
+        if ("Default".equals(targetModeSetting.getValue())) {
+            targetModeSetting.setValue("Pol");
+        }
+        normalizeMode(targetModeSetting, "Hatred");
+        if ("Default".equals(watermarkModeSetting.getValue())) {
+            watermarkModeSetting.setValue("Pol");
+        }
+        normalizeMode(watermarkModeSetting, "Hatred");
+        if ("Default".equals(potionsModeSetting.getValue())) {
+            potionsModeSetting.setValue("Pol");
+        }
+        normalizeMode(potionsModeSetting, "Hatred");
         normalizeMode(staffModeSetting, "Default");
     }
 
@@ -355,19 +330,56 @@ public class Interface extends Module {
         }
     }
 
-    private void renderWatermark() {
-        if (watermarkModeSetting.is("Celka")) {
-            renderWatermarkCelestial();
-        } else if (watermarkModeSetting.is("Old")) {
-            renderWatermarkOld();
+    private void renderWatermark(DrawContext context) {
+        if (elements.isEnabled("Watermark")) {
+            if (watermarkModeSetting.is("Hatred")) {
+                renderWatermarkHatred(context);
+            } else if (watermarkModeSetting.is("Pol")) {
+                renderWatermarkDefault();
+            } else if (watermarkModeSetting.is("Celka")) {
+                renderWatermarkCelestial();
+            } else if (watermarkModeSetting.is("Old")) {
+                renderWatermarkOld();
+            } else {
+                renderWatermarkDefault();
+            }
         } else {
-            renderWatermarkDefault();
+            logoDrag.setWidth(0.0f);
+            logoDrag.setHeight(0.0f);
+            releaseDrag.setWidth(0.0f);
+            releaseDrag.setHeight(0.0f);
         }
 
         watermarkModeMenuAnimation.run(watermarkModeMenuOpen);
         if (watermarkModeMenuAnimation.getValue() > 0.02f && mc.currentScreen instanceof ChatScreen) {
             renderWatermarkModeMenu();
         }
+    }
+
+    private void renderWatermarkHatred(DrawContext context) {
+        if (!elements.isEnabled("Watermark")) {
+            logoDrag.setWidth(0.0f);
+            logoDrag.setHeight(0.0f);
+            releaseDrag.setWidth(0.0f);
+            releaseDrag.setHeight(0.0f);
+            return;
+        }
+
+        evil.hatred.client.ui.interface2.Interface2Fonts.select(getInterface2Font());
+        evil.hatred.client.ui.interface2.Interface2Render.configure(
+                watermarkHatredGlow.getValue(),
+                watermarkHatredOpacity.getValue(),
+                watermarkHatredBlur.getValue()
+        );
+        evil.hatred.client.ui.interface2.Interface2Render.setRounding(watermarkHatredRounding.getValue());
+
+        evil.hatred.client.ui.interface2.Interface2Watermark.getInstance().render(context, logoDrag.getX(), logoDrag.getY());
+        logoDrag.setWidth(evil.hatred.client.ui.interface2.Interface2Watermark.getInstance().getWidth());
+        logoDrag.setHeight(evil.hatred.client.ui.interface2.Interface2Watermark.getInstance().getHeight());
+        releaseDrag.setWidth(0.0f);
+        releaseDrag.setHeight(0.0f);
+
+        resetInterface2RenderDefaults();
     }
 
     private void renderWatermarkDefault() {
@@ -541,7 +553,8 @@ public class Interface extends Module {
         float x = getWatermarkModeMenuX();
         float y = getWatermarkModeMenuY() - 4.0f * (1.0f - progress);
         int alpha = (int) (255 * progress);
-        drawHotkeysPanel(x, y, WATERMARK_MODE_MENU_WIDTH * progress, WATERMARK_MODE_MENU_HEIGHT * progress, 3.0f, alpha);
+        float menuHeight = getWatermarkModeMenuHeight();
+        drawHotkeysPanel(x, y, WATERMARK_MODE_MENU_WIDTH * progress, menuHeight * progress, 3.0f, alpha);
         if (progress <= 0.45f) {
             return;
         }
@@ -551,7 +564,7 @@ public class Interface extends Module {
                 ColorProvider.rgba(235, 238, 245, textAlpha), 6.5f);
         float buttonX = x + 5.0f;
         float buttonY = y + 13.0f;
-        for (String label : new String[]{"Default", "Old", "Celka"}) {
+        for (String label : new String[]{"Hatred", "Pol", "Old", "Celka"}) {
             float buttonWidth = getHotkeysModeButtonWidth(label);
             if (buttonX + buttonWidth > x + WATERMARK_MODE_MENU_WIDTH - 5.0f) {
                 buttonX = x + 5.0f;
@@ -559,6 +572,12 @@ public class Interface extends Module {
             }
             drawWatermarkModeButton(label, buttonX, buttonY, textAlpha);
             buttonX += buttonWidth + HOTKEYS_MODE_BUTTON_GAP;
+        }
+        if (watermarkModeSetting.is("Hatred")) {
+            drawWatermarkHatredRoundingSlider(x, y + 53.0f, textAlpha);
+            drawWatermarkHatredOpacitySlider(x, y + 73.0f, textAlpha);
+            drawWatermarkHatredGlowRow(x, y + 93.0f, textAlpha);
+            drawWatermarkHatredBlurRow(x, y + 106.0f, textAlpha);
         }
     }
 
@@ -568,7 +587,7 @@ public class Interface extends Module {
                 ? ColorProvider.setAlpha(ColorProvider.getColorButton(), alpha)
                 : ColorProvider.setAlpha(ColorProvider.getColorInactiveButton(), alpha);
         int textColor = selected
-                ? ColorProvider.setAlpha(ColorProvider.getColorText(), alpha)
+                ? ColorProvider.readableTextFor(background, alpha)
                 : ColorProvider.setAlpha(ColorProvider.getColorInactiveText(), alpha);
         float width = getHotkeysModeButtonWidth(label);
         DrawUtil.drawRound(x, y, width, HOTKEYS_MODE_BUTTON_HEIGHT, 1.0f, background);
@@ -576,18 +595,142 @@ public class Interface extends Module {
         DrawUtil.drawText(Fonts.SFREGULAR.get(), label, x + (width - textWidth) / 2.0f, y + 1.75f, textColor, 6.5f);
     }
 
-    private void renderHotkeys() {
-        switch (getHotkeysMode()) {
-            case 4 -> renderHotkeysCelestial();
-            case 2 -> renderHotkeysMode2();
-            case 3 -> renderHotkeysMode3();
-            default -> renderHotkeysMode1();
+    private void drawWatermarkHatredRoundingSlider(float x, float y, int alpha) {
+        DrawUtil.drawText(Fonts.SFREGULAR.get(), "Rounding", x + 5.0f, y + 1.2f,
+                ColorProvider.rgba(235, 238, 245, alpha), 6.0f);
+        float val = watermarkHatredRounding.getValue();
+        String valText = String.format(Locale.ROOT, "%.1f", val);
+        float textCenterX = x + WATERMARK_MODE_MENU_WIDTH - 10.0f;
+        DrawUtil.drawText(Fonts.SFREGULAR.get(), valText,
+                textCenterX - Fonts.SFREGULAR.get().getWidth(valText, 6.0f) / 2.0f,
+                y + 1.2f, ColorProvider.rgba(235, 238, 245, alpha), 6.0f);
+
+        float sliderX = getWatermarkHatredRoundingSliderX();
+        float sliderY = getWatermarkHatredRoundingSliderY();
+        float sliderWidth = getWatermarkHatredRoundingSliderWidth();
+        float filledWidth = sliderWidth * MathHelper.clamp(val / 15.0f, 0.0f, 1.0f);
+        DrawUtil.drawRound(sliderX, sliderY, sliderWidth, 3.0f, 1.0f,
+                ColorProvider.setAlpha(ColorProvider.getColorSliderWindow(), alpha));
+        int sliderColor = ColorProvider.setAlpha(ColorProvider.getColorSlider(), alpha);
+        int sliderDark = ColorProvider.rgba(
+                (int) (((ColorProvider.getColorSlider() >> 16) & 0xFF) * 0.25f),
+                (int) (((ColorProvider.getColorSlider() >> 8) & 0xFF) * 0.25f),
+                (int) ((ColorProvider.getColorSlider() & 0xFF) * 0.25f),
+                alpha
+        );
+        DrawUtil.drawRound(sliderX, sliderY - 0.5f, filledWidth, 4.0f, 1.0f, sliderDark, sliderColor);
+        DrawUtil.drawRound(sliderX + filledWidth - 2.5f, sliderY - 1.0f, 5.0f, 5.0f, 1.75f,
+                ColorProvider.setAlpha(ColorProvider.getColorSliderCircle(), alpha));
+    }
+
+    private void drawWatermarkHatredOpacitySlider(float x, float y, int alpha) {
+        DrawUtil.drawText(Fonts.SFREGULAR.get(), "Opacity", x + 5.0f, y + 1.2f,
+                ColorProvider.rgba(235, 238, 245, alpha), 6.0f);
+        float opacity = watermarkHatredOpacity.getValue();
+        String opacityText = Math.round(opacity * 100.0f) + "%";
+        float textCenterX = x + WATERMARK_MODE_MENU_WIDTH - 10.0f;
+        DrawUtil.drawText(Fonts.SFREGULAR.get(), opacityText,
+                textCenterX - Fonts.SFREGULAR.get().getWidth(opacityText, 6.0f) / 2.0f,
+                y + 1.2f, ColorProvider.rgba(235, 238, 245, alpha), 6.0f);
+
+        float sliderX = getWatermarkHatredOpacitySliderX();
+        float sliderY = getWatermarkHatredOpacitySliderY();
+        float sliderWidth = getWatermarkHatredOpacitySliderWidth();
+        float filledWidth = sliderWidth * opacity;
+        DrawUtil.drawRound(sliderX, sliderY, sliderWidth, 3.0f, 1.0f,
+                ColorProvider.setAlpha(ColorProvider.getColorSliderWindow(), alpha));
+        int sliderColor = ColorProvider.setAlpha(ColorProvider.getColorSlider(), alpha);
+        int sliderDark = ColorProvider.rgba(
+                (int) (((ColorProvider.getColorSlider() >> 16) & 0xFF) * 0.25f),
+                (int) (((ColorProvider.getColorSlider() >> 8) & 0xFF) * 0.25f),
+                (int) ((ColorProvider.getColorSlider() & 0xFF) * 0.25f),
+                alpha
+        );
+        DrawUtil.drawRound(sliderX, sliderY - 0.5f, filledWidth, 4.0f, 1.0f, sliderDark, sliderColor);
+        DrawUtil.drawRound(sliderX + filledWidth - 2.5f, sliderY - 1.0f, 5.0f, 5.0f, 1.75f,
+                ColorProvider.setAlpha(ColorProvider.getColorSliderCircle(), alpha));
+    }
+
+    private void drawWatermarkHatredGlowRow(float x, float y, int alpha) {
+        DrawUtil.drawText(Fonts.SFREGULAR.get(), "Glow", x + 5.0f, y + 2.3f,
+                ColorProvider.rgba(235, 238, 245, alpha), 6.5f);
+        float switchWidth = 15.0f;
+        float switchHeight = 8.0f;
+        float switchX = x + WATERMARK_MODE_MENU_WIDTH - switchWidth - 2.5f;
+        float switchY = y + 2.0f;
+        boolean enabled = watermarkHatredGlow.getValue();
+        int switchColor = enabled ? ColorProvider.getColorIndicator() : ColorProvider.getColorInactiveIndicator();
+        DrawUtil.drawRound(switchX, switchY, switchWidth, switchHeight, 1.5f,
+                ColorProvider.setAlpha(switchColor, alpha));
+        float knobSize = switchHeight - 1.0f;
+        float knobX = enabled ? switchX + switchWidth - knobSize - 0.5f : switchX + 0.5f;
+        DrawUtil.drawRound(knobX, switchY + 0.5f, knobSize, knobSize, 1.5f,
+                ColorProvider.setAlpha(ColorProvider.getColorSliderCircle(), alpha));
+    }
+
+    private void drawWatermarkHatredBlurRow(float x, float y, int alpha) {
+        DrawUtil.drawText(Fonts.SFREGULAR.get(), "Blur", x + 5.0f, y + 2.3f,
+                ColorProvider.rgba(235, 238, 245, alpha), 6.5f);
+        float switchWidth = 15.0f;
+        float switchHeight = 8.0f;
+        float switchX = x + WATERMARK_MODE_MENU_WIDTH - switchWidth - 2.5f;
+        float switchY = y + 2.0f;
+        boolean enabled = watermarkHatredBlur.getValue();
+        int switchColor = enabled ? ColorProvider.getColorIndicator() : ColorProvider.getColorInactiveIndicator();
+        DrawUtil.drawRound(switchX, switchY, switchWidth, switchHeight, 1.5f,
+                ColorProvider.setAlpha(switchColor, alpha));
+        float knobSize = switchHeight - 1.0f;
+        float knobX = enabled ? switchX + switchWidth - knobSize - 0.5f : switchX + 0.5f;
+        DrawUtil.drawRound(knobX, switchY + 0.5f, knobSize, knobSize, 1.5f,
+                ColorProvider.setAlpha(ColorProvider.getColorSliderCircle(), alpha));
+    }
+
+    private void renderHotkeys(DrawContext context) {
+        if (elements.isEnabled("Binds")) {
+            if (hotkeysModeSetting.is("Hatred")) {
+                renderHotkeysHatred(context);
+            } else if (hotkeysModeSetting.is("Pol")) {
+                renderHotkeysMode1();
+            } else if (hotkeysModeSetting.is("Modern")) {
+                renderHotkeysMode2();
+            } else if (hotkeysModeSetting.is("Old")) {
+                renderHotkeysMode3();
+            } else if (hotkeysModeSetting.is("Celka")) {
+                renderHotkeysCelestial();
+            } else {
+                renderHotkeysMode1();
+            }
+        } else {
+            hotkeysDrag.setWidth(0.0f);
+            hotkeysDrag.setHeight(0.0f);
         }
 
         hotkeysModeMenuAnimation.run(hotkeysModeMenuOpen);
         if (hotkeysModeMenuAnimation.getValue() > 0.02f && mc.currentScreen instanceof ChatScreen) {
             renderHotkeysModeMenu();
         }
+    }
+
+    private void renderHotkeysHatred(DrawContext context) {
+        if (!elements.isEnabled("Binds")) {
+            hotkeysDrag.setWidth(0.0f);
+            hotkeysDrag.setHeight(0.0f);
+            return;
+        }
+
+        evil.hatred.client.ui.interface2.Interface2Fonts.select(getInterface2Font());
+        evil.hatred.client.ui.interface2.Interface2Render.configure(
+                hotkeysHatredGlow.getValue(),
+                hotkeysHatredOpacity.getValue(),
+                hotkeysHatredBlur.getValue()
+        );
+        evil.hatred.client.ui.interface2.Interface2Render.setRounding(hotkeysHatredRounding.getValue());
+
+        evil.hatred.client.ui.interface2.Interface2Keybinds.getInstance().render(context, hotkeysDrag.getX(), hotkeysDrag.getY());
+        hotkeysDrag.setWidth(evil.hatred.client.ui.interface2.Interface2Keybinds.getInstance().getWidth());
+        hotkeysDrag.setHeight(evil.hatred.client.ui.interface2.Interface2Keybinds.getInstance().getHeight());
+
+        resetInterface2RenderDefaults();
     }
 
     private record HotkeyEntry(String label, String bind, Category category) {}
@@ -847,8 +990,8 @@ public class Interface extends Module {
 
     private void renderHotkeysModeMenu() {
         float progress = (float) hotkeysModeMenuAnimation.getValue();
-        float x = hotkeysDrag.getX() + hotkeysDrag.getWidth() + 3.0f;
-        float y = hotkeysDrag.getY() - 4.0f * (1.0f - progress);
+        float x = getHotkeysModeMenuX();
+        float y = getHotkeysModeMenuY() - 4.0f * (1.0f - progress);
         float width = HOTKEYS_MODE_MENU_WIDTH * progress;
         float height = getHotkeysModeMenuHeight() * progress;
         int alpha = (int) (255 * progress);
@@ -860,7 +1003,12 @@ public class Interface extends Module {
             DrawUtil.drawText(Fonts.SFREGULAR.get(), "Mode", x + 5.0f, y + 2.0f,
                     ColorProvider.rgba(235, 238, 245, textAlpha), 6.5f);
             drawHotkeysModeButtons(x, y + HOTKEYS_MODE_BUTTON_Y, textAlpha);
-            if (getHotkeysMode() != 3 && getHotkeysMode() != 4) {
+            if (hotkeysModeSetting.is("Hatred")) {
+                drawHotkeysHatredRoundingSlider(x, y + 53.0f, textAlpha);
+                drawHotkeysHatredOpacitySlider(x, y + 73.0f, textAlpha);
+                drawHotkeysHatredGlowRow(x, y + 93.0f, textAlpha);
+                drawHotkeysHatredBlurRow(x, y + 106.0f, textAlpha);
+            } else if (getHotkeysMode() != 3 && getHotkeysMode() != 4) {
                 float settingsY = y + 40.0f;
                 if (getHotkeysMode() == 2) {
                     drawHotkeysIconLeftRow(x, settingsY, textAlpha);
@@ -873,22 +1021,21 @@ public class Interface extends Module {
     }
 
     private void drawHotkeysModeButtons(float x, float y, int alpha) {
-        String[] labels = {"Default", "Modern", "Old", "Celka"};
+        String[] labels = {"Hatred", "Pol", "Modern", "Old", "Celka"};
         float buttonX = x + 5.0f;
         float buttonY = y;
-        for (int i = 0; i < labels.length; i++) {
-            String label = labels[i];
+        for (String label : labels) {
             float buttonWidth = getHotkeysModeButtonWidth(label);
             if (buttonX + buttonWidth > x + HOTKEYS_MODE_MENU_WIDTH - 5.0f) {
                 buttonX = x + 5.0f;
                 buttonY += HOTKEYS_MODE_BUTTON_HEIGHT + HOTKEYS_MODE_BUTTON_GAP;
             }
-            boolean selected = getHotkeysMode() == i + 1;
+            boolean selected = hotkeysModeSetting.is(label);
             int background = selected
                     ? ColorProvider.setAlpha(ColorProvider.getColorButton(), alpha)
                     : ColorProvider.setAlpha(ColorProvider.getColorInactiveButton(), alpha);
             int textColor = selected
-                    ? ColorProvider.setAlpha(ColorProvider.getColorText(), alpha)
+                    ? ColorProvider.readableTextFor(background, alpha)
                     : ColorProvider.setAlpha(ColorProvider.getColorInactiveText(), alpha);
 
             DrawUtil.drawRound(buttonX, buttonY, buttonWidth, HOTKEYS_MODE_BUTTON_HEIGHT, 1.0f, background);
@@ -959,6 +1106,96 @@ public class Interface extends Module {
         DrawUtil.drawRound(sliderX + filledWidth - 2.5f, sliderY - 1.0f, 5.0f, 5.0f, 1.75f, ColorProvider.setAlpha(ColorProvider.getColorSliderCircle(), alpha));
     }
 
+    private void drawHotkeysHatredRoundingSlider(float x, float y, int alpha) {
+        DrawUtil.drawText(Fonts.SFREGULAR.get(), "Rounding", x + 5.0f, y + 1.2f,
+                ColorProvider.rgba(235, 238, 245, alpha), 6.0f);
+        float val = hotkeysHatredRounding.getValue();
+        String valText = String.format(Locale.ROOT, "%.1f", val);
+        float textCenterX = x + HOTKEYS_MODE_MENU_WIDTH - 10.0f;
+        DrawUtil.drawText(Fonts.SFREGULAR.get(), valText,
+                textCenterX - Fonts.SFREGULAR.get().getWidth(valText, 6.0f) / 2.0f,
+                y + 1.2f, ColorProvider.rgba(235, 238, 245, alpha), 6.0f);
+
+        float sliderX = getHotkeysHatredRoundingSliderX();
+        float sliderY = getHotkeysHatredRoundingSliderY();
+        float sliderWidth = getHotkeysHatredRoundingSliderWidth();
+        float filledWidth = sliderWidth * MathHelper.clamp(val / 15.0f, 0.0f, 1.0f);
+        DrawUtil.drawRound(sliderX, sliderY, sliderWidth, 3.0f, 1.0f,
+                ColorProvider.setAlpha(ColorProvider.getColorSliderWindow(), alpha));
+        int sliderColor = ColorProvider.setAlpha(ColorProvider.getColorSlider(), alpha);
+        int sliderDark = ColorProvider.rgba(
+                (int) (((ColorProvider.getColorSlider() >> 16) & 0xFF) * 0.25f),
+                (int) (((ColorProvider.getColorSlider() >> 8) & 0xFF) * 0.25f),
+                (int) ((ColorProvider.getColorSlider() & 0xFF) * 0.25f),
+                alpha
+        );
+        DrawUtil.drawRound(sliderX, sliderY - 0.5f, filledWidth, 4.0f, 1.0f, sliderDark, sliderColor);
+        DrawUtil.drawRound(sliderX + filledWidth - 2.5f, sliderY - 1.0f, 5.0f, 5.0f, 1.75f,
+                ColorProvider.setAlpha(ColorProvider.getColorSliderCircle(), alpha));
+    }
+
+    private void drawHotkeysHatredOpacitySlider(float x, float y, int alpha) {
+        DrawUtil.drawText(Fonts.SFREGULAR.get(), "Opacity", x + 5.0f, y + 1.2f,
+                ColorProvider.rgba(235, 238, 245, alpha), 6.0f);
+        float opacity = hotkeysHatredOpacity.getValue();
+        String opacityText = Math.round(opacity * 100.0f) + "%";
+        float textCenterX = x + HOTKEYS_MODE_MENU_WIDTH - 10.0f;
+        DrawUtil.drawText(Fonts.SFREGULAR.get(), opacityText,
+                textCenterX - Fonts.SFREGULAR.get().getWidth(opacityText, 6.0f) / 2.0f,
+                y + 1.2f, ColorProvider.rgba(235, 238, 245, alpha), 6.0f);
+
+        float sliderX = getHotkeysHatredOpacitySliderX();
+        float sliderY = getHotkeysHatredOpacitySliderY();
+        float sliderWidth = getHotkeysHatredOpacitySliderWidth();
+        float filledWidth = sliderWidth * opacity;
+        DrawUtil.drawRound(sliderX, sliderY, sliderWidth, 3.0f, 1.0f,
+                ColorProvider.setAlpha(ColorProvider.getColorSliderWindow(), alpha));
+        int sliderColor = ColorProvider.setAlpha(ColorProvider.getColorSlider(), alpha);
+        int sliderDark = ColorProvider.rgba(
+                (int) (((ColorProvider.getColorSlider() >> 16) & 0xFF) * 0.25f),
+                (int) (((ColorProvider.getColorSlider() >> 8) & 0xFF) * 0.25f),
+                (int) ((ColorProvider.getColorSlider() & 0xFF) * 0.25f),
+                alpha
+        );
+        DrawUtil.drawRound(sliderX, sliderY - 0.5f, filledWidth, 4.0f, 1.0f, sliderDark, sliderColor);
+        DrawUtil.drawRound(sliderX + filledWidth - 2.5f, sliderY - 1.0f, 5.0f, 5.0f, 1.75f,
+                ColorProvider.setAlpha(ColorProvider.getColorSliderCircle(), alpha));
+    }
+
+    private void drawHotkeysHatredGlowRow(float x, float y, int alpha) {
+        DrawUtil.drawText(Fonts.SFREGULAR.get(), "Glow", x + 5.0f, y + 2.3f,
+                ColorProvider.rgba(235, 238, 245, alpha), 6.5f);
+        float switchWidth = 15.0f;
+        float switchHeight = 8.0f;
+        float switchX = x + HOTKEYS_MODE_MENU_WIDTH - switchWidth - 2.5f;
+        float switchY = y + 2.0f;
+        boolean enabled = hotkeysHatredGlow.getValue();
+        int switchColor = enabled ? ColorProvider.getColorIndicator() : ColorProvider.getColorInactiveIndicator();
+        DrawUtil.drawRound(switchX, switchY, switchWidth, switchHeight, 1.5f,
+                ColorProvider.setAlpha(switchColor, alpha));
+        float knobSize = switchHeight - 1.0f;
+        float knobX = enabled ? switchX + switchWidth - knobSize - 0.5f : switchX + 0.5f;
+        DrawUtil.drawRound(knobX, switchY + 0.5f, knobSize, knobSize, 1.5f,
+                ColorProvider.setAlpha(ColorProvider.getColorSliderCircle(), alpha));
+    }
+
+    private void drawHotkeysHatredBlurRow(float x, float y, int alpha) {
+        DrawUtil.drawText(Fonts.SFREGULAR.get(), "Blur", x + 5.0f, y + 2.3f,
+                ColorProvider.rgba(235, 238, 245, alpha), 6.5f);
+        float switchWidth = 15.0f;
+        float switchHeight = 8.0f;
+        float switchX = x + HOTKEYS_MODE_MENU_WIDTH - switchWidth - 2.5f;
+        float switchY = y + 2.0f;
+        boolean enabled = hotkeysHatredBlur.getValue();
+        int switchColor = enabled ? ColorProvider.getColorIndicator() : ColorProvider.getColorInactiveIndicator();
+        DrawUtil.drawRound(switchX, switchY, switchWidth, switchHeight, 1.5f,
+                ColorProvider.setAlpha(switchColor, alpha));
+        float knobSize = switchHeight - 1.0f;
+        float knobX = enabled ? switchX + switchWidth - knobSize - 0.5f : switchX + 0.5f;
+        DrawUtil.drawRound(knobX, switchY + 0.5f, knobSize, knobSize, 1.5f,
+                ColorProvider.setAlpha(ColorProvider.getColorSliderCircle(), alpha));
+    }
+
     private float getHotkeysWidth(List<HotkeyEntry> entries, float bindColumnWidth) {
         float width = 50.0f;
         for (HotkeyEntry entry : entries) {
@@ -988,14 +1225,32 @@ public class Interface extends Module {
             renderTargetHudCelka(context);
         } else if (targetModeSetting.is("Akr")) {
             renderTargetHudAkr(context);
+        } else if (targetModeSetting.is("Hatred")) {
+            renderTargetHudHatred(context);
         } else {
-            renderTargetHudDefault(context);
+            renderTargetHudPol(context);
         }
 
         targetModeMenuAnimation.run(targetModeMenuOpen);
         if (targetModeMenuAnimation.getValue() > 0.02f && mc.currentScreen instanceof ChatScreen) {
             renderTargetModeMenu();
         }
+    }
+
+    private void renderTargetHudHatred(DrawContext context) {
+        evil.hatred.client.ui.interface2.Interface2Fonts.select(getInterface2Font());
+        evil.hatred.client.ui.interface2.Interface2Render.configure(
+                targetHatredGlow.getValue(),
+                targetHatredOpacity.getValue(),
+                targetHatredBlur.getValue()
+        );
+        evil.hatred.client.ui.interface2.Interface2Render.setRounding(targetHatredRounding.getValue());
+
+        evil.hatred.client.ui.interface2.Interface2TargetHud.getInstance().render(context, targetDrag.getX(), targetDrag.getY());
+        targetDrag.setWidth(evil.hatred.client.ui.interface2.Interface2TargetHud.getInstance().getWidth());
+        targetDrag.setHeight(evil.hatred.client.ui.interface2.Interface2TargetHud.getInstance().getHeight());
+
+        resetInterface2RenderDefaults();
     }
 
     private void resetTargetHudStateOnModeChange() {
@@ -1131,7 +1386,7 @@ public class Interface extends Module {
         }
     }
 
-    private void renderTargetHudDefault(DrawContext context) {
+    private void renderTargetHudPol(DrawContext context) {
         LivingEntity target = getTarget();
         boolean chatOpen = mc.currentScreen instanceof ChatScreen;
         if (target == null && chatOpen) {
@@ -1995,7 +2250,7 @@ public class Interface extends Module {
         int textAlpha = (int) (255 * Math.min(1.0f, (progress - 0.45f) / 0.55f));
         DrawUtil.drawText(Fonts.SFREGULAR.get(), "Mode", x + 5.0f, y + 2.0f,
                 ColorProvider.rgba(235, 238, 245, textAlpha), 6.5f);
-        String[] labels = {"Default", "Old", "Nurik", "Moonward", "Celka", "Akr"};
+        String[] labels = {"Hatred", "Pol", "Old", "Nurik", "Moonward", "Celka", "Akr"};
         float buttonX = x + 5.0f;
         float buttonY = y + 13.0f;
         for (String label : labels) {
@@ -2007,11 +2262,106 @@ public class Interface extends Module {
             drawTargetModeButton(label, buttonX, buttonY, textAlpha);
             buttonX += buttonWidth + HOTKEYS_MODE_BUTTON_GAP;
         }
-        if (hasTargetExtraSettings()) {
+        if (targetModeSetting.is("Hatred")) {
+            drawTargetHatredRoundingSlider(x, y + 53.0f, textAlpha);
+            drawTargetHatredOpacitySlider(x, y + 73.0f, textAlpha);
+            drawTargetHatredGlowRow(x, y + 93.0f, textAlpha);
+            drawTargetHatredBlurRow(x, y + 106.0f, textAlpha);
+        } else if (hasTargetExtraSettings()) {
             drawTargetBlurRow(x, y + 53.0f, textAlpha);
             drawTargetShowEquipmentRow(x, y + 66.0f, textAlpha);
             drawTargetOpacitySlider(x, y + 79.0f, textAlpha);
         }
+    }
+
+    private void drawTargetHatredRoundingSlider(float x, float y, int alpha) {
+        DrawUtil.drawText(Fonts.SFREGULAR.get(), "Rounding", x + 5.0f, y + 1.2f,
+                ColorProvider.rgba(235, 238, 245, alpha), 6.0f);
+        float val = targetHatredRounding.getValue();
+        String valText = String.format(Locale.ROOT, "%.1f", val);
+        float textCenterX = x + TARGET_MODE_MENU_WIDTH - 10.0f;
+        DrawUtil.drawText(Fonts.SFREGULAR.get(), valText,
+                textCenterX - Fonts.SFREGULAR.get().getWidth(valText, 6.0f) / 2.0f,
+                y + 1.2f, ColorProvider.rgba(235, 238, 245, alpha), 6.0f);
+
+        float sliderX = getTargetHatredRoundingSliderX();
+        float sliderY = getTargetHatredRoundingSliderY();
+        float sliderWidth = getTargetHatredRoundingSliderWidth();
+        float filledWidth = sliderWidth * MathHelper.clamp(val / 15.0f, 0.0f, 1.0f);
+        DrawUtil.drawRound(sliderX, sliderY, sliderWidth, 3.0f, 1.0f,
+                ColorProvider.setAlpha(ColorProvider.getColorSliderWindow(), alpha));
+        int sliderColor = ColorProvider.setAlpha(ColorProvider.getColorSlider(), alpha);
+        int sliderDark = ColorProvider.rgba(
+                (int) (((ColorProvider.getColorSlider() >> 16) & 0xFF) * 0.25f),
+                (int) (((ColorProvider.getColorSlider() >> 8) & 0xFF) * 0.25f),
+                (int) ((ColorProvider.getColorSlider() & 0xFF) * 0.25f),
+                alpha
+        );
+        DrawUtil.drawRound(sliderX, sliderY - 0.5f, filledWidth, 4.0f, 1.0f, sliderDark, sliderColor);
+        DrawUtil.drawRound(sliderX + filledWidth - 2.5f, sliderY - 1.0f, 5.0f, 5.0f, 1.75f,
+                ColorProvider.setAlpha(ColorProvider.getColorSliderCircle(), alpha));
+    }
+
+    private void drawTargetHatredGlowRow(float x, float y, int alpha) {
+        DrawUtil.drawText(Fonts.SFREGULAR.get(), "Glow", x + 5.0f, y + 2.3f,
+                ColorProvider.rgba(235, 238, 245, alpha), 6.5f);
+        float switchWidth = 15.0f;
+        float switchHeight = 8.0f;
+        float switchX = x + TARGET_MODE_MENU_WIDTH - switchWidth - 2.5f;
+        float switchY = y + 2.0f;
+        boolean enabled = targetHatredGlow.getValue();
+        int switchColor = enabled ? ColorProvider.getColorIndicator() : ColorProvider.getColorInactiveIndicator();
+        DrawUtil.drawRound(switchX, switchY, switchWidth, switchHeight, 1.5f,
+                ColorProvider.setAlpha(switchColor, alpha));
+        float knobSize = switchHeight - 1.0f;
+        float knobX = enabled ? switchX + switchWidth - knobSize - 0.5f : switchX + 0.5f;
+        DrawUtil.drawRound(knobX, switchY + 0.5f, knobSize, knobSize, 1.5f,
+                ColorProvider.setAlpha(ColorProvider.getColorSliderCircle(), alpha));
+    }
+
+    private void drawTargetHatredOpacitySlider(float x, float y, int alpha) {
+        DrawUtil.drawText(Fonts.SFREGULAR.get(), "Opacity", x + 5.0f, y + 1.2f,
+                ColorProvider.rgba(235, 238, 245, alpha), 6.0f);
+        float opacity = targetHatredOpacity.getValue();
+        String opacityText = Math.round(opacity * 100.0f) + "%";
+        float textCenterX = x + TARGET_MODE_MENU_WIDTH - 10.0f;
+        DrawUtil.drawText(Fonts.SFREGULAR.get(), opacityText,
+                textCenterX - Fonts.SFREGULAR.get().getWidth(opacityText, 6.0f) / 2.0f,
+                y + 1.2f, ColorProvider.rgba(235, 238, 245, alpha), 6.0f);
+
+        float sliderX = getTargetHatredOpacitySliderX();
+        float sliderY = getTargetHatredOpacitySliderY();
+        float sliderWidth = getTargetHatredOpacitySliderWidth();
+        float filledWidth = sliderWidth * opacity;
+        DrawUtil.drawRound(sliderX, sliderY, sliderWidth, 3.0f, 1.0f,
+                ColorProvider.setAlpha(ColorProvider.getColorSliderWindow(), alpha));
+        int sliderColor = ColorProvider.setAlpha(ColorProvider.getColorSlider(), alpha);
+        int sliderDark = ColorProvider.rgba(
+                (int) (((ColorProvider.getColorSlider() >> 16) & 0xFF) * 0.25f),
+                (int) (((ColorProvider.getColorSlider() >> 8) & 0xFF) * 0.25f),
+                (int) ((ColorProvider.getColorSlider() & 0xFF) * 0.25f),
+                alpha
+        );
+        DrawUtil.drawRound(sliderX, sliderY - 0.5f, filledWidth, 4.0f, 1.0f, sliderDark, sliderColor);
+        DrawUtil.drawRound(sliderX + filledWidth - 2.5f, sliderY - 1.0f, 5.0f, 5.0f, 1.75f,
+                ColorProvider.setAlpha(ColorProvider.getColorSliderCircle(), alpha));
+    }
+
+    private void drawTargetHatredBlurRow(float x, float y, int alpha) {
+        DrawUtil.drawText(Fonts.SFREGULAR.get(), "Blur", x + 5.0f, y + 2.3f,
+                ColorProvider.rgba(235, 238, 245, alpha), 6.5f);
+        float switchWidth = 15.0f;
+        float switchHeight = 8.0f;
+        float switchX = x + TARGET_MODE_MENU_WIDTH - switchWidth - 2.5f;
+        float switchY = y + 2.0f;
+        boolean enabled = targetHatredBlur.getValue();
+        int switchColor = enabled ? ColorProvider.getColorIndicator() : ColorProvider.getColorInactiveIndicator();
+        DrawUtil.drawRound(switchX, switchY, switchWidth, switchHeight, 1.5f,
+                ColorProvider.setAlpha(switchColor, alpha));
+        float knobSize = switchHeight - 1.0f;
+        float knobX = enabled ? switchX + switchWidth - knobSize - 0.5f : switchX + 0.5f;
+        DrawUtil.drawRound(knobX, switchY + 0.5f, knobSize, knobSize, 1.5f,
+                ColorProvider.setAlpha(ColorProvider.getColorSliderCircle(), alpha));
     }
 
     private void drawTargetModeButton(String label, float x, float y, int alpha) {
@@ -2134,8 +2484,12 @@ public class Interface extends Module {
     }
 
     private void renderPotions(DrawContext context) {
-        if (potionsModeSetting.is("Default")) {
-            renderPotionsDefault(context);
+        if (potionsModeSetting.is("Hatred")) {
+            renderPotionsHatred(context);
+            return;
+        }
+        if (potionsModeSetting.is("Pol")) {
+            renderPotionsPol(context);
             return;
         }
         if (potionsModeSetting.is("Celka")) {
@@ -2154,7 +2508,29 @@ public class Interface extends Module {
         renderPotionsOld();
     }
 
-    private void renderPotionsDefault(DrawContext context) {
+    private void renderPotionsHatred(DrawContext context) {
+        if (!elements.isEnabled("Potions")) {
+            potionsDrag.setWidth(0.0f);
+            potionsDrag.setHeight(0.0f);
+            return;
+        }
+
+        evil.hatred.client.ui.interface2.Interface2Fonts.select(getInterface2Font());
+        evil.hatred.client.ui.interface2.Interface2Render.configure(
+                potionsHatredGlow.getValue(),
+                potionsHatredOpacity.getValue(),
+                potionsHatredBlur.getValue()
+        );
+        evil.hatred.client.ui.interface2.Interface2Render.setRounding(potionsHatredRounding.getValue());
+
+        evil.hatred.client.ui.interface2.Interface2PotionList.getInstance().render(context, potionsDrag.getX(), potionsDrag.getY());
+        potionsDrag.setWidth(evil.hatred.client.ui.interface2.Interface2PotionList.getInstance().getWidth());
+        potionsDrag.setHeight(evil.hatred.client.ui.interface2.Interface2PotionList.getInstance().getHeight());
+
+        resetInterface2RenderDefaults();
+    }
+
+    private void renderPotionsPol(DrawContext context) {
         List<StatusEffectInstance> effects = new ArrayList<>(mc.player.getStatusEffects());
         boolean visible = elements.isEnabled("Potions") && (!effects.isEmpty() || mc.currentScreen instanceof ChatScreen);
         potionsModernAlphaAnimation.run(visible ? 1.0f : 0.0f);
@@ -2749,7 +3125,12 @@ public class Interface extends Module {
         DrawUtil.drawText(Fonts.SFREGULAR.get(), "Mode", x + 5.0f, y + 2.0f,
                 ColorProvider.rgba(235, 238, 245, textAlpha), 6.5f);
         drawPotionsModeButtons(x, y + HOTKEYS_MODE_BUTTON_Y, textAlpha);
-        if (potionsModeSetting.is("Default")) {
+        if (potionsModeSetting.is("Hatred")) {
+            drawPotionsHatredRoundingSlider(x, y + 53.0f, textAlpha);
+            drawPotionsHatredOpacitySlider(x, y + 73.0f, textAlpha);
+            drawPotionsHatredGlowRow(x, y + 93.0f, textAlpha);
+            drawPotionsHatredBlurRow(x, y + 106.0f, textAlpha);
+        } else if (potionsModeSetting.is("Pol")) {
             drawPotionsToggleRow("Show Icon", potionsDefaultShowIcon.getValue(), x, y + 41.0f, textAlpha);
         } else if (potionsModeSetting.is("Modern")) {
             drawPotionsToggleRow("Icon Left", potionsIconLeft.getValue(), x, y + 41.0f, textAlpha);
@@ -2759,8 +3140,98 @@ public class Interface extends Module {
         }
     }
 
+    private void drawPotionsHatredRoundingSlider(float x, float y, int alpha) {
+        DrawUtil.drawText(Fonts.SFREGULAR.get(), "Rounding", x + 5.0f, y + 1.2f,
+                ColorProvider.rgba(235, 238, 245, alpha), 6.0f);
+        float val = potionsHatredRounding.getValue();
+        String valText = String.format(Locale.ROOT, "%.1f", val);
+        float textCenterX = x + POTIONS_MODE_MENU_WIDTH - 10.0f;
+        DrawUtil.drawText(Fonts.SFREGULAR.get(), valText,
+                textCenterX - Fonts.SFREGULAR.get().getWidth(valText, 6.0f) / 2.0f,
+                y + 1.2f, ColorProvider.rgba(235, 238, 245, alpha), 6.0f);
+
+        float sliderX = getPotionsHatredRoundingSliderX();
+        float sliderY = getPotionsHatredRoundingSliderY();
+        float sliderWidth = getPotionsHatredRoundingSliderWidth();
+        float filledWidth = sliderWidth * MathHelper.clamp(val / 15.0f, 0.0f, 1.0f);
+        DrawUtil.drawRound(sliderX, sliderY, sliderWidth, 3.0f, 1.0f,
+                ColorProvider.setAlpha(ColorProvider.getColorSliderWindow(), alpha));
+        int sliderColor = ColorProvider.setAlpha(ColorProvider.getColorSlider(), alpha);
+        int sliderDark = ColorProvider.rgba(
+                (int) (((ColorProvider.getColorSlider() >> 16) & 0xFF) * 0.25f),
+                (int) (((ColorProvider.getColorSlider() >> 8) & 0xFF) * 0.25f),
+                (int) ((ColorProvider.getColorSlider() & 0xFF) * 0.25f),
+                alpha
+        );
+        DrawUtil.drawRound(sliderX, sliderY - 0.5f, filledWidth, 4.0f, 1.0f, sliderDark, sliderColor);
+        DrawUtil.drawRound(sliderX + filledWidth - 2.5f, sliderY - 1.0f, 5.0f, 5.0f, 1.75f,
+                ColorProvider.setAlpha(ColorProvider.getColorSliderCircle(), alpha));
+    }
+
+    private void drawPotionsHatredOpacitySlider(float x, float y, int alpha) {
+        DrawUtil.drawText(Fonts.SFREGULAR.get(), "Opacity", x + 5.0f, y + 1.2f,
+                ColorProvider.rgba(235, 238, 245, alpha), 6.0f);
+        float opacity = potionsHatredOpacity.getValue();
+        String opacityText = Math.round(opacity * 100.0f) + "%";
+        float textCenterX = x + POTIONS_MODE_MENU_WIDTH - 10.0f;
+        DrawUtil.drawText(Fonts.SFREGULAR.get(), opacityText,
+                textCenterX - Fonts.SFREGULAR.get().getWidth(opacityText, 6.0f) / 2.0f,
+                y + 1.2f, ColorProvider.rgba(235, 238, 245, alpha), 6.0f);
+
+        float sliderX = getPotionsHatredOpacitySliderX();
+        float sliderY = getPotionsHatredOpacitySliderY();
+        float sliderWidth = getPotionsHatredOpacitySliderWidth();
+        float filledWidth = sliderWidth * opacity;
+        DrawUtil.drawRound(sliderX, sliderY, sliderWidth, 3.0f, 1.0f,
+                ColorProvider.setAlpha(ColorProvider.getColorSliderWindow(), alpha));
+        int sliderColor = ColorProvider.setAlpha(ColorProvider.getColorSlider(), alpha);
+        int sliderDark = ColorProvider.rgba(
+                (int) (((ColorProvider.getColorSlider() >> 16) & 0xFF) * 0.25f),
+                (int) (((ColorProvider.getColorSlider() >> 8) & 0xFF) * 0.25f),
+                (int) ((ColorProvider.getColorSlider() & 0xFF) * 0.25f),
+                alpha
+        );
+        DrawUtil.drawRound(sliderX, sliderY - 0.5f, filledWidth, 4.0f, 1.0f, sliderDark, sliderColor);
+        DrawUtil.drawRound(sliderX + filledWidth - 2.5f, sliderY - 1.0f, 5.0f, 5.0f, 1.75f,
+                ColorProvider.setAlpha(ColorProvider.getColorSliderCircle(), alpha));
+    }
+
+    private void drawPotionsHatredGlowRow(float x, float y, int alpha) {
+        DrawUtil.drawText(Fonts.SFREGULAR.get(), "Glow", x + 5.0f, y + 2.3f,
+                ColorProvider.rgba(235, 238, 245, alpha), 6.5f);
+        float switchWidth = 15.0f;
+        float switchHeight = 8.0f;
+        float switchX = x + POTIONS_MODE_MENU_WIDTH - switchWidth - 2.5f;
+        float switchY = y + 2.0f;
+        boolean enabled = potionsHatredGlow.getValue();
+        int switchColor = enabled ? ColorProvider.getColorIndicator() : ColorProvider.getColorInactiveIndicator();
+        DrawUtil.drawRound(switchX, switchY, switchWidth, switchHeight, 1.5f,
+                ColorProvider.setAlpha(switchColor, alpha));
+        float knobSize = switchHeight - 1.0f;
+        float knobX = enabled ? switchX + switchWidth - knobSize - 0.5f : switchX + 0.5f;
+        DrawUtil.drawRound(knobX, switchY + 0.5f, knobSize, knobSize, 1.5f,
+                ColorProvider.setAlpha(ColorProvider.getColorSliderCircle(), alpha));
+    }
+
+    private void drawPotionsHatredBlurRow(float x, float y, int alpha) {
+        DrawUtil.drawText(Fonts.SFREGULAR.get(), "Blur", x + 5.0f, y + 2.3f,
+                ColorProvider.rgba(235, 238, 245, alpha), 6.5f);
+        float switchWidth = 15.0f;
+        float switchHeight = 8.0f;
+        float switchX = x + POTIONS_MODE_MENU_WIDTH - switchWidth - 2.5f;
+        float switchY = y + 2.0f;
+        boolean enabled = potionsHatredBlur.getValue();
+        int switchColor = enabled ? ColorProvider.getColorIndicator() : ColorProvider.getColorInactiveIndicator();
+        DrawUtil.drawRound(switchX, switchY, switchWidth, switchHeight, 1.5f,
+                ColorProvider.setAlpha(switchColor, alpha));
+        float knobSize = switchHeight - 1.0f;
+        float knobX = enabled ? switchX + switchWidth - knobSize - 0.5f : switchX + 0.5f;
+        DrawUtil.drawRound(knobX, switchY + 0.5f, knobSize, knobSize, 1.5f,
+                ColorProvider.setAlpha(ColorProvider.getColorSliderCircle(), alpha));
+    }
+
     private void drawPotionsModeButtons(float x, float y, int alpha) {
-        String[] labels = {"Default", "Old", "Weird", "Modern", "Celka"};
+        String[] labels = {"Hatred", "Pol", "Old", "Weird", "Modern", "Celka"};
         float buttonX = x + 5.0f;
         float buttonY = y;
         for (String label : labels) {
@@ -2922,6 +3393,17 @@ public class Interface extends Module {
             watermarkModeMenuOpen = false;
             potionsModeMenuOpen = false;
             staffModeMenuOpen = false;
+            draggingHotkeysOpacitySlider = false;
+            draggingTargetOpacitySlider = false;
+            draggingPotionsOpacitySlider = false;
+            draggingTargetHatredRoundingSlider = false;
+            draggingTargetHatredOpacitySlider = false;
+            draggingPotionsHatredRoundingSlider = false;
+            draggingPotionsHatredOpacitySlider = false;
+            draggingHotkeysHatredRoundingSlider = false;
+            draggingHotkeysHatredOpacitySlider = false;
+            draggingWatermarkHatredRoundingSlider = false;
+            draggingWatermarkHatredOpacitySlider = false;
             hotkeysModeMenuAnimation.setValue(0.0f);
             targetModeMenuAnimation.setValue(0.0f);
             watermarkModeMenuAnimation.setValue(0.0f);
@@ -3027,6 +3509,30 @@ public class Interface extends Module {
         if (leftMouseDown && draggingPotionsOpacitySlider) {
             updatePotionsOpacityFromMouse(mouseX);
         }
+        if (leftMouseDown && draggingTargetHatredRoundingSlider) {
+            updateTargetHatredRoundingFromMouse(mouseX);
+        }
+        if (leftMouseDown && draggingTargetHatredOpacitySlider) {
+            updateTargetHatredOpacityFromMouse(mouseX);
+        }
+        if (leftMouseDown && draggingPotionsHatredRoundingSlider) {
+            updatePotionsHatredRoundingFromMouse(mouseX);
+        }
+        if (leftMouseDown && draggingPotionsHatredOpacitySlider) {
+            updatePotionsHatredOpacityFromMouse(mouseX);
+        }
+        if (leftMouseDown && draggingHotkeysHatredRoundingSlider) {
+            updateHotkeysHatredRoundingFromMouse(mouseX);
+        }
+        if (leftMouseDown && draggingHotkeysHatredOpacitySlider) {
+            updateHotkeysHatredOpacityFromMouse(mouseX);
+        }
+        if (leftMouseDown && draggingWatermarkHatredRoundingSlider) {
+            updateWatermarkHatredRoundingFromMouse(mouseX);
+        }
+        if (leftMouseDown && draggingWatermarkHatredOpacitySlider) {
+            updateWatermarkHatredOpacityFromMouse(mouseX);
+        }
 
         if (!leftMouseDown) {
             dragging = null;
@@ -3034,6 +3540,14 @@ public class Interface extends Module {
             draggingHotkeysOpacitySlider = false;
             draggingTargetOpacitySlider = false;
             draggingPotionsOpacitySlider = false;
+            draggingTargetHatredRoundingSlider = false;
+            draggingTargetHatredOpacitySlider = false;
+            draggingPotionsHatredRoundingSlider = false;
+            draggingPotionsHatredOpacitySlider = false;
+            draggingHotkeysHatredRoundingSlider = false;
+            draggingHotkeysHatredOpacitySlider = false;
+            draggingWatermarkHatredRoundingSlider = false;
+            draggingWatermarkHatredOpacitySlider = false;
         } else if (dragging != null) {
             updateDragPosition(mouseX - dragOffsetX, mouseY - dragOffsetY, dragging);
         }
@@ -3173,7 +3687,7 @@ public class Interface extends Module {
 
         float menuX = getHotkeysModeMenuX();
         float menuY = getHotkeysModeMenuY();
-        String[] labels = {"Default", "Modern", "Old", "Celka"};
+        String[] labels = {"Hatred", "Pol", "Modern", "Old", "Celka"};
         float buttonX = menuX + 5.0f;
         float buttonY = menuY + HOTKEYS_MODE_BUTTON_Y;
         for (String label : labels) {
@@ -3191,12 +3705,27 @@ public class Interface extends Module {
             buttonX += buttonWidth + HOTKEYS_MODE_BUTTON_GAP;
         }
 
+        boolean insideSettingsX = mouseX >= menuX && mouseX <= menuX + HOTKEYS_MODE_MENU_WIDTH;
+        if (hotkeysModeSetting.is("Hatred")) {
+            if (isHotkeysHatredRoundingSliderHovered(mouseX, mouseY)) {
+                draggingHotkeysHatredRoundingSlider = true;
+                updateHotkeysHatredRoundingFromMouse(mouseX);
+            } else if (isHotkeysHatredOpacitySliderHovered(mouseX, mouseY)) {
+                draggingHotkeysHatredOpacitySlider = true;
+                updateHotkeysHatredOpacityFromMouse(mouseX);
+            } else if (insideSettingsX && mouseY >= menuY + 93.0f && mouseY <= menuY + 105.0f) {
+                hotkeysHatredGlow.setValue(!hotkeysHatredGlow.getValue());
+            } else if (insideSettingsX && mouseY >= menuY + 106.0f && mouseY <= menuY + 118.0f) {
+                hotkeysHatredBlur.setValue(!hotkeysHatredBlur.getValue());
+            }
+            return true;
+        }
+
         if (getHotkeysMode() == 3 || getHotkeysMode() == 4) {
             return true;
         }
 
         float settingsY = menuY + 40.0f;
-        boolean insideSettingsX = mouseX >= menuX && mouseX <= menuX + HOTKEYS_MODE_MENU_WIDTH;
         if (insideSettingsX && getHotkeysMode() == 2 && mouseY >= settingsY && mouseY <= settingsY + 12.0f) {
             hotkeysIconLeft.setValue(!hotkeysIconLeft.getValue());
         } else {
@@ -3214,8 +3743,8 @@ public class Interface extends Module {
     }
 
     private boolean isHotkeysModeMenuHovered(float mouseX, float mouseY) {
-        float x = hotkeysDrag.getX() + hotkeysDrag.getWidth() + 3.0f;
-        float y = hotkeysDrag.getY();
+        float x = getHotkeysModeMenuX();
+        float y = getHotkeysModeMenuY();
         return mouseX >= x && mouseX <= x + HOTKEYS_MODE_MENU_WIDTH
                 && mouseY >= y && mouseY <= y + getHotkeysModeMenuHeight();
     }
@@ -3227,7 +3756,7 @@ public class Interface extends Module {
 
         float x = getTargetModeMenuX() + 5.0f;
         float y = targetDrag.getY() + 13.0f;
-        String[] modes = {"Default", "Old", "Nurik", "Moonward", "Celka", "Akr"};
+        String[] modes = {"Hatred", "Pol", "Old", "Nurik", "Moonward", "Celka", "Akr"};
         for (String mode : modes) {
             float width = getHotkeysModeButtonWidth(mode);
             if (x + width > getTargetModeMenuX() + TARGET_MODE_MENU_WIDTH - 5.0f) {
@@ -3241,6 +3770,21 @@ public class Interface extends Module {
                 return true;
             }
             x += width + 2.0f;
+        }
+
+        if (targetModeSetting.is("Hatred")) {
+            if (isTargetHatredRoundingSliderHovered(mouseX, mouseY)) {
+                draggingTargetHatredRoundingSlider = true;
+                updateTargetHatredRoundingFromMouse(mouseX);
+            } else if (isTargetHatredOpacitySliderHovered(mouseX, mouseY)) {
+                draggingTargetHatredOpacitySlider = true;
+                updateTargetHatredOpacityFromMouse(mouseX);
+            } else if (mouseY >= targetDrag.getY() + 93.0f && mouseY <= targetDrag.getY() + 105.0f) {
+                targetHatredGlow.setValue(!targetHatredGlow.getValue());
+            } else if (mouseY >= targetDrag.getY() + 106.0f && mouseY <= targetDrag.getY() + 118.0f) {
+                targetHatredBlur.setValue(!targetHatredBlur.getValue());
+            }
+            return true;
         }
 
         if (!hasTargetExtraSettings()) {
@@ -3270,23 +3814,81 @@ public class Interface extends Module {
     }
 
     private float getTargetModeMenuHeight() {
-        return hasTargetExtraSettings() ? TARGET_MODE_MENU_HEIGHT : TARGET_MODE_MENU_OLD_HEIGHT;
+        if (targetModeSetting.is("Old") || targetModeSetting.is("Celka")) {
+            return TARGET_MODE_MENU_OLD_HEIGHT;
+        }
+        if (targetModeSetting.is("Hatred")) {
+            return TARGET_MODE_MENU_HATRED_HEIGHT;
+        }
+        return TARGET_MODE_MENU_HEIGHT;
     }
 
     private boolean hasTargetExtraSettings() {
-        return !targetModeSetting.is("Old") && !targetModeSetting.is("Celka");
+        return !targetModeSetting.is("Old") && !targetModeSetting.is("Celka") && !targetModeSetting.is("Hatred");
+    }
+
+    private boolean isTargetHatredRoundingSliderHovered(float mouseX, float mouseY) {
+        float sliderX = getTargetHatredRoundingSliderX();
+        float sliderY = getTargetHatredRoundingSliderY();
+        return mouseX >= sliderX - 2.0f && mouseX <= sliderX + getTargetHatredRoundingSliderWidth() + 2.0f
+                && mouseY >= sliderY - 4.0f && mouseY <= sliderY + 7.0f;
+    }
+
+    private void updateTargetHatredRoundingFromMouse(float mouseX) {
+        float percent = MathHelper.clamp((mouseX - getTargetHatredRoundingSliderX()) / getTargetHatredRoundingSliderWidth(), 0.0f, 1.0f);
+        float value = Math.round(percent * 15.0f * 2.0f) / 2.0f;
+        targetHatredRounding.setValue(value);
+    }
+
+    private float getTargetHatredRoundingSliderX() {
+        return getTargetOpacitySliderX();
+    }
+
+    private float getTargetHatredRoundingSliderY() {
+        return targetDrag.getY() + 64.0f;
+    }
+
+    private float getTargetHatredRoundingSliderWidth() {
+        return getTargetOpacitySliderWidth();
+    }
+
+    private boolean isTargetHatredOpacitySliderHovered(float mouseX, float mouseY) {
+        float sliderX = getTargetHatredOpacitySliderX();
+        float sliderY = getTargetHatredOpacitySliderY();
+        return mouseX >= sliderX - 2.0f && mouseX <= sliderX + getTargetHatredOpacitySliderWidth() + 2.0f
+                && mouseY >= sliderY - 4.0f && mouseY <= sliderY + 7.0f;
+    }
+
+    private void updateTargetHatredOpacityFromMouse(float mouseX) {
+        float percent = MathHelper.clamp((mouseX - getTargetHatredOpacitySliderX()) / getTargetHatredOpacitySliderWidth(), 0.0f, 1.0f);
+        float value = Math.round(percent * 100.0f) / 100.0f;
+        targetHatredOpacity.setValue(value);
+    }
+
+    private float getTargetHatredOpacitySliderX() {
+        return getTargetOpacitySliderX();
+    }
+
+    private float getTargetHatredOpacitySliderY() {
+        return targetDrag.getY() + 84.0f;
+    }
+
+    private float getTargetHatredOpacitySliderWidth() {
+        return getTargetOpacitySliderWidth();
     }
 
     private boolean handleWatermarkModeMenuClick(float mouseX, float mouseY) {
         if (!isWatermarkModeMenuHovered(mouseX, mouseY)) {
             return false;
         }
-        float x = getWatermarkModeMenuX() + 5.0f;
-        float y = getWatermarkModeMenuY() + 13.0f;
-        for (String mode : new String[]{"Default", "Old", "Celka"}) {
+        float menuX = getWatermarkModeMenuX();
+        float menuY = getWatermarkModeMenuY();
+        float x = menuX + 5.0f;
+        float y = menuY + 13.0f;
+        for (String mode : new String[]{"Hatred", "Pol", "Old", "Celka"}) {
             float width = getHotkeysModeButtonWidth(mode);
-            if (x + width > getWatermarkModeMenuX() + WATERMARK_MODE_MENU_WIDTH - 5.0f) {
-                x = getWatermarkModeMenuX() + 5.0f;
+            if (x + width > menuX + WATERMARK_MODE_MENU_WIDTH - 5.0f) {
+                x = menuX + 5.0f;
                 y += HOTKEYS_MODE_BUTTON_HEIGHT + HOTKEYS_MODE_BUTTON_GAP;
             }
             if (mouseX >= x && mouseX <= x + width
@@ -3295,7 +3897,22 @@ public class Interface extends Module {
                 watermarkModeMenuOpen = false;
                 return true;
             }
-            x += width + 2.0f;
+            x += width + HOTKEYS_MODE_BUTTON_GAP;
+        }
+        boolean insideSettingsX = mouseX >= menuX && mouseX <= menuX + WATERMARK_MODE_MENU_WIDTH;
+        if (watermarkModeSetting.is("Hatred")) {
+            if (isWatermarkHatredRoundingSliderHovered(mouseX, mouseY)) {
+                draggingWatermarkHatredRoundingSlider = true;
+                updateWatermarkHatredRoundingFromMouse(mouseX);
+            } else if (isWatermarkHatredOpacitySliderHovered(mouseX, mouseY)) {
+                draggingWatermarkHatredOpacitySlider = true;
+                updateWatermarkHatredOpacityFromMouse(mouseX);
+            } else if (insideSettingsX && mouseY >= menuY + 93.0f && mouseY <= menuY + 105.0f) {
+                watermarkHatredGlow.setValue(!watermarkHatredGlow.getValue());
+            } else if (insideSettingsX && mouseY >= menuY + 106.0f && mouseY <= menuY + 118.0f) {
+                watermarkHatredBlur.setValue(!watermarkHatredBlur.getValue());
+            }
+            return true;
         }
         return true;
     }
@@ -3329,7 +3946,7 @@ public class Interface extends Module {
         float y = getPotionsModeMenuY() + HOTKEYS_MODE_BUTTON_Y;
         float menuX = getPotionsModeMenuX();
         float menuY = getPotionsModeMenuY();
-        for (String mode : new String[]{"Default", "Old", "Weird", "Modern", "Celka"}) {
+        for (String mode : new String[]{"Hatred", "Pol", "Old", "Weird", "Modern", "Celka"}) {
             float width = getHotkeysModeButtonWidth(mode);
             if (x + width > menuX + POTIONS_MODE_MENU_WIDTH - 5.0f) {
                 x = menuX + 5.0f;
@@ -3344,7 +3961,21 @@ public class Interface extends Module {
             x += width + 2.0f;
         }
         boolean insideSettingsX = mouseX >= menuX && mouseX <= menuX + POTIONS_MODE_MENU_WIDTH;
-        if (potionsModeSetting.is("Default")) {
+        if (potionsModeSetting.is("Hatred")) {
+            if (isPotionsHatredRoundingSliderHovered(mouseX, mouseY)) {
+                draggingPotionsHatredRoundingSlider = true;
+                updatePotionsHatredRoundingFromMouse(mouseX);
+            } else if (isPotionsHatredOpacitySliderHovered(mouseX, mouseY)) {
+                draggingPotionsHatredOpacitySlider = true;
+                updatePotionsHatredOpacityFromMouse(mouseX);
+            } else if (insideSettingsX && mouseY >= menuY + 93.0f && mouseY <= menuY + 105.0f) {
+                potionsHatredGlow.setValue(!potionsHatredGlow.getValue());
+            } else if (insideSettingsX && mouseY >= menuY + 106.0f && mouseY <= menuY + 118.0f) {
+                potionsHatredBlur.setValue(!potionsHatredBlur.getValue());
+            }
+            return true;
+        }
+        if (potionsModeSetting.is("Pol")) {
             if (insideSettingsX && mouseY >= menuY + 41.0f && mouseY <= menuY + 53.0f) {
                 potionsDefaultShowIcon.setValue(!potionsDefaultShowIcon.getValue());
             }
@@ -3371,7 +4002,7 @@ public class Interface extends Module {
         float x = getWatermarkModeMenuX();
         float y = getWatermarkModeMenuY();
         return mouseX >= x && mouseX <= x + WATERMARK_MODE_MENU_WIDTH
-                && mouseY >= y && mouseY <= y + WATERMARK_MODE_MENU_HEIGHT;
+                && mouseY >= y && mouseY <= y + getWatermarkModeMenuHeight();
     }
 
     private boolean isPotionsModeMenuHovered(float mouseX, float mouseY) {
@@ -3396,6 +4027,71 @@ public class Interface extends Module {
         return logoDrag.getY();
     }
 
+    private float getWatermarkModeMenuHeight() {
+        if (watermarkModeSetting.is("Hatred")) {
+            return WATERMARK_MODE_MENU_HATRED_HEIGHT;
+        }
+        return areWatermarkButtonsWrapped() ? 41.0f : WATERMARK_MODE_MENU_HEIGHT;
+    }
+
+    private boolean areWatermarkButtonsWrapped() {
+        float width = 5.0f;
+        for (String label : new String[]{"Hatred", "Pol", "Old", "Celka"}) {
+            width += getHotkeysModeButtonWidth(label) + HOTKEYS_MODE_BUTTON_GAP;
+        }
+        return width - HOTKEYS_MODE_BUTTON_GAP > WATERMARK_MODE_MENU_WIDTH - 5.0f;
+    }
+
+    private boolean isWatermarkHatredRoundingSliderHovered(float mouseX, float mouseY) {
+        float sliderX = getWatermarkHatredRoundingSliderX();
+        float sliderY = getWatermarkHatredRoundingSliderY();
+        return mouseX >= sliderX - 2.0f && mouseX <= sliderX + getWatermarkHatredRoundingSliderWidth() + 2.0f
+                && mouseY >= sliderY - 4.0f && mouseY <= sliderY + 7.0f;
+    }
+
+    private void updateWatermarkHatredRoundingFromMouse(float mouseX) {
+        float percent = MathHelper.clamp((mouseX - getWatermarkHatredRoundingSliderX()) / getWatermarkHatredRoundingSliderWidth(), 0.0f, 1.0f);
+        float value = Math.round(percent * 15.0f * 2.0f) / 2.0f;
+        watermarkHatredRounding.setValue(value);
+    }
+
+    private float getWatermarkHatredRoundingSliderX() {
+        return getWatermarkModeMenuX() + 3.5f;
+    }
+
+    private float getWatermarkHatredRoundingSliderY() {
+        return getWatermarkModeMenuY() + 64.0f;
+    }
+
+    private float getWatermarkHatredRoundingSliderWidth() {
+        return WATERMARK_MODE_MENU_WIDTH - 9.0f;
+    }
+
+    private boolean isWatermarkHatredOpacitySliderHovered(float mouseX, float mouseY) {
+        float sliderX = getWatermarkHatredOpacitySliderX();
+        float sliderY = getWatermarkHatredOpacitySliderY();
+        return mouseX >= sliderX - 2.0f && mouseX <= sliderX + getWatermarkHatredOpacitySliderWidth() + 2.0f
+                && mouseY >= sliderY - 4.0f && mouseY <= sliderY + 7.0f;
+    }
+
+    private void updateWatermarkHatredOpacityFromMouse(float mouseX) {
+        float percent = MathHelper.clamp((mouseX - getWatermarkHatredOpacitySliderX()) / getWatermarkHatredOpacitySliderWidth(), 0.0f, 1.0f);
+        float value = Math.round(percent * 100.0f) / 100.0f;
+        watermarkHatredOpacity.setValue(value);
+    }
+
+    private float getWatermarkHatredOpacitySliderX() {
+        return getWatermarkModeMenuX() + 3.5f;
+    }
+
+    private float getWatermarkHatredOpacitySliderY() {
+        return getWatermarkModeMenuY() + 84.0f;
+    }
+
+    private float getWatermarkHatredOpacitySliderWidth() {
+        return WATERMARK_MODE_MENU_WIDTH - 9.0f;
+    }
+
     private float getPotionsModeMenuX() {
         return potionsDrag.getX() + potionsDrag.getWidth() + 3.0f;
     }
@@ -3413,16 +4109,69 @@ public class Interface extends Module {
     }
 
     private float getPotionsModeMenuHeight() {
+        if (potionsModeSetting.is("Hatred")) {
+            return POTIONS_MODE_MENU_HATRED_HEIGHT;
+        }
         if (potionsModeSetting.is("Modern")) {
             return POTIONS_MODE_MENU_HEIGHT;
         }
         if (potionsModeSetting.is("Celka")) {
             return POTIONS_MODE_MENU_CELESTIAL_HEIGHT;
         }
-        if (potionsModeSetting.is("Default")) {
+        if (potionsModeSetting.is("Pol")) {
             return POTIONS_MODE_MENU_DEFAULT_HEIGHT;
         }
         return POTIONS_MODE_MENU_OLD_HEIGHT;
+    }
+
+    private boolean isPotionsHatredRoundingSliderHovered(float mouseX, float mouseY) {
+        float sliderX = getPotionsHatredRoundingSliderX();
+        float sliderY = getPotionsHatredRoundingSliderY();
+        return mouseX >= sliderX - 2.0f && mouseX <= sliderX + getPotionsHatredRoundingSliderWidth() + 2.0f
+                && mouseY >= sliderY - 4.0f && mouseY <= sliderY + 7.0f;
+    }
+
+    private void updatePotionsHatredRoundingFromMouse(float mouseX) {
+        float percent = MathHelper.clamp((mouseX - getPotionsHatredRoundingSliderX()) / getPotionsHatredRoundingSliderWidth(), 0.0f, 1.0f);
+        float value = Math.round(percent * 15.0f * 2.0f) / 2.0f;
+        potionsHatredRounding.setValue(value);
+    }
+
+    private float getPotionsHatredRoundingSliderX() {
+        return getPotionsOpacitySliderX();
+    }
+
+    private float getPotionsHatredRoundingSliderY() {
+        return getPotionsModeMenuY() + 64.0f;
+    }
+
+    private float getPotionsHatredRoundingSliderWidth() {
+        return getPotionsOpacitySliderWidth();
+    }
+
+    private boolean isPotionsHatredOpacitySliderHovered(float mouseX, float mouseY) {
+        float sliderX = getPotionsHatredOpacitySliderX();
+        float sliderY = getPotionsHatredOpacitySliderY();
+        return mouseX >= sliderX - 2.0f && mouseX <= sliderX + getPotionsHatredOpacitySliderWidth() + 2.0f
+                && mouseY >= sliderY - 4.0f && mouseY <= sliderY + 7.0f;
+    }
+
+    private void updatePotionsHatredOpacityFromMouse(float mouseX) {
+        float percent = MathHelper.clamp((mouseX - getPotionsHatredOpacitySliderX()) / getPotionsHatredOpacitySliderWidth(), 0.0f, 1.0f);
+        float value = Math.round(percent * 100.0f) / 100.0f;
+        potionsHatredOpacity.setValue(value);
+    }
+
+    private float getPotionsHatredOpacitySliderX() {
+        return getPotionsOpacitySliderX();
+    }
+
+    private float getPotionsHatredOpacitySliderY() {
+        return getPotionsModeMenuY() + 84.0f;
+    }
+
+    private float getPotionsHatredOpacitySliderWidth() {
+        return getPotionsOpacitySliderWidth();
     }
 
     private boolean isTargetOpacitySliderHovered(float mouseX, float mouseY) {
@@ -3495,10 +4244,63 @@ public class Interface extends Module {
     }
 
     private float getHotkeysModeMenuHeight() {
+        if (hotkeysModeSetting.is("Hatred")) {
+            return HOTKEYS_MODE_MENU_HATRED_HEIGHT;
+        }
         if (getHotkeysMode() == 3 || getHotkeysMode() == 4) {
             return HOTKEYS_MODE_MENU_OLD_HEIGHT;
         }
         return getHotkeysMode() == 2 ? HOTKEYS_MODE_MENU_HEIGHT + 13.0f : HOTKEYS_MODE_MENU_HEIGHT;
+    }
+
+    private boolean isHotkeysHatredRoundingSliderHovered(float mouseX, float mouseY) {
+        float sliderX = getHotkeysHatredRoundingSliderX();
+        float sliderY = getHotkeysHatredRoundingSliderY();
+        return mouseX >= sliderX - 2.0f && mouseX <= sliderX + getHotkeysHatredRoundingSliderWidth() + 2.0f
+                && mouseY >= sliderY - 4.0f && mouseY <= sliderY + 7.0f;
+    }
+
+    private void updateHotkeysHatredRoundingFromMouse(float mouseX) {
+        float percent = MathHelper.clamp((mouseX - getHotkeysHatredRoundingSliderX()) / getHotkeysHatredRoundingSliderWidth(), 0.0f, 1.0f);
+        float value = Math.round(percent * 15.0f * 2.0f) / 2.0f;
+        hotkeysHatredRounding.setValue(value);
+    }
+
+    private float getHotkeysHatredRoundingSliderX() {
+        return getHotkeysOpacitySliderX();
+    }
+
+    private float getHotkeysHatredRoundingSliderY() {
+        return getHotkeysModeMenuY() + 64.0f;
+    }
+
+    private float getHotkeysHatredRoundingSliderWidth() {
+        return getHotkeysOpacitySliderWidth();
+    }
+
+    private boolean isHotkeysHatredOpacitySliderHovered(float mouseX, float mouseY) {
+        float sliderX = getHotkeysHatredOpacitySliderX();
+        float sliderY = getHotkeysHatredOpacitySliderY();
+        return mouseX >= sliderX - 2.0f && mouseX <= sliderX + getHotkeysHatredOpacitySliderWidth() + 2.0f
+                && mouseY >= sliderY - 4.0f && mouseY <= sliderY + 7.0f;
+    }
+
+    private void updateHotkeysHatredOpacityFromMouse(float mouseX) {
+        float percent = MathHelper.clamp((mouseX - getHotkeysHatredOpacitySliderX()) / getHotkeysHatredOpacitySliderWidth(), 0.0f, 1.0f);
+        float value = Math.round(percent * 100.0f) / 100.0f;
+        hotkeysHatredOpacity.setValue(value);
+    }
+
+    private float getHotkeysHatredOpacitySliderX() {
+        return getHotkeysOpacitySliderX();
+    }
+
+    private float getHotkeysHatredOpacitySliderY() {
+        return getHotkeysModeMenuY() + 84.0f;
+    }
+
+    private float getHotkeysHatredOpacitySliderWidth() {
+        return getHotkeysOpacitySliderWidth();
     }
 
     private float getHotkeysOpacitySliderX() {
@@ -3520,6 +4322,7 @@ public class Interface extends Module {
 
     private int getHotkeysMode() {
         return switch (hotkeysModeSetting.getValue()) {
+            case "Hatred" -> 0;
             case "Modern", "2-Modern", "Mode 2" -> 2;
             case "Old", "3-Old", "Mode 3" -> 3;
             case "Celka" -> 4;

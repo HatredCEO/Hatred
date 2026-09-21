@@ -142,6 +142,10 @@ public class ModuleComponent extends Component {
 
     public void mouseClicked(double mouseX, double mouseY, int button) {
         if (binding) {
+            if (button == 2 && isHovered(mouseX, mouseY, 19)) {
+                binding = false;
+                return;
+            }
             module.setBind(evil.hatred.api.system.backend.KeyStorage.mouseButtonToBind(button));
             binding = false;
             return;
@@ -150,7 +154,10 @@ public class ModuleComponent extends Component {
         if (isHovered(mouseX, mouseY, 19)) {
             if (button == 0) module.setEnabled(!module.isEnabled());
             if (button == 1 && !components.isEmpty()) open = !open;
-            if (button == 2) binding = !binding;
+            if (button == 2) {
+                panel.getParent().resetAllBindings();
+                binding = true;
+            }
         }
 
         if (open) {
@@ -192,6 +199,21 @@ public class ModuleComponent extends Component {
         if (open) {
             for (Component component : components) {
                 component.charTyped(chr, modifiers);
+            }
+        }
+    }
+
+    public void setBinding(boolean binding) {
+        this.binding = binding;
+    }
+
+    public void resetBindings() {
+        this.binding = false;
+        for (Component component : components) {
+            if (component instanceof BindComponent bc) {
+                bc.setBinding(false);
+            } else if (component instanceof TextComponent tc) {
+                tc.setFocused(false);
             }
         }
     }

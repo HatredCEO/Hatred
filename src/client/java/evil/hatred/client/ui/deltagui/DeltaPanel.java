@@ -212,6 +212,12 @@ public final class DeltaPanel implements IMinecraft {
         openAnimation.reset();
     }
 
+    void resetBindings() {
+        for (DeltaModuleComponent module : modules) {
+            module.resetBindings();
+        }
+    }
+
     private boolean matchesSearch(DeltaModuleComponent module, String search) {
         if (search == null || search.isBlank()) {
             return false;

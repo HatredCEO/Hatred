@@ -78,4 +78,12 @@ public class SearchField {
     public boolean isEmpty() {
         return text.isEmpty();
     }
+
+    public boolean isFocused() {
+        return isFocused;
+    }
+
+    public void setFocused(boolean focused) {
+        this.isFocused = focused;
+    }
 }

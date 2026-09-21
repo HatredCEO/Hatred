@@ -32,6 +32,7 @@ public final class DeltaClickGuiFrame extends Screen implements IMinecraft {
     private final Animation descriptionAnimation = new Animation(Easing.EXPO_OUT, 260);
     private final Animation fadeAnimation = new Animation(Easing.EXPO_OUT, 240);
     private boolean closing = false;
+    private boolean bindReady = false;
     private String searchText = "";
     private String description;
     private boolean searchFocused;
@@ -49,8 +50,12 @@ public final class DeltaClickGuiFrame extends Screen implements IMinecraft {
     protected void init() {
         super.init();
         closing = false;
+        resetAllBindings();
+        long window = mc.getWindow().getHandle();
+        int bind = evil.hatred.client.modules.impl.render.ClickGUI.getInstance().getBind();
+        bindReady = bind == 0 || bind == -1 || bind == -999 || GLFW.glfwGetKey(window, bind) != GLFW.GLFW_PRESS;
+        fadeAnimation.setDuration(240);
         fadeAnimation.setValue(0.0f);
-        fadeAnimation.reset();
         fadeAnimation.run(1.0f);
         for (DeltaPanel panel : panels) {
             panel.resetOpenAnimation();
@@ -59,6 +64,7 @@ public final class DeltaClickGuiFrame extends Screen implements IMinecraft {
 
     @Override
     public void close() {
+        resetAllBindings();
         if (!closing) {
             closing = true;
             fadeAnimation.setDuration(110);
@@ -70,6 +76,7 @@ public final class DeltaClickGuiFrame extends Screen implements IMinecraft {
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         CursorManager.resetRequests();
 
+        fadeAnimation.run(closing ? 0.0f : 1.0f);
         float progress = fadeAnimation.getValue();
         if (closing && progress <= 0.03f) {
             CursorManager.restoreDefault(mc.getWindow().getHandle());
@@ -202,17 +209,21 @@ public final class DeltaClickGuiFrame extends Screen implements IMinecraft {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (closing) {
+            return true;
+        }
+
         if (keyCode == GLFW.GLFW_KEY_F && (modifiers & GLFW.GLFW_MOD_CONTROL) != 0) {
             searchFocused = !searchFocused;
             return true;
         }
-        if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
-            if (searchFocused) {
-                searchFocused = false;
+
+        for (DeltaPanel panel : panels) {
+            if (panel.keyPressed(keyCode, scanCode, modifiers)) {
                 return true;
             }
-            CursorManager.restoreDefault(mc.getWindow().getHandle());
         }
+
         if (searchFocused) {
             if (keyCode == GLFW.GLFW_KEY_BACKSPACE && !searchText.isEmpty()) {
                 searchText = searchText.substring(0, searchText.length() - 1);
@@ -220,17 +231,33 @@ public final class DeltaClickGuiFrame extends Screen implements IMinecraft {
             if (keyCode == GLFW.GLFW_KEY_DELETE) {
                 searchText = "";
             }
-            if (keyCode == GLFW.GLFW_KEY_ENTER) {
+            if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_ESCAPE) {
                 searchFocused = false;
             }
             return true;
         }
-        for (DeltaPanel panel : panels) {
-            if (panel.keyPressed(keyCode, scanCode, modifiers)) {
-                return true;
-            }
+
+        int bind = evil.hatred.client.modules.impl.render.ClickGUI.getInstance().getBind();
+        if (bind != 0 && keyCode == bind && !bindReady) {
+            return true;
         }
+        if (keyCode == GLFW.GLFW_KEY_ESCAPE || (bind != 0 && keyCode == bind)) {
+            CursorManager.restoreDefault(mc.getWindow().getHandle());
+            close();
+            return true;
+        }
+
         return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
+        int bind = evil.hatred.client.modules.impl.render.ClickGUI.getInstance().getBind();
+        if (keyCode == bind) {
+            bindReady = true;
+            return true;
+        }
+        return super.keyReleased(keyCode, scanCode, modifiers);
     }
 
     @Override
@@ -254,6 +281,7 @@ public final class DeltaClickGuiFrame extends Screen implements IMinecraft {
 
     @Override
     public void removed() {
+        resetAllBindings();
         for (DeltaPanel panel : panels) {
             panel.resetOpenAnimation();
         }
@@ -261,5 +289,12 @@ public final class DeltaClickGuiFrame extends Screen implements IMinecraft {
         description = null;
         CursorManager.restoreDefault(mc.getWindow().getHandle());
         super.removed();
+    }
+
+    public void resetAllBindings() {
+        for (DeltaPanel panel : panels) {
+            panel.resetBindings();
+        }
+        searchFocused = false;
     }
 }

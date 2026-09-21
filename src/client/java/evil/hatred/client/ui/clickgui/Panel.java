@@ -7,6 +7,8 @@ import net.minecraft.util.math.MathHelper;
 import evil.hatred.api.module.Category;
 import evil.hatred.api.module.ModuleManager;
 import evil.hatred.client.ui.clickgui.component.Component;
+import evil.hatred.client.ui.clickgui.component.impl.BindComponent;
+import evil.hatred.client.ui.clickgui.component.impl.TextComponent;
 import evil.hatred.api.utils.clickgui.IMinecraft;
 import evil.hatred.api.utils.clickgui.render.helper.HoverUtil;
 import evil.hatred.api.utils.clickgui.render.math.Animation;
@@ -66,6 +68,7 @@ public class Panel implements IMinecraft {
     }
 
     public void render(MatrixStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+        animationAlpha.run(parent.isClosing() ? 0.0f : 1.0f);
         float alpha = MathHelper.clamp(255.0f * animationAlpha.getValue(), 0.0f, 255.0f);
         float alphaRatio = alpha / 255f;
         float cornerRadius = 8f;
@@ -184,10 +187,31 @@ public class Panel implements IMinecraft {
         }
     }
 
-    public void keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean hasActiveBinding() {
+        for (ModuleComponent moduleComponent : moduleComponents) {
+            if (moduleComponent.isBinding()) {
+                return true;
+            }
+            if (moduleComponent.isOpen()) {
+                for (Component component : moduleComponent.getComponents()) {
+                    if (component instanceof BindComponent bc && bc.isBinding()) {
+                        return true;
+                    }
+                    if (component instanceof TextComponent tc && tc.isFocused()) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        boolean wasBinding = hasActiveBinding();
         for (ModuleComponent moduleComponent : moduleComponents) {
             moduleComponent.keyPressed(keyCode, scanCode, modifiers);
         }
+        return wasBinding;
     }
 
     public void charTyped(char chr, int modifiers) {

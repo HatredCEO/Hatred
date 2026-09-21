@@ -14,8 +14,13 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Identifier;
+import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import evil.hatred.api.utils.clickgui.render.builders.Builder;
+import evil.hatred.api.utils.clickgui.render.builders.states.QuadColorState;
+import evil.hatred.api.utils.clickgui.render.builders.states.QuadRadiusState;
+import evil.hatred.api.utils.clickgui.render.builders.states.SizeState;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -182,7 +187,7 @@ public final class Interface2TargetHud {
                     withAlpha(SHADOW_COLOR, fadeAlpha));
             Interface2Render.background(context, panelX, y, panelWidth, HEIGHT, radius,
                     withAlpha(BACKGROUND_COLOR, fadeAlpha));
-            renderPortrait(context, living, fadeAlpha, panelX, y);
+            renderPortrait(context, living, fadeAlpha, panelX, y, radius);
 
             float contentLeft = panelX + CONTENT_X;
             float contentRight = panelX + panelWidth - PADDING;
@@ -264,19 +269,21 @@ public final class Interface2TargetHud {
         return items;
     }
 
-    private void renderPortrait(DrawContext context, LivingEntity living, float fadeAlpha, float panelX, float y) {
-        int portraitX = Math.round(panelX + PADDING);
-        int portraitY = Math.round(y + (HEIGHT - PORTRAIT_SIZE) * 0.5F);
-        Interface2Render.roundedRect(context, portraitX, portraitY, PORTRAIT_SIZE, PORTRAIT_SIZE, 1.5F * UI_SCALE, withAlpha(0xFF151519, fadeAlpha));
-        if (living instanceof AbstractClientPlayerEntity player) {
-            try {
-                PlayerSkinDrawer.draw(context, player.getSkinTextures(), portraitX, portraitY, PORTRAIT_SIZE, withAlpha(0xFFFFFFFF, fadeAlpha));
-            } catch (Exception ignored) {
-            }
-            return;
+    private void renderPortrait(DrawContext context, LivingEntity living, float fadeAlpha, float panelX, float y, float hudRadius) {
+        float pad = (HEIGHT - PORTRAIT_SIZE) * 0.5F;
+        float portraitX = panelX + pad;
+        float portraitY = y + pad;
+
+        float portraitRadius;
+        if (hudRadius <= 1.0F) {
+            portraitRadius = 0.0F;
+        } else {
+            float concentricRadius = hudRadius - pad;
+            portraitRadius = Math.min(PORTRAIT_SIZE * 0.5F, Math.max(1.5F * UI_SCALE, concentricRadius));
         }
 
-        // Render 2D mob head icon for non-player entities
+        Interface2Render.roundedRect(context, portraitX, portraitY, PORTRAIT_SIZE, PORTRAIT_SIZE, portraitRadius, withAlpha(0xFF151519, fadeAlpha));
+
         float hurtPercent = living.hurtTime / 10.0F;
         int headColor = ColorProvider.rgba(
                 255,
@@ -285,32 +292,84 @@ public final class Interface2TargetHud {
                 Math.round(255 * fadeAlpha)
         );
 
+        if (living instanceof AbstractClientPlayerEntity player) {
+            try {
+                Identifier skin = player.getSkinTextures().texture();
+                net.minecraft.client.texture.AbstractTexture tex = MinecraftClient.getInstance().getTextureManager().getTexture(skin);
+                if (tex != null) {
+                    int textureId = tex.getGlId();
+                    Matrix4f matrix = context.getMatrices().peek().getPositionMatrix();
+                    renderRoundedTexture(matrix, textureId, portraitX, portraitY, PORTRAIT_SIZE,
+                            8.0F / 64.0F, 8.0F / 64.0F, 8.0F / 64.0F, 8.0F / 64.0F, portraitRadius, headColor);
+                    renderRoundedTexture(matrix, textureId, portraitX, portraitY, PORTRAIT_SIZE,
+                            40.0F / 64.0F, 8.0F / 64.0F, 8.0F / 64.0F, 8.0F / 64.0F, portraitRadius, headColor);
+                    return;
+                }
+            } catch (Exception ignored) {
+            }
+            try {
+                PlayerSkinDrawer.draw(context, player.getSkinTextures(), Math.round(portraitX), Math.round(portraitY), PORTRAIT_SIZE, withAlpha(0xFFFFFFFF, fadeAlpha));
+            } catch (Exception ignored) {
+            }
+            return;
+        }
+
+        // Render 2D mob head icon for non-player entities
         Identifier texture = getEntityTexture(living);
         if (texture == null) {
             return;
         }
 
         try {
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
+            net.minecraft.client.texture.AbstractTexture mobTex = MinecraftClient.getInstance().getTextureManager().getTexture(texture);
+            if (mobTex != null) {
+                int textureId = mobTex.getGlId();
+                Matrix4f matrix = context.getMatrices().peek().getPositionMatrix();
 
-            if (living instanceof net.minecraft.entity.mob.SlimeEntity || living instanceof net.minecraft.entity.mob.MagmaCubeEntity) {
-                // Outer slime gelatin face
-                context.drawTexture(RenderLayer::getGuiTextured, texture, portraitX, portraitY, 8.0F, 8.0F, PORTRAIT_SIZE, PORTRAIT_SIZE, 8, 8, 64, 32, headColor);
-                // Inner slime eyes & mouth face
-                context.drawTexture(RenderLayer::getGuiTextured, texture, portraitX, portraitY, 32.0F, 8.0F, PORTRAIT_SIZE, PORTRAIT_SIZE, 8, 8, 64, 32, headColor);
-            } else if (living instanceof net.minecraft.entity.mob.SpiderEntity) {
-                // Spider head face
-                context.drawTexture(RenderLayer::getGuiTextured, texture, portraitX, portraitY, 32.0F, 4.0F, PORTRAIT_SIZE, PORTRAIT_SIZE, 8, 8, 64, 32, headColor);
-            } else if (living instanceof net.minecraft.entity.mob.CreeperEntity || living instanceof net.minecraft.entity.mob.EndermanEntity) {
-                // Creeper / Enderman head face (64x32)
-                context.drawTexture(RenderLayer::getGuiTextured, texture, portraitX, portraitY, 8.0F, 8.0F, PORTRAIT_SIZE, PORTRAIT_SIZE, 8, 8, 64, 32, headColor);
-            } else {
-                // Standard mob head (64x64) with hat layer (Zombie, Skeleton, Piglin, Villager, etc.)
-                PlayerSkinDrawer.draw(context, texture, portraitX, portraitY, PORTRAIT_SIZE, true, false, headColor);
+                if (living instanceof net.minecraft.entity.mob.SlimeEntity || living instanceof net.minecraft.entity.mob.MagmaCubeEntity) {
+                    // Outer slime gelatin face
+                    renderRoundedTexture(matrix, textureId, portraitX, portraitY, PORTRAIT_SIZE,
+                            8.0F / 64.0F, 8.0F / 32.0F, 8.0F / 64.0F, 8.0F / 32.0F, portraitRadius, headColor);
+                    // Inner slime eyes & mouth face
+                    renderRoundedTexture(matrix, textureId, portraitX, portraitY, PORTRAIT_SIZE,
+                            32.0F / 64.0F, 8.0F / 32.0F, 8.0F / 64.0F, 8.0F / 32.0F, portraitRadius, headColor);
+                } else if (living instanceof net.minecraft.entity.mob.SpiderEntity) {
+                    // Spider head face
+                    renderRoundedTexture(matrix, textureId, portraitX, portraitY, PORTRAIT_SIZE,
+                            32.0F / 64.0F, 4.0F / 32.0F, 8.0F / 64.0F, 8.0F / 32.0F, portraitRadius, headColor);
+                } else if (living instanceof net.minecraft.entity.mob.CreeperEntity || living instanceof net.minecraft.entity.mob.EndermanEntity) {
+                    // Creeper / Enderman head face (64x32)
+                    renderRoundedTexture(matrix, textureId, portraitX, portraitY, PORTRAIT_SIZE,
+                            8.0F / 64.0F, 8.0F / 32.0F, 8.0F / 64.0F, 8.0F / 32.0F, portraitRadius, headColor);
+                } else {
+                    // Standard mob head (64x64) with hat layer (Zombie, Skeleton, Piglin, Villager, etc.)
+                    renderRoundedTexture(matrix, textureId, portraitX, portraitY, PORTRAIT_SIZE,
+                            8.0F / 64.0F, 8.0F / 64.0F, 8.0F / 64.0F, 8.0F / 64.0F, portraitRadius, headColor);
+                    renderRoundedTexture(matrix, textureId, portraitX, portraitY, PORTRAIT_SIZE,
+                            40.0F / 64.0F, 8.0F / 64.0F, 8.0F / 64.0F, 8.0F / 64.0F, portraitRadius, headColor);
+                }
+                return;
             }
         } catch (Exception ignored) {
         }
+        try {
+            PlayerSkinDrawer.draw(context, texture, Math.round(portraitX), Math.round(portraitY), PORTRAIT_SIZE, true, false, headColor);
+        } catch (Exception ignored2) {
+        }
+    }
+
+    private static void renderRoundedTexture(Matrix4f matrix, int textureId, float x, float y, float size,
+                                             float u, float v, float texWidth, float texHeight,
+                                             float radius, int color) {
+        Builder.texture()
+                .size(new SizeState(size, size))
+                .radius(new QuadRadiusState(radius))
+                .color(new QuadColorState(color))
+                .texture(u, v, texWidth, texHeight, textureId)
+                .nearest(true)
+                .smoothness(1.0F)
+                .build()
+                .render(matrix, x, y);
     }
 
     private float frameDelta() {

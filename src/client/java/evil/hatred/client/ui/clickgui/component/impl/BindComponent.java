@@ -100,4 +100,12 @@ public class BindComponent extends Component {
     public boolean isVisible() {
         return setting.isVisible();
     }
+
+    public boolean isBinding() {
+        return binding;
+    }
+
+    public void setBinding(boolean binding) {
+        this.binding = binding;
+    }
 }

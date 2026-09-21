@@ -323,6 +323,14 @@ final class DeltaSettingComponent {
         return false;
     }
 
+    void setBinding(boolean binding) {
+        this.binding = binding;
+    }
+
+    void setFocused(boolean focused) {
+        this.focused = focused;
+    }
+
     boolean charTyped(char chr, int modifiers) {
         if (focused && setting instanceof StringSetting option && !Character.isISOControl(chr)) {
             option.setValue(option.getValue() + chr);
