@@ -26,10 +26,18 @@ float median(vec3 color) {
 }
 
 void main() {
-    float dist = median(texture(Sampler0, TexCoord).rgb) - 0.5 + Thickness;
+    vec3 msd = texture(Sampler0, TexCoord).rgb;
+    float med = median(msd);
+    if (med <= 0.02) {
+        discard;
+    }
+    float dist = med - 0.5 + Thickness;
     vec2 h = vec2(dFdx(TexCoord.x), dFdy(TexCoord.y)) * textureSize(Sampler0, 0);
-    float pixels = Range * inversesqrt(h.x * h.x + h.y * h.y);
+    float pixels = max(Range * inversesqrt(max(h.x * h.x + h.y * h.y, 0.000001)), 1.0);
     float alpha = smoothstep(-Smoothness, Smoothness, dist * pixels);
+    if (alpha <= 0.004) {
+        discard;
+    }
     vec4 color = vec4(FragColor.rgb, FragColor.a * alpha);
 
     if (Outline) {

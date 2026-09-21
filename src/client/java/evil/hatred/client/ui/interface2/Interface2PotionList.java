@@ -32,7 +32,7 @@ public final class Interface2PotionList {
     private static final float PADDING = 2.88F * HUD_SCALE;
     private static final float NAME_GAP = 1.44F * HUD_SCALE;
     private static final float TIME_GAP = 2.40F * HUD_SCALE;
-    private static final float HEADER_ICON_GAP = 1.2F * HUD_SCALE;
+    private static final float HEADER_ICON_GAP = 25.0F * HUD_SCALE;
     private static final float CORNER_RADIUS = 6.6F * HUD_SCALE;
     private static final float SHADOW_SPREAD = 7.2F * HUD_SCALE;
     private static final int SHADOW_COLOR = 0x800A0A0D;
@@ -109,16 +109,17 @@ public final class Interface2PotionList {
         Interface2Render.softShadow(context, x, y, animatedWidth, animatedHeight, radius, SHADOW_SPREAD, SHADOW_COLOR);
         Interface2Render.background(context, x, y, animatedWidth, animatedHeight, radius, 0xE80A0A0D);
 
-        // Render custom MSDF vector potion icon from user SVG in header
+        // Render Effects title on the left, then potion icon pinned to the right
+        float titleBaseline = font.centeredBaseline("Effects", HEADER_FONT_SIZE, y + HEADER_HEIGHT * 0.5F);
+        font.draw(context, "Effects", x + PADDING, titleBaseline, HEADER_FONT_SIZE, 0xFFFFFFFF, 0.0F, 0.05F);
+
         float headerIconSize = HEADER_FONT_SIZE * 1.10F * 0.85F;
+        float headerIconWidth = iconFont != null ? iconFont.width("p", headerIconSize) : headerIconSize;
+        float headerIconX = x + animatedWidth - PADDING - headerIconWidth;
         if (iconFont != null) {
             float iconBaseline = iconFont.centeredBaseline("p", headerIconSize, y + HEADER_HEIGHT * 0.5F);
-            iconFont.draw(context, "p", x + PADDING, iconBaseline, headerIconSize, accent, 0.0F, 0.05F);
+            iconFont.draw(context, "p", headerIconX, iconBaseline, headerIconSize, accent, 0.0F, 0.05F);
         }
-        float iconWidth = iconFont != null ? iconFont.width("p", headerIconSize) : headerIconSize;
-        float titleX = x + PADDING + iconWidth + HEADER_ICON_GAP;
-        float titleBaseline = font.centeredBaseline("Effects", HEADER_FONT_SIZE, y + HEADER_HEIGHT * 0.5F);
-        font.draw(context, "Effects", titleX, titleBaseline, HEADER_FONT_SIZE, 0xFFFFFFFF, 0.0F, 0.05F);
 
         context.enableScissor(Math.round(x), Math.round(y), Math.round(x + animatedWidth), Math.round(y + animatedHeight));
         float rowY = y + ROW_START;
@@ -199,7 +200,10 @@ public final class Interface2PotionList {
 
     private float targetWidth(Interface2Font renderer) {
         float headerIconSize = HEADER_FONT_SIZE * 1.10F * 0.85F;
-        float required = PADDING + headerIconSize + HEADER_ICON_GAP + renderer.width("Effects", HEADER_FONT_SIZE) + PADDING + 1.2F * HUD_SCALE;
+        float iconWidth = iconFont != null ? iconFont.width("p", headerIconSize) : headerIconSize;
+        float titleWidth = renderer.width("Effects", HEADER_FONT_SIZE);
+        float headerWidth = PADDING + titleWidth + HEADER_ICON_GAP + iconWidth + PADDING;
+        float required = headerWidth;
         for (AnimatedEffect row : rows.values()) {
             String name = effectName(row.effect);
             float rowWidth = PADDING * 2.0F

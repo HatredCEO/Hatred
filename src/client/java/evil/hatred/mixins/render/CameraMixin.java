@@ -1,5 +1,7 @@
 package evil.hatred.mixins.render;
 
+import evil.hatred.api.event.events.render.CameraEvent;
+import evil.hatred.api.event.events.render.CameraPositionEvent;
 import evil.hatred.api.utils.rotation.FreeLookComponent;
 import evil.hatred.client.modules.impl.player.FreeCamera;
 import evil.hatred.client.modules.impl.render.Removals;
@@ -12,6 +14,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -42,12 +45,16 @@ public abstract class CameraMixin {
         float newYaw = values[0];
         float newPitch = values[1];
 
-        if (thirdPerson && inverseView) {
-            newYaw += 180.0F;
-            newPitch = -newPitch;
-        }
+        CameraEvent.Data event = new CameraEvent.Data(false, 4.0F, newYaw, newPitch);
+        CameraEvent.INSTANCE.call(event);
+        this.setRotation(event.getYaw(), event.getPitch());
+    }
 
-        this.setRotation(newYaw, newPitch);
+    @ModifyVariable(method = "setPos(Lnet/minecraft/util/math/Vec3d;)V", at = @At("HEAD"), argsOnly = true)
+    private Vec3d modifyCameraPosition(Vec3d position) {
+        CameraPositionEvent.Data event = new CameraPositionEvent.Data(position);
+        CameraPositionEvent.INSTANCE.call(event);
+        return event.getPos();
     }
 
     @Inject(method = "update", at = @At("TAIL"))

@@ -27,7 +27,23 @@ public final class Chams extends Module {
     private final SliderSetting visibleIntensity = new SliderSetting("Visible Intensity").value(45F).range(0F, 100F).step(1F);
     private final SliderSetting hiddenIntensity = new SliderSetting("Hidden Intensity").value(55F).range(0F, 100F).step(1F);
     private final BooleanSetting armorThroughWalls = new BooleanSetting("Armor Through Walls").value(true);
-    private final BooleanSetting glow = new BooleanSetting("Glow").value(true);
+    private final BooleanSetting outline = new BooleanSetting("Outline").value(true);
+    private final SliderSetting outlineWidth = new SliderSetting("Outline Width")
+            .value(1.65f)
+            .range(0.5f, 5.0f)
+            .step(0.05f)
+            .setVisible(() -> outline.getValue());
+    private final SliderSetting outlineRadius = new SliderSetting("Outline Radius")
+            .value(9.0f)
+            .range(2.0f, 25.0f)
+            .step(0.5f)
+            .setVisible(() -> outline.getValue());
+    private final SliderSetting outlineStrength = new SliderSetting("Outline Strength")
+            .value(1.15f)
+            .range(0.2f, 3.0f)
+            .step(0.05f)
+            .setVisible(() -> outline.getValue());
+    private final BooleanSetting glow = new BooleanSetting("Glow").value(false);
     private final BooleanSetting fullBright = new BooleanSetting("Full Bright").value(true);
     private final BooleanSetting noColor = new BooleanSetting("No Color").value(false);
     private final MultiBooleanSetting targets = new MultiBooleanSetting("Targets").value(
@@ -42,7 +58,7 @@ public final class Chams extends Module {
         visibleIntensity.setVisible(() -> !noColor.getValue());
         hiddenIntensity.setVisible(() -> !noColor.getValue());
         addSettings(themeColor, visibleColor, hiddenColor, visibleIntensity, hiddenIntensity,
-                armorThroughWalls, glow, fullBright, noColor, targets);
+                armorThroughWalls, outline, outlineWidth, outlineRadius, outlineStrength, glow, fullBright, noColor, targets);
     }
 
     @Override
@@ -67,6 +83,22 @@ public final class Chams extends Module {
 
     public boolean armorThroughWalls() {
         return armorThroughWalls.getValue();
+    }
+
+    public boolean outlineEnabled() {
+        return outline.getValue();
+    }
+
+    public float outlineWidth() {
+        return outlineWidth.getValue();
+    }
+
+    public float outlineRadius() {
+        return outlineRadius.getValue();
+    }
+
+    public float outlineStrength() {
+        return outlineStrength.getValue();
     }
 
     public boolean glowEnabled() {

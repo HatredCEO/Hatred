@@ -29,6 +29,8 @@ public final class ChamsGlowRenderer {
     private static final int RADIUS = 8;
     private static final ShaderProgramKey BLUR_SHADER = new ShaderProgramKey(
             Identifier.of("hatred", "core/chams_glow_blur"), VertexFormats.POSITION_TEXTURE, Defines.EMPTY);
+    private static final ShaderProgramKey OUTLINE_SHADER = new ShaderProgramKey(
+            Identifier.of("hatred", "core/chams_outline_glow"), VertexFormats.POSITION_TEXTURE, Defines.EMPTY);
     private static int maskTexture = -1, maskDepth = -1, maskFbo = -1;
     private static int blurTexture = -1, blurFbo = -1;
     private static int width = -1, height = -1, outputWidth = -1, outputHeight = -1;
@@ -40,8 +42,9 @@ public final class ChamsGlowRenderer {
         MinecraftClient mc = MinecraftClient.getInstance();
         outputWidth = mc.getFramebuffer().textureWidth;
         outputHeight = mc.getFramebuffer().textureHeight;
-        active = Chams.getInstance().isEnabled() && Chams.getInstance().glowEnabled()
-                && !Chams.getInstance().noColor() && mc.world != null && mc.player != null
+        Chams chams = Chams.getInstance();
+        active = chams.isEnabled() && (chams.glowEnabled() || chams.outlineEnabled())
+                && !chams.noColor() && mc.world != null && mc.player != null
                 && ensureTargets(Math.max(1, outputWidth / DOWNSAMPLE), Math.max(1, outputHeight / DOWNSAMPLE));
         if (!active) return;
         int previous = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
@@ -78,29 +81,69 @@ public final class ChamsGlowRenderer {
         if (!active) return;
         active = false;
         MinecraftClient mc = MinecraftClient.getInstance();
+        Chams chams = Chams.getInstance();
+
         RenderSystem.disableDepthTest();
         RenderSystem.depthMask(false);
         RenderSystem.disableCull();
 
-        GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, blurFbo);
-        RenderSystem.viewport(0, 0, width, height);
-        GL11.glClearColor(0, 0, 0, 0);
-        GL11.glClear(GL11.GL_COLOR_BUFFER_BIT);
-        RenderSystem.disableBlend();
-        drawBlur(maskTexture, maskTexture, 1, 0);
+        if (chams.glowEnabled()) {
+            GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, blurFbo);
+            RenderSystem.viewport(0, 0, width, height);
+            GL11.glClearColor(0, 0, 0, 0);
+            GL11.glClear(GL11.GL_COLOR_BUFFER_BIT);
+            RenderSystem.disableBlend();
+            drawBlur(maskTexture, maskTexture, 1, 0);
 
-        GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, mc.getFramebuffer().fbo);
-        RenderSystem.viewport(0, 0, outputWidth, outputHeight);
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        drawBlur(blurTexture, maskTexture, 0, 1);
+            GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, mc.getFramebuffer().fbo);
+            RenderSystem.viewport(0, 0, outputWidth, outputHeight);
+            RenderSystem.enableBlend();
+            RenderSystem.defaultBlendFunc();
+            drawBlur(blurTexture, maskTexture, 0, 1);
+        }
+
+        if (chams.outlineEnabled()) {
+            GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, mc.getFramebuffer().fbo);
+            RenderSystem.viewport(0, 0, outputWidth, outputHeight);
+            RenderSystem.enableBlend();
+            RenderSystem.blendFunc(
+                    com.mojang.blaze3d.platform.GlStateManager.SrcFactor.SRC_ALPHA,
+                    com.mojang.blaze3d.platform.GlStateManager.DstFactor.ONE
+            );
+            drawOutline(maskTexture);
+        }
 
         RenderSystem.setShaderTexture(0, 0);
         RenderSystem.setShaderTexture(1, 0);
         RenderSystem.depthMask(true);
         RenderSystem.enableDepthTest();
         RenderSystem.enableCull();
+        RenderSystem.defaultBlendFunc();
         RenderSystem.disableBlend();
+    }
+
+    private static void drawOutline(int mask) {
+        ShaderProgram shader = RenderSystem.setShader(OUTLINE_SHADER);
+        if (shader == null) return;
+        if (shader.getUniform("Resolution") != null) {
+            shader.getUniform("Resolution").set((float) width, (float) height);
+        }
+        if (shader.getUniform("GlowData") != null) {
+            Chams chams = Chams.getInstance();
+            shader.getUniform("GlowData").set(
+                    chams.outlineWidth(),
+                    chams.outlineRadius(),
+                    chams.outlineStrength(),
+                    1.0F
+            );
+        }
+        RenderSystem.setShaderTexture(0, mask);
+        BufferBuilder builder = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
+        builder.vertex(-1, -1, 0).texture(0, 0);
+        builder.vertex(1, -1, 0).texture(1, 0);
+        builder.vertex(1, 1, 0).texture(1, 1);
+        builder.vertex(-1, 1, 0).texture(0, 1);
+        BufferRenderer.drawWithGlobalProgram(builder.end());
     }
 
     private static void drawBlur(int source, int mask, float x, float y) {

@@ -63,13 +63,17 @@ public class Rotation {
     }
 
     public static float cameraYaw() {
-        var camera = MinecraftClient.getInstance().gameRenderer.getCamera();
-        return MathHelper.wrapDegrees(camera.getYaw() + (camera.isThirdPerson() ? 180.0f : 0.0f));
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc == null || mc.player == null) return 0.0f;
+        var camera = mc.gameRenderer.getCamera();
+        return camera.isReady() ? camera.getYaw() : mc.player.getYaw();
     }
 
     public static float cameraPitch() {
-        var camera = MinecraftClient.getInstance().gameRenderer.getCamera();
-        return (camera.isThirdPerson() ? -1.0f : 1.0f) * camera.getPitch();
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc == null || mc.player == null) return 0.0f;
+        var camera = mc.gameRenderer.getCamera();
+        return camera.isReady() ? camera.getPitch() : mc.player.getPitch();
     }
 
     public static Rotation from(PlayerEntity player, Entity target) {
