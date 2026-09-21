@@ -2,6 +2,7 @@ package evil.hatred.client.modules.impl.combat;
 
 import evil.hatred.api.event.EventListener;
 import evil.hatred.api.event.Listener;
+import evil.hatred.api.event.events.client.PacketEvent;
 import evil.hatred.api.event.events.player.other.UpdateEvent;
 import evil.hatred.api.module.Category;
 import evil.hatred.api.module.Module;
@@ -11,7 +12,6 @@ import evil.hatred.api.module.setting.ModeSetting;
 import evil.hatred.api.module.setting.SliderSetting;
 import evil.hatred.api.utils.combat.CombatTargetUtil;
 import evil.hatred.api.utils.math.MouseUtil;
-import evil.hatred.api.utils.player.InventoryUtil;
 import evil.hatred.api.utils.rotation.RotationComponent;
 import evil.hatred.api.utils.rotation.RotationUtil;
 import evil.hatred.api.utils.rotation.manager.Rotation;
@@ -22,6 +22,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.network.packet.c2s.play.UpdateSelectedSlotC2SPacket;
 import net.minecraft.screen.slot.SlotActionType;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
@@ -72,6 +73,7 @@ public final class AutoTrap extends Module {
     private float blockAccumulator;
     private Rotation targetRotation;
     private float lastPlacedDeltaYaw;
+    private int serverSlot = -1;
 
     private AutoTrap() {
         this.addSettings(this.blockMode, this.range, this.bpt, this.clientLook, this.useInventory);
@@ -82,20 +84,28 @@ public final class AutoTrap extends Module {
         this.resetPlacementState();
         this.targetRotation = null;
         this.lastPlacedDeltaYaw = 0.0F;
+        this.serverSlot = mc.player == null ? -1 : mc.player.getInventory().selectedSlot;
     }
 
     @Override
     public void onDisable() {
+        this.restoreSilentSlot();
         this.resetPlacementState();
         RotationComponent.getInstance().stopRotation();
         this.targetRotation = null;
         this.lastPlacedDeltaYaw = 0.0F;
+        this.serverSlot = -1;
     }
 
     @Override
     public void onEvent() {
         EventListener updateEvent = UpdateEvent.getInstance().subscribe(new Listener<UpdateEvent>(event -> this.onUpdate()));
-        this.addEvents(updateEvent);
+        EventListener packetEvent = PacketEvent.getInstance().subscribe(new Listener<>(event -> {
+            if (event.isSend() && event.packet() instanceof UpdateSelectedSlotC2SPacket packet) {
+                this.serverSlot = packet.getSelectedSlot();
+            }
+        }));
+        this.addEvents(updateEvent, packetEvent);
     }
 
     private void onUpdate() {
@@ -107,6 +117,7 @@ public final class AutoTrap extends Module {
         }
 
         if (!this.hasRequiredBlocks()) {
+            this.restoreSilentSlot();
             this.resetPlacementState();
             RotationComponent.getInstance().stopRotation();
             this.targetRotation = null;
@@ -115,6 +126,7 @@ public final class AutoTrap extends Module {
 
         List<PlayerEntity> targets = this.findTargets();
         if (targets.isEmpty()) {
+            this.restoreSilentSlot();
             this.resetPlacementState();
             RotationComponent.getInstance().stopRotation();
             this.targetRotation = null;
@@ -145,6 +157,7 @@ public final class AutoTrap extends Module {
                 }
             }
             if (this.placementQueue.isEmpty()) {
+                this.restoreSilentSlot();
                 return;
             }
         }
@@ -309,25 +322,46 @@ public final class AutoTrap extends Module {
             }
         }
 
-        if (blockSlot != previousSlot) {
-            InventoryUtil.swapToSlot(blockSlot);
-        }
-
         BlockPos neighbor = pos.offset(direction);
-        mc.interactionManager.interactBlock(
-                mc.player,
-                Hand.MAIN_HAND,
-                new BlockHitResult(hitVec, direction.getOpposite(), neighbor, false)
-        );
-        mc.player.swingHand(Hand.MAIN_HAND);
+        BlockHitResult hit = new BlockHitResult(hitVec, direction.getOpposite(), neighbor, false);
+        boolean accepted = this.interactBlockSilently(hit, blockSlot, previousSlot);
 
-        if (blockSlot != previousSlot) {
-            InventoryUtil.swapToSlot(previousSlot);
-        }
         if (swappedFromInventory && inventorySlot != -1 && temporarySlot != -1) {
             this.swapInventorySlot(inventorySlot, temporarySlot);
         }
-        return true;
+        if (accepted) {
+            mc.player.swingHand(Hand.MAIN_HAND);
+        }
+        return accepted;
+    }
+
+    private boolean interactBlockSilently(BlockHitResult hit, int blockSlot, int restoreSlot) {
+        if (mc.player == null || mc.interactionManager == null) {
+            return false;
+        }
+
+        mc.player.getInventory().selectedSlot = blockSlot;
+        try {
+            return mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND, hit).isAccepted();
+        } finally {
+            mc.player.getInventory().selectedSlot = restoreSlot;
+        }
+    }
+
+    private void restoreSilentSlot() {
+        if (mc.player == null) {
+            return;
+        }
+        this.switchServerSlot(mc.player.getInventory().selectedSlot);
+    }
+
+    private void switchServerSlot(int slot) {
+        if (mc.player == null || mc.player.networkHandler == null || slot < 0 || slot > 8 || this.serverSlot == slot) {
+            return;
+        }
+
+        this.serverSlot = slot;
+        mc.player.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(slot));
     }
 
     private void rotateTo(Vec3d pos) {

@@ -18,25 +18,23 @@ public final class Interface2Keybinds {
     private static final Interface2Keybinds INSTANCE = new Interface2Keybinds();
 
     private static final float HUD_SCALE = 1.05F;
-    private static final float CONTENT_SCALE = 1.32F * HUD_SCALE;
     private static final float BASE_WIDTH = 42.0F * HUD_SCALE;
     private static final float MAX_WIDTH = 176.0F * HUD_SCALE;
-    private static final float FONT_SIZE = 6.3F * CONTENT_SCALE;
-    private static final float BIND_FONT_SIZE = FONT_SIZE * 0.90F;
-    private static final float TITLE_FONT_SIZE = FONT_SIZE * 1.3F * 0.85F * 0.85F * 1.05F;
+    private static final float FONT_SIZE = 8.05F * HUD_SCALE;
+    private static final float BIND_FONT_SIZE = FONT_SIZE * 0.80F;
+    private static final float TITLE_FONT_SIZE = FONT_SIZE * 1.56F * 0.85F * 0.85F * 0.85F * 1.05F;
     private static final float HEADER_HEIGHT = 10.6F * HUD_SCALE;
-    private static final float ORIGINAL_ROW_HEIGHT = 12.0F * CONTENT_SCALE;
-    private static final float ROW_HEIGHT = FONT_SIZE + (ORIGINAL_ROW_HEIGHT - FONT_SIZE) * 0.252F;
+    private static final float ROW_HEIGHT = 8.65F * HUD_SCALE;
     private static final float ROW_START = HEADER_HEIGHT + 0.5F * HUD_SCALE;
-    private static final float BOTTOM_PADDING = 1.2F * 0.65F * 0.75F * HUD_SCALE;
-    private static final float BIND_GAP = 3.1F * HUD_SCALE;
-    private static final float CATEGORY_ICON_SIZE = 8.03F * HUD_SCALE;
-    private static final float CATEGORY_ICON_GAP = 2.15F * HUD_SCALE;
-    private static final float HEADER_ICON_GAP = 1.2F * HUD_SCALE;
-    private static final float CORNER_RADIUS = 5.5F * HUD_SCALE;
-    private static final float SHADOW_SPREAD = 6.6F * HUD_SCALE;
+    private static final float BOTTOM_PADDING = 1.2F * HUD_SCALE;
+    private static final float BIND_GAP = 2.40F * HUD_SCALE;
+    private static final float CATEGORY_ICON_SIZE = FONT_SIZE * 0.85F;
+    private static final float CATEGORY_ICON_GAP = 1.44F * HUD_SCALE;
+    private static final float HEADER_ICON_GAP = 15.0F * HUD_SCALE;
+    private static final float CORNER_RADIUS = 6.6F * HUD_SCALE;
+    private static final float SHADOW_SPREAD = 7.2F * HUD_SCALE;
     private static final int SHADOW_COLOR = 0x800A0A0D;
-    private static final float PADDING = 2.4F * HUD_SCALE;
+    private static final float PADDING = 2.88F * HUD_SCALE;
 
     private static final Identifier FONT_TEXTURE = Identifier.of("modid", "fonts/msdf/inter/font.png");
     private static final Identifier FONT_DATA = Identifier.of("modid", "fonts/msdf/inter/font.json");
@@ -133,16 +131,17 @@ public final class Interface2Keybinds {
         Interface2Render.softShadow(context, x, y, animatedWidth, animatedHeight, radius, SHADOW_SPREAD, SHADOW_COLOR);
         Interface2Render.background(context, x, y, animatedWidth, animatedHeight, radius, 0xE80A0A0D);
 
-        // Render custom vector keyboard icon in header
+        // Render Hotkeys title on the left, then keyboard icon pinned to the right
+        float titleBaseline = font.centeredBaseline("H", TITLE_FONT_SIZE, y + HEADER_HEIGHT * 0.5F);
+        font.draw(context, "Hotkeys", x + PADDING, titleBaseline, TITLE_FONT_SIZE, 0xFFFFFFFF, 0.0F, 0.05F);
+
         float headerIconSize = TITLE_FONT_SIZE * 1.45F;
+        float iconWidth = keyboardIconFont != null ? keyboardIconFont.width("k", headerIconSize) : headerIconSize;
+        float iconX = x + animatedWidth - PADDING - iconWidth;
         if (keyboardIconFont != null) {
             float iconBaseline = keyboardIconFont.centeredBaseline("k", headerIconSize, y + HEADER_HEIGHT * 0.5F);
-            keyboardIconFont.draw(context, "k", x + PADDING, iconBaseline, headerIconSize, accent, 0.0F, 0.05F);
+            keyboardIconFont.draw(context, "k", iconX, iconBaseline, headerIconSize, accent, 0.0F, 0.05F);
         }
-        float iconWidth = keyboardIconFont != null ? keyboardIconFont.width("k", headerIconSize) : headerIconSize;
-        float titleX = x + PADDING + iconWidth + HEADER_ICON_GAP;
-        float titleBaseline = font.centeredBaseline("H", TITLE_FONT_SIZE, y + HEADER_HEIGHT * 0.5F);
-        font.draw(context, "Hotkeys", titleX, titleBaseline, TITLE_FONT_SIZE, 0xFFFFFFFF, 0.0F, 0.05F);
 
         context.enableScissor(Math.round(x), Math.round(y), Math.round(x + animatedWidth), Math.round(y + animatedHeight));
         float rowY = y + ROW_START;
@@ -205,7 +204,9 @@ public final class Interface2Keybinds {
     private float targetWidth(Interface2Font renderer) {
         float headerIconSize = TITLE_FONT_SIZE * 1.45F;
         float iconWidth = keyboardIconFont != null ? keyboardIconFont.width("k", headerIconSize) : headerIconSize;
-        float required = PADDING + iconWidth + HEADER_ICON_GAP + renderer.width("Hotkeys", TITLE_FONT_SIZE) + PADDING + 1.0F * HUD_SCALE;
+        float titleWidth = renderer.width("Hotkeys", TITLE_FONT_SIZE);
+        float headerWidth = PADDING + titleWidth + HEADER_ICON_GAP + iconWidth + PADDING;
+        float required = headerWidth;
         for (AnimatedBind row : rows.values()) {
             float rowWidth = PADDING * 2.0F
                     + CATEGORY_ICON_SIZE
