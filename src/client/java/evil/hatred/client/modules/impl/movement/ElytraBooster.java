@@ -1,180 +1,169 @@
 package evil.hatred.client.modules.impl.movement;
 
+import evil.hatred.api.event.EventListener;
+import evil.hatred.api.event.Listener;
+import evil.hatred.api.event.events.render.Render2DEvent;
 import evil.hatred.api.module.Category;
 import evil.hatred.api.module.Module;
 import evil.hatred.api.module.ModuleRegister;
+import evil.hatred.api.module.setting.BooleanSetting;
 import evil.hatred.api.module.setting.ModeSetting;
+import evil.hatred.api.module.setting.Setting;
 import evil.hatred.api.module.setting.SliderSetting;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
+import evil.hatred.api.utils.render.fonts.Fonts;
+import net.minecraft.client.util.math.MatrixStack;
 
-@ModuleRegister(name = "ElytraBooster", category = Category.MOVEMENT)
-public final class ElytraBooster extends Module {
+import java.awt.Color;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+
+@ModuleRegister(name = "ElytraBooster", category = Category.MOVEMENT, description = "Increases elytra flight speed with fireworks")
+public class ElytraBooster extends Module {
     private static final ElytraBooster INSTANCE = new ElytraBooster();
-    private static final float[] BRAVO_GRIEF_HORIZONTAL = {
-            1.67f, 1.68f, 1.69f, 1.72f, 1.72f, 1.73f, 1.74f, 1.75f, 1.76f
-    };
-    private static final float[] BRAVO_GRIEF_VERTICAL = {
-            1.72f, 1.72f, 1.72f, 1.72f, 1.72f, 1.73f, 1.74f, 1.76f, 1.80f
-    };
-    private static final float[] REALLY_WORLD_HORIZONTAL = {
-            1.60f, 1.63f, 1.66f, 1.71f, 1.73f, 1.81f, 1.81f, 1.81f, 1.81f
-    };
-    private static final float[] REALLY_WORLD_VERTICAL = {
-            1.60f, 1.62f, 1.60f, 1.62f, 1.64f, 1.68f, 1.75f, 1.90f, 2.16f
-    };
 
-    private final ModeSetting mode = new ModeSetting("Mode")
-            .value("ReallyWorld")
-            .values("ReallyWorld", "Bravo", "BravoGrief", "Custom");
-    private final SliderSetting[] customHorizontal = createCustomSettings("Horizontal", new float[]{
-            1.52f, 1.53f, 1.54f, 1.55f, 1.56f, 1.57f, 1.58f, 1.59f, 1.60f
-    });
-    private final SliderSetting[] customVertical = createCustomSettings("Vertical", new float[]{
-            1.51f, 1.52f, 1.53f, 1.54f, 1.55f, 1.56f, 1.57f, 1.58f, 1.59f
-    });
+    public final ModeSetting mode = new ModeSetting("Mode").values("Custom").value("Custom");
+    public final ModeSetting customMode = new ModeSetting("Custom Mode").values("Normal", "Super Custom").value("Normal");
+    private final BooleanSetting debug = new BooleanSetting("Debug").value(false);
+
+    private final Map<String, SliderSetting> sliders = new HashMap<>();
+
+    public record ActiveBands(int yawFrom, int yawTo, String yawBand, int pitchFrom, int pitchTo, String pitchBand) {}
 
     private ElytraBooster() {
-        addSettings(mode);
-        addSettings(customHorizontal);
-        addSettings(customVertical);
+        this.addSettings(this.mode, this.customMode, this.debug);
+
+        for (int i = 0; i < 45; i += 5) {
+            final int from = i;
+            SliderSetting slider = new SliderSetting("Yaw " + from + "-" + (from + 5))
+                    .value(1.5f)
+                    .range(1.5f, 2.3f)
+                    .step(0.01f)
+                    .setVisible(() -> this.customMode.is("Normal"));
+            this.addSettings(slider);
+            this.sliders.put(slider.getName(), slider);
+        }
+
+        for (int i = 0; i < 90; i += 5) {
+            final int from = i;
+            SliderSetting slider = new SliderSetting("Pitch " + from + "-" + (from + 5))
+                    .value(1.5f)
+                    .range(1.5f, 2.3f)
+                    .step(0.01f)
+                    .setVisible(() -> this.customMode.is("Normal"));
+            this.addSettings(slider);
+            this.sliders.put(slider.getName(), slider);
+        }
+
+        for (int i = 0; i < 45; i += 1) {
+            final int from = i;
+            SliderSetting slider = new SliderSetting("Yaw " + from + "-" + (from + 1))
+                    .value(1.5f)
+                    .range(1.5f, 2.3f)
+                    .step(0.01f)
+                    .setVisible(() -> this.customMode.is("Super Custom"));
+            this.addSettings(slider);
+            this.sliders.put(slider.getName(), slider);
+        }
+
+        for (int i = 0; i < 90; i += 1) {
+            final int from = i;
+            SliderSetting slider = new SliderSetting("Pitch " + from + "-" + (from + 1))
+                    .value(1.5f)
+                    .range(1.5f, 2.3f)
+                    .step(0.01f)
+                    .setVisible(() -> this.customMode.is("Super Custom"));
+            this.addSettings(slider);
+            this.sliders.put(slider.getName(), slider);
+        }
     }
 
     @Override
     public void onEvent() {
+        EventListener render2DListener = Render2DEvent.INSTANCE.subscribe(new Listener<>(this::onRender2D));
+        this.addEvents(render2DListener);
     }
 
-    public Tuning tune(float yaw, float pitch) {
-        yaw = MathHelper.wrapDegrees(yaw);
-
-        if (mode.is("Custom")) {
-            float horizontal = customValue(customHorizontal, yaw);
-            float vertical = customValue(customVertical, pitch);
-            return new Tuning(Math.max(horizontal, vertical), vertical);
-        }
-        if (mode.is("Bravo")) {
-            return new Tuning(bravoHorizontal(pitch, yaw), bravoVertical(pitch));
-        }
-        if (mode.is("BravoGrief")) {
-            return new Tuning(
-                    tableValue(BRAVO_GRIEF_HORIZONTAL, foldAngleTo45(yaw)),
-                    tableValue(BRAVO_GRIEF_VERTICAL, foldAngleTo45(pitch))
-            );
+    public ActiveBands getActiveBands() {
+        if (mc.player == null) {
+            return new ActiveBands(0, 5, "0-5", 0, 5, "0-5");
         }
 
-        float horizontal = tableValue(REALLY_WORLD_HORIZONTAL, foldAngleTo45(yaw));
-        float vertical = tableValue(REALLY_WORLD_VERTICAL, foldAngleTo45(pitch));
-        return new Tuning(Math.max(horizontal, vertical), vertical);
-    }
+        float step = this.customMode.is("Super Custom") ? 1.0f : 5.0f;
 
-    public Vec3d applyBoost(LivingEntity entity) {
-        Vec3d velocity = entity.getVelocity();
-        Vec3d lookDirection = entity.getRotationVector();
-        Tuning tuning = tune(entity.getYaw(), entity.getPitch());
-        double deltaX = lookDirection.x * 0.1
-                + (lookDirection.x * tuning.horizontalMultiplier - velocity.x) * 0.5;
-        double deltaY = lookDirection.y * 0.1
-                + (lookDirection.y * tuning.verticalMultiplier - velocity.y) * 0.5;
-        double deltaZ = lookDirection.z * 0.1
-                + (lookDirection.z * tuning.horizontalMultiplier - velocity.z) * 0.5;
-        return velocity.add(deltaX, deltaY, deltaZ);
-    }
-
-    private SliderSetting[] createCustomSettings(String axis, float[] defaults) {
-        SliderSetting[] settings = new SliderSetting[defaults.length];
-        for (int i = 0; i < settings.length; i++) {
-            int min = i * 5;
-            settings[i] = new SliderSetting(axis + " " + min + "-" + (min + 5))
-                    .value(defaults[i])
-                    .range(0.1f, 3.0f)
-                    .step(0.01f)
-                    .setVisible(() -> mode.is("Custom"));
+        float yaw = wrapDegrees(mc.player.getYaw());
+        float[] centers = {45.0f, 135.0f, 225.0f, 315.0f};
+        float minDelta = 180.0f;
+        for (float center : centers) {
+            float delta = Math.abs(wrapDegrees(yaw - center));
+            if (delta < minDelta) {
+                minDelta = delta;
+            }
         }
-        return settings;
+        minDelta = Math.clamp(minDelta, 0.0f, 45.0f);
+        float yawValue = Math.clamp(45.0f - minDelta, 0.0f, 44.999f);
+        int yawFrom = (int) (Math.floor(yawValue / step) * step);
+        int yawTo = Math.min(45, yawFrom + (int) step);
+
+        float absPitch = Math.clamp(Math.abs(mc.player.getPitch()), 0.0f, 89.999f);
+        int pitchFrom = (int) (Math.floor(absPitch / step) * step);
+        int pitchTo = Math.min(90, pitchFrom + (int) step);
+
+        return new ActiveBands(yawFrom, yawTo, yawFrom + "-" + yawTo, pitchFrom, pitchTo, pitchFrom + "-" + pitchTo);
     }
 
-    private static float customValue(SliderSetting[] table, float angle) {
-        int index = tableIndex(foldAngleTo45(angle), table.length);
-        return table[index].getValue();
-    }
-
-    private static float tableValue(float[] table, float foldedAngle) {
-        return table[tableIndex(foldedAngle, table.length)];
-    }
-
-    private static int tableIndex(float foldedAngle, int length) {
-        int index = (int) (foldedAngle / 5.0f);
-        return Math.max(0, Math.min(index, length - 1));
-    }
-
-    private static float foldAngleTo45(float angle) {
-        float result = Math.abs(angle);
-        if (result > 90.0f) {
-            result = 180.0f - result;
-        }
-        if (result > 45.0f) {
-            result = 90.0f - result;
-        }
-        return result;
-    }
-
-    private static float bravoHorizontal(float pitch, float yaw) {
-        float absolutePitch = Math.abs(pitch);
-        float absoluteYawSector = Math.abs(MathHelper.wrapDegrees(yaw) % 90.0f);
-        float speed;
-
-        if (absolutePitch >= 38.0f && absolutePitch <= 52.0f) {
-            speed = 2.0f;
-        } else if (absolutePitch >= 32.0f && absolutePitch <= 58.0f) {
-            speed = 1.96f;
-        } else if (absolutePitch >= 28.0f && absolutePitch <= 62.0f) {
-            speed = 1.95f;
-        } else if (inside(absoluteYawSector, 29.0f, 61.0f) || inside(absolutePitch, 29.0f, 61.0f)) {
-            speed = 1.963f;
-        } else if (inside(absoluteYawSector, 28.0f, 60.0f) || inside(absolutePitch, 28.0f, 60.0f)) {
-            speed = 1.954f;
-        } else if (inside(absoluteYawSector, 26.0f, 64.0f) || inside(absolutePitch, 26.0f, 64.0f)) {
-            speed = 1.874f;
-        } else if (inside(absoluteYawSector, 24.0f, 66.0f) || inside(absolutePitch, 24.0f, 66.0f)) {
-            speed = 1.75f;
-        } else if (inside(absoluteYawSector, 15.0f, 75.0f) || inside(absolutePitch, 15.0f, 75.0f)) {
-            speed = 1.75f;
-        } else if (inside(absoluteYawSector, 13.0f, 77.0f) || inside(absolutePitch, 13.0f, 77.0f)) {
-            speed = 1.75f;
-        } else if (inside(absoluteYawSector, 12.0f, 78.0f) || inside(absolutePitch, 12.0f, 78.0f)) {
-            speed = 1.75f;
-        } else if (inside(absoluteYawSector, 8.0f, 82.0f) || inside(absolutePitch, 11.0f, 79.0f)) {
-            speed = 1.75f;
-        } else if (inside(absoluteYawSector, 5.0f, 85.0f) || inside(absolutePitch, 8.0f, 82.0f)) {
-            speed = 1.67f;
-        } else {
-            speed = absoluteYawSector <= 90.0f || absolutePitch <= 90.0f ? 1.67f : 1.66f;
+    private void onRender2D(Render2DEvent.Data event) {
+        if (!this.debug.getValue() || mc.player == null) {
+            return;
         }
 
-        return pitch > 15.0f ? speed - 0.068f : speed;
+        float centerX = mc.getWindow().getScaledWidth() / 2.0f;
+        float centerY = mc.getWindow().getScaledHeight() / 2.0f + 16.0f;
+
+        ActiveBands bands = this.getActiveBands();
+        float speed = this.getSpeed() + 0.0000001f;
+
+        String textSpeed = "Speed: " + String.format(Locale.US, "%.2f", speed);
+        String textYaw = "Yaw: " + bands.yawBand();
+        String textPitch = "Pitch: " + bands.pitchBand();
+
+        MatrixStack matrices = event.graphics().getMatrices();
+        Fonts.SF_SEMIBOLD.drawText(matrices, textSpeed, centerX - Fonts.SF_SEMIBOLD.getWidth(textSpeed, 8.75f) / 2.0f, centerY, 8.75f, Color.WHITE, 0.05f);
+        Fonts.SF_SEMIBOLD.drawText(matrices, textYaw, centerX - Fonts.SF_SEMIBOLD.getWidth(textYaw, 8.75f) / 2.0f, centerY + 10.0f, 8.75f, Color.WHITE, 0.05f);
+        Fonts.SF_SEMIBOLD.drawText(matrices, textPitch, centerX - Fonts.SF_SEMIBOLD.getWidth(textPitch, 8.75f) / 2.0f, centerY + 20.0f, 8.75f, Color.WHITE, 0.05f);
     }
 
-    private static float bravoVertical(float pitch) {
-        float value = Math.abs(pitch);
-        if (inside(value, 37.0f, 38.0f)) return 2.03f;
-        if (inside(value, 25.0f, 30.0f)) return 2.00f;
-        if (inside(value, 35.0f, 45.0f)) return 1.99f;
-        if (inside(value, 40.0f, 50.0f)) return 1.97f;
-        if (inside(value, 50.0f, 60.0f)) return 1.96f;
-        if (inside(value, 51.0f, 61.0f)) return 1.85f;
-        if (inside(value, 52.0f, 65.0f)) return 1.80f;
-        return 1.59f;
+    public float getSpeed() {
+        return this.getCustomSpeed();
     }
 
-    private static boolean inside(float value, float min, float max) {
-        return value >= min && value <= max;
+    public float getCustomSpeed() {
+        if (mc.player == null) {
+            return 1.5f;
+        }
+
+        ActiveBands bands = this.getActiveBands();
+
+        SliderSetting yawSlider = this.sliders.get("Yaw " + bands.yawBand());
+        float yawMultiplier = yawSlider != null ? yawSlider.getValue() : 1.5f;
+
+        SliderSetting pitchSlider = this.sliders.get("Pitch " + bands.pitchBand());
+        float pitchMultiplier = pitchSlider != null ? pitchSlider.getValue() : 1.5f;
+
+        if (bands.pitchFrom() > bands.yawFrom()) return pitchMultiplier;
+        if (bands.yawFrom() > bands.pitchFrom()) return yawMultiplier;
+
+        return Math.max(yawMultiplier, pitchMultiplier);
+    }
+
+    private static float wrapDegrees(float value) {
+        value %= 360.0f;
+        if (value >= 180.0f) value -= 360.0f;
+        if (value < -180.0f) value += 360.0f;
+        return value;
     }
 
     public static ElytraBooster getInstance() {
         return INSTANCE;
-    }
-
-    public record Tuning(float horizontalMultiplier, float verticalMultiplier) {
     }
 }

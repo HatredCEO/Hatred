@@ -33,6 +33,7 @@ import evil.hatred.api.module.ModuleRegister;
 import evil.hatred.api.module.setting.BooleanSetting;
 import evil.hatred.api.module.setting.MultiBooleanSetting;
 import evil.hatred.api.module.setting.ModeSetting;
+import evil.hatred.api.module.setting.RangeSetting;
 import evil.hatred.api.module.setting.SliderSetting;
 import evil.hatred.api.system.configs.TargetListManager;
 import evil.hatred.api.utils.combat.BestPoint;
@@ -50,7 +51,7 @@ import evil.hatred.api.utils.rotation.RotationComponent;
 import evil.hatred.api.utils.rotation.FreeLookComponent;
 import evil.hatred.api.utils.rotation.Turns;
 import evil.hatred.api.utils.rotation.manager.Rotation;
-import evil.hatred.client.modules.impl.movement.ElytraTarget;
+import evil.hatred.api.utils.rotation.rotations.AresMineRotation;
 import evil.hatred.client.modules.impl.render.SwingAnimations;
 import evil.hatred.client.services.AimRecordService;
 
@@ -64,7 +65,7 @@ import java.util.concurrent.atomic.AtomicLong;
 
 @ModuleRegister(name = "Aura", category = Category.COMBAT, description = "Автоматически атакует цели рядом с вами")
 public class KillAura extends Module {
-    public final ModeSetting rotation = new ModeSetting("Rotation").value("Vanilla").values("Vanilla", "Polar", "Up", "MVG/CraftCube", "Assist", "LonyGrief", "CraftCube2", "Smooth", "NoRot", "Matrix");
+    public final ModeSetting rotation = new ModeSetting("Rotation").value("Vanilla").values("Vanilla", "Polar", "Up", "MVG/CraftCube", "Assist", "LonyGrief", "CraftCube2", "Smooth", "NoRot", "Matrix", "AresMine");
     public final ModeSetting priority = new ModeSetting("Priority").value("Distance").values("Health", "Distance", "All");
     private final SliderSetting targetHoldTime = new SliderSetting("Target Hold").value(800.0f).range(0.0f, 3000.0f).step(50.0f);
     private final MultiBooleanSetting targets = new MultiBooleanSetting("Targets").value(
@@ -79,6 +80,7 @@ public class KillAura extends Module {
     public final BooleanSetting raycastCheck = new BooleanSetting("Raycast Check").value(true);
     public final BooleanSetting raytrace = new BooleanSetting("Raytrace").value(true);
     public final BooleanSetting smartAim = new BooleanSetting("Smart Aim").value(true);
+    public final RangeSetting hitRandomization = new RangeSetting("Hit Randomization").range(1.0f, 2.5f).step(0.05f).values(1.0f, 1.0f);
 
     public final SliderSetting assistRadius = new SliderSetting("Assist Radius").value(0.0f).range(-0.5f, 1.0f).step(0.01f).setVisible(() -> rotation.is("Assist"));
     public final SliderSetting assistSpeedAimed = new SliderSetting("Assist Speed Aimed").value(0.25f).range(0.0f, 5.0f).step(0.01f).setVisible(() -> rotation.is("Assist"));
@@ -97,6 +99,7 @@ public class KillAura extends Module {
     public final BooleanSetting clientLook = new BooleanSetting("Client Look").value(true);
     public final BooleanSetting recordDatasets = new BooleanSetting("Record datasets").value(false).setVisible(() -> rotation.is("NoRot"));
     private static final KillAura instance = new KillAura();
+    private final AresMineRotation aresMineRotation = new AresMineRotation();
 
     private float RANDOM_STRENGTH = 0.75f;
     private static StopWatch stopWatch = new StopWatch();
@@ -255,10 +258,13 @@ public class KillAura extends Module {
     private float bobaSmoothPitch;
     private boolean noRotDatasetRecording;
     private final AtomicLong matrixTime = new AtomicLong(0);
+    private long hitRandomizationWaitStart = 0L;
+    private long currentRandomDelayMs = 0L;
 
     public KillAura() {
         this.addSettings(
                 rotation, priority, targetHoldTime, targets, distance, preRotation, raycastCheck, raytrace, smartAim,
+                hitRandomization,
                 assistRadius, assistSpeedAimed, assistSpeedGround,
                 assistSpeedAir, moveFix,
                 onlyCrits, autoKruki, syncTps, attackDebug, shieldBreak, legitShieldBreak, clientLook, recordDatasets
@@ -271,11 +277,6 @@ public class KillAura extends Module {
         if (mc.player == null) return;
         polarAimFrameCounter++;
 
-        if (ElytraTarget.getInstance().updateResolverRotation(clientLook.getValue())) {
-            lastYaw = mc.player.getYaw();
-            lastPitch = mc.player.getPitch();
-            return;
-        }
 
         normalizeRemovedRotationModes();
         updateNoRotDatasetRecording();
@@ -294,7 +295,9 @@ public class KillAura extends Module {
             case "Smooth" -> updateSmoothRotation(target);
             case "NoRot" -> updateNoRotRotation();
             case "Matrix" -> updateMatrixRotation(target);
+            case "AresMine" -> updateAresMineRotation(target);
         }
+        checkDelayedAttackInGameLoop();
     }
 
     private void onChangeSprint(SprintEvent.SprintEventData e) {
@@ -375,7 +378,6 @@ public class KillAura extends Module {
 
         if (target != null) {
             lastTarget = target;
-            ElytraTarget.getInstance().updateSlowdownState(target, ticksToAttack);
 
             if (rotation.is("Polar")) {
                 updatePolarNightAttack();
@@ -390,7 +392,6 @@ public class KillAura extends Module {
             }
 
             if (canAttack()) {
-                ElytraTarget.getInstance().startResolver();
 
                 logAttackDebug("normal");
                 mc.interactionManager.attackEntity(mc.player, target);
@@ -398,17 +399,22 @@ public class KillAura extends Module {
                 SwingAnimations.getInstance().markAuraHit();
                 mc.player.swingHand(Hand.MAIN_HAND);
                 resetTargetHoldTimer();
+                hitRandomizationWaitStart = 0L;
+                currentRandomDelayMs = 0L;
+                aresMineRotation.onAttack();
 
                 ticksToAttack = IdealHitUtils.getInstance().shouldUseTargetHurtCooldown() ? 1 : 10;
             }
         } else {
-            ElytraTarget.getInstance().resetState();
             speedAcceleration = 0;
             razvorotikTicks = 0;
             resetTestRotationState();
             resetTest2RotationState();
             resetSlopRotationState();
             resetBobaRotationState();
+            resetAresMineRotationState();
+            hitRandomizationWaitStart = 0L;
+            currentRandomDelayMs = 0L;
             matrixTime.set(0);
         }
     }
@@ -544,7 +550,10 @@ public class KillAura extends Module {
         } else if (!TargetListManager.getInstance().isEmpty()) {
             return false;
         }
-        if (distanceToBox(player.getEyePos(), entity.getBoundingBox()) > (player.isGliding() ? 50 : distance.getValue() + preRotation.getValue()))
+        float maxGlidingRange = ElytraTarget.getInstance().isEnabled()
+                ? Math.max(50.0f, ElytraTarget.getInstance().detectionRange.getValue())
+                : 50.0f;
+        if (distanceToBox(player.getEyePos(), entity.getBoundingBox()) > (player.isGliding() ? maxGlidingRange : distance.getValue() + preRotation.getValue()))
             return false;
         return true;
     }
@@ -568,15 +577,6 @@ public class KillAura extends Module {
         if (player == null || !isTargetWithinAttackDistance(target)) return false;
         if (!isTpsCooldownReady(500L)) return false;
 
-        ElytraTarget elytraTarget = ElytraTarget.getInstance();
-        elytraTarget.updateTurnaroundState(target);
-
-        if (elytraTarget.shouldHitAfterOvertake(target)) {
-            Vec3d predict = elytraTarget.predict(target);
-            double distToPredict = player.getEyePos().distanceTo(predict);
-
-            if (distToPredict > elytraTarget.getOvertakeDistance()) return false;
-        }
 
         boolean targetHurtCooldown = IdealHitUtils.getInstance().shouldUseTargetHurtCooldown();
         if (targetHurtCooldown) {
@@ -591,16 +591,7 @@ public class KillAura extends Module {
             return canNoRotHitCurrentTarget() && IdealHitUtils.getInstance().canCritical();
         }
 
-        if (target.isGliding()) {
-            if (elytraTarget.isTurnaroundActive()) {
-                float targetYaw = new Rotation(RotationUtil.calculate(target.getBoundingBox().getCenter())).getYaw();
-                float yawDiff = Math.abs(MathHelper.wrapDegrees(lastYaw - targetYaw));
-
-                if (yawDiff > 5f) {
-                    return false;
-                }
-            }
-        } else {
+        if (!target.isGliding()) {
             if (raycastCheck.getValue() && !canReachTargetBox(target, distance.getValue())) {
                 return false;
             }
@@ -615,7 +606,55 @@ public class KillAura extends Module {
 
         }
 
-        return IdealHitUtils.getInstance().canCritical();
+        if (!IdealHitUtils.getInstance().canCritical()) {
+            return false;
+        }
+
+        return isHitRandomizationReady();
+    }
+
+    private boolean isHitRandomizationReady() {
+        float minVal = hitRandomization.getFirstValue();
+        float maxVal = hitRandomization.getSecondValue();
+
+        if (minVal <= 1.001f && maxVal <= 1.001f) {
+            hitRandomizationWaitStart = 0L;
+            currentRandomDelayMs = 0L;
+            return true;
+        }
+
+        long now = System.currentTimeMillis();
+        if (hitRandomizationWaitStart == 0L) {
+            hitRandomizationWaitStart = now;
+            float randomFactor = hitRandomization.getRandomValue();
+            float extraTicks = Math.max(0.0f, randomFactor - 1.0f);
+            currentRandomDelayMs = (long) (extraTicks * 50.0f);
+        }
+
+        return now - hitRandomizationWaitStart >= currentRandomDelayMs;
+    }
+
+    @Compile
+    private void checkDelayedAttackInGameLoop() {
+        if (target == null || mc.player == null) {
+            hitRandomizationWaitStart = 0L;
+            currentRandomDelayMs = 0L;
+            return;
+        }
+        if (hitRandomizationWaitStart > 0L && System.currentTimeMillis() - hitRandomizationWaitStart >= currentRandomDelayMs) {
+            if (canAttack()) {
+                logAttackDebug("normal");
+                mc.interactionManager.attackEntity(mc.player, target);
+                markSyncedAttack();
+                SwingAnimations.getInstance().markAuraHit();
+                mc.player.swingHand(Hand.MAIN_HAND);
+                resetTargetHoldTimer();
+                hitRandomizationWaitStart = 0L;
+                currentRandomDelayMs = 0L;
+                aresMineRotation.onAttack();
+                ticksToAttack = IdealHitUtils.getInstance().shouldUseTargetHurtCooldown() ? 1 : 10;
+            }
+        }
     }
 
     private boolean canNoRotHitCurrentTarget() {
@@ -1016,12 +1055,6 @@ public class KillAura extends Module {
 
     @Compile
     private Vec3d getPolarAimPoint(LivingEntity target) {
-        if (ElytraTarget.getInstance().shouldPredictIgnoringTurnaround(target)) {
-            Vec3d predicted = ElytraTarget.getInstance().predict(target);
-            double boxHeight = target.getBoundingBox().maxY - target.getBoundingBox().minY;
-            return new Vec3d(predicted.x, predicted.y + boxHeight * 0.5, predicted.z);
-        }
-
         return getCachedPolarBestVectorOnEntityBox(target);
     }
 
@@ -1407,7 +1440,7 @@ public class KillAura extends Module {
 
     @Compile
     private Vec3d slGetTargetPosition(LivingEntity target, boolean bothGliding) {
-        return ElytraTarget.getInstance().predict(target);
+        return target.getBoundingBox().getCenter();
     }
 
     @Compile
@@ -2054,15 +2087,11 @@ public class KillAura extends Module {
 
     @Compile
     private boolean bobaShouldUseElytraPredict(LivingEntity target) {
-        return ElytraTarget.getInstance().shouldPredictIgnoringTurnaround(target);
+        return false;
     }
 
     @Compile
     private Vec3d bobaGetPredictedPoint(LivingEntity target, Vec3d point) {
-        if (bobaShouldUseElytraPredict(target)) {
-            return ElytraTarget.getInstance().predict(target);
-        }
-
         return point;
     }
 
@@ -2291,16 +2320,7 @@ public class KillAura extends Module {
         if (mc.player.isGliding()) {
             Vec3d targetPoint;
 
-            if (bobaShouldUseElytraPredict(target) && target.isGliding()) {
-                Vec3d currentPos = target.getBoundingBox().getCenter();
-                Vec3d predicted = ElytraTarget.getInstance().predict(target);
-                Vec3d eyePos = mc.player.getEyePos();
-                double dist = eyePos.distanceTo(predicted);
-                double smoothFactor = Math.min(1.0, dist / 10.0);
-                targetPoint = currentPos.lerp(predicted, smoothFactor).add(0, target.getHeight() * 0.3F, 0);
-            } else {
-                targetPoint = target.getPos().add(0, target.getHeight() * 0.6F, 0);
-            }
+            targetPoint = target.getPos().add(0, target.getHeight() * 0.6F, 0);
 
             Vec3d relativePos = targetPoint.subtract(mc.player.getEyePos());
             float yaw = (float) MathHelper.wrapDegrees(Math.toDegrees(Math.atan2(relativePos.z, relativePos.x)) - 90);
@@ -2516,10 +2536,6 @@ public class KillAura extends Module {
         }
 
         if (!onlyCrits.getValue()) {
-            return true;
-        }
-
-        if (BoatCrits.getInstance().isEnabled() && (!BoatCrits.getInstance().isOnlyInBoat() || BoatCrits.getInstance().isInBoat())) {
             return true;
         }
 
@@ -2867,13 +2883,7 @@ public class KillAura extends Module {
 
     @Compile
     private Box slSlothAimBox(LivingEntity target, boolean bothGliding) {
-        Box box = target.getBoundingBox();
-        if (!bothGliding || !ElytraTarget.getInstance().shouldPredict(target)) {
-            return box;
-        }
-
-        Vec3d predicted = ElytraTarget.getInstance().predict(target);
-        return box.offset(predicted.subtract(box.getCenter()));
+        return target.getBoundingBox();
     }
 
     @Compile
@@ -2989,14 +2999,7 @@ public class KillAura extends Module {
     private void updateSmoothRotation(LivingEntity target) {
         if (target == null) return;
 
-        Vec3d targetPoint;
-        if (ElytraTarget.getInstance().shouldPredictIgnoringTurnaround(target)) {
-            Vec3d predicted = ElytraTarget.getInstance().predict(target);
-            double boxHeight = target.getBoundingBox().maxY - target.getBoundingBox().minY;
-            targetPoint = new Vec3d(predicted.x, predicted.y + boxHeight * 0.8, predicted.z);
-        } else {
-            targetPoint = target.getEyePos();
-        }
+        Vec3d targetPoint = target.getEyePos();
 
         var angle = new Rotation(RotationUtil.calculate(targetPoint));
         float targetYaw = angle.getYaw();
@@ -3029,9 +3032,6 @@ public class KillAura extends Module {
         if (target == null) return;
 
         Vec3d point = resolveMultipoint(target, BestPoint.getPoint2(target), 6);
-        if (ElytraTarget.getInstance().shouldPredict(target)) {
-            point = ElytraTarget.getInstance().predict(target);
-        }
         boolean isLooking = RaytraceUtil.rayTrace(mc.player.getRotationVector(), 6, target.getBoundingBox().expand(-0,-1,-0));
         var idealRotation = new Rotation(RotationUtil.calculate(point));
         float targetYaw = idealRotation.getYaw();
@@ -3077,7 +3077,7 @@ public class KillAura extends Module {
 
     @Compile
     private void updateLonyGriefRotation(LivingEntity target) {
-        Vec3d point = ElytraTarget.getInstance().shouldPredict(target) ? ElytraTarget.getInstance().predict(target) : resolveMultipoint(target, BestPoint.getPoint(target), 6);
+        Vec3d point = resolveMultipoint(target, BestPoint.getPoint(target), 6);
 
         var angle = new Rotation(RotationUtil.calculate(point));
         float targetYaw = angle.getYaw();
@@ -3123,10 +3123,6 @@ public class KillAura extends Module {
         var box = target.getBoundingBox();
         Vec3d vector = resolveMultipoint(target, BestPoint.getMultipoint(target, 6), 6);
 
-        if (ElytraTarget.getInstance().shouldPredict(target)) {
-            vector = ElytraTarget.getInstance().predict(target);
-        }
-
         var angle = RotationUtil.calculate(vector);
 
         float targetYaw = angle.x;
@@ -3147,10 +3143,6 @@ public class KillAura extends Module {
             }
 
             Vec3d offset = Vec3d.ZERO;
-            if (mc.player.isGliding() && target instanceof PlayerEntity && ElytraTarget.getInstance().shouldPredictIgnoringTurnaround(target)) {
-                offset = ElytraTarget.getInstance().predict(target);
-            }
-
             if (speedAcceleration >= 0.18 || RaytraceUtil.rayTrace(mc.player.getRotationVector(), 6, box.offset(offset).expand(-0.5, -1, -0.5))) {
                 back = true;
             }
@@ -3186,6 +3178,16 @@ public class KillAura extends Module {
 
     @Compile
     private Vec3d resolveMultipoint(LivingEntity target, Vec3d point, double range) {
+        if (mc.player != null && mc.player.isGliding() && ElytraTarget.getInstance().isEnabled()) {
+            ElytraTarget elytraTarget = ElytraTarget.getInstance();
+            if (elytraTarget.elytraLag.getValue() && elytraTarget.targetPoint != null) {
+                return elytraTarget.targetPoint;
+            }
+            if (elytraTarget.overtakeEnabled.getValue() && elytraTarget.predictedTargetPoint != null) {
+                return elytraTarget.predictedTargetPoint;
+            }
+        }
+
         if (!smartAim.getValue() || target == null) {
             return point;
         }
@@ -3408,6 +3410,27 @@ public class KillAura extends Module {
         moveAngle.setPitch(clampedPitch);
 
         return moveAngle;
+    }
+
+    @Compile
+    private void updateAresMineRotation(LivingEntity target) {
+        if (mc.player == null || target == null) {
+            return;
+        }
+
+        Rotation currentRot = new Rotation(lastYaw, lastPitch);
+        Rotation output = aresMineRotation.process(currentRot, null, null, target);
+        RotationComponent.update(output, 360.0F, 360.0F, 360.0F, 360.0F, 0, 1, clientLook.getValue());
+        lastYaw = output.getYaw();
+        lastPitch = output.getPitch();
+    }
+
+    public AresMineRotation getAresMineRotation() {
+        return aresMineRotation;
+    }
+
+    private void resetAresMineRotationState() {
+        aresMineRotation.reset();
     }
 
     @Compile
@@ -3955,12 +3978,7 @@ public class KillAura extends Module {
     }
 
     private Vec3d getSlopAimPoint(LivingEntity target) {
-        Vec3d point = createSlopWorldAimPoint(target);
-        if (mc.player != null && mc.player.isGliding() && target.isGliding() && ElytraTarget.getInstance().shouldPredict(target)) {
-            Vec3d predicted = ElytraTarget.getInstance().predict(target);
-            point = point.add(predicted.subtract(target.getBoundingBox().getCenter()));
-        }
-        return point;
+        return createSlopWorldAimPoint(target);
     }
 
     private Vec3d createSlopWorldAimPoint(Entity target) {
@@ -4031,10 +4049,6 @@ public class KillAura extends Module {
         Vec3d start = mc.player.getCameraPosVec(1.0F);
         Vec3d end = start.add(mc.player.getRotationVec(1.0F).multiply(range));
         Box box = target.getBoundingBox().expand(x, y, z);
-        if (elytraRotation && ElytraTarget.getInstance().shouldPredict(target)) {
-            Vec3d predicted = ElytraTarget.getInstance().predict(target);
-            box = box.offset(predicted.subtract(box.getCenter()));
-        }
         return box.raycast(start, end).isPresent();
     }
 
@@ -4116,10 +4130,6 @@ public class KillAura extends Module {
 
         Vec3d point = resolveMultipoint(target, BestPoint.getPoint(target), 6);
 
-        if (elytraDuel && ElytraTarget.getInstance().shouldPredict(target)) {
-            point = ElytraTarget.getInstance().predict(target);
-        }
-
         Vec3d eyePos = mc.player.getEyePos();
         double deltaX = point.x - eyePos.x;
         double deltaY = point.y - eyePos.y;
@@ -4135,8 +4145,6 @@ public class KillAura extends Module {
         float speed;
         if (isAimed) {
             speed = (float) assistSpeedAimed.getValue()* 0.25f;
-        } else if (mc.player.isGliding()) {
-            speed = ElytraTarget.getInstance().getAssistElytraSpeed() * 4;
         } else if (mc.player.isOnGround()) {
             speed = (float) assistSpeedGround.getValue() * 0.25f;
         } else {
@@ -4198,7 +4206,10 @@ public class KillAura extends Module {
         resetTest2RotationState();
         resetSlopRotationState();
         resetBobaRotationState();
+        resetAresMineRotationState();
         polarCooldownTimer.reset();
+        hitRandomizationWaitStart = 0L;
+        currentRandomDelayMs = 0L;
         if (mc.player != null) {
             lastYaw = mc.player.getYaw();
             lastPitch = mc.player.getPitch();
@@ -4244,7 +4255,9 @@ public class KillAura extends Module {
         resetTest2RotationState();
         resetSlopRotationState();
         resetBobaRotationState();
-        ElytraTarget.getInstance().resetState();
+        resetAresMineRotationState();
+        hitRandomizationWaitStart = 0L;
+        currentRandomDelayMs = 0L;
         matrixTime.set(0);
         super.onDisable();
     }

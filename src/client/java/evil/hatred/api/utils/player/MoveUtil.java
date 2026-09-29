@@ -1,11 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  lombok.Generated
- *  net.minecraft.client.option.KeyBinding
- *  net.minecraft.client.util.InputUtil
- */
 package evil.hatred.api.utils.player;
 
 import evil.hatred.api.system.interfaces.QuickImports;

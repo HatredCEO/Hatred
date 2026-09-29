@@ -24,6 +24,7 @@ package evil.hatred.mixins.client;
 
 import evil.hatred.api.event.events.player.world.ClickSlotEvent;
 import evil.hatred.client.modules.impl.combat.Hitbox;
+import evil.hatred.client.modules.impl.combat.KBDisplacement;
 import evil.hatred.client.modules.impl.combat.NoFriendHurt;
 import evil.hatred.client.modules.impl.other.AntiTrap;
 import evil.hatred.client.modules.impl.other.AutoDripstone;
@@ -150,6 +151,11 @@ public class MixinClientPlayerInteractionManager {
         if (hitbox.shouldCancelAttack(entity)) {
             ci.cancel();
             hitbox.performFakeSwing();
+            return;
+        }
+
+        if (KBDisplacement.getInstance().onAttack(entity)) {
+            ci.cancel();
             return;
         }
     }

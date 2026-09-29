@@ -1,9 +1,4 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  lombok.Generated
- */
+
 package evil.hatred.api.event.events.client;
 
 import evil.hatred.api.event.events.Event;

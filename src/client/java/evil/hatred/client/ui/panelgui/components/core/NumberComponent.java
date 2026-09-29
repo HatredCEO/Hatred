@@ -48,8 +48,8 @@ extends SettingComponent<SliderSetting> {
         float sliderX = this.x + 10.0f;
         float sliderWidth = this.width - 20.0f;
         float sliderY = this.y + 10.0f;
-        float textHeight = 14.0f;
-        String valueStr = new BigDecimal(currentValue).setScale(2, RoundingMode.HALF_UP).toString();
+        int scale = Math.max(0, new BigDecimal(Float.toString(((SliderSetting)this.setting).getStep())).stripTrailingZeros().scale());
+        String valueStr = new BigDecimal(Float.toString(currentValue)).setScale(scale, RoundingMode.HALF_UP).toPlainString();
         float valueWidth = Fonts.PS_REGULAR.getWidth(valueStr, 7.0f);
         float valueX = this.x + this.width - valueWidth - 10.0f;
         float textY = this.y - 1.0f;
@@ -117,7 +117,10 @@ extends SettingComponent<SliderSetting> {
         float calculatedValue = min + (max - min) * percentage;
         float increment = ((SliderSetting)this.setting).getStep();
         if (increment > 0.0f) {
-            calculatedValue = (float)Math.round(calculatedValue / increment) * increment;
+            BigDecimal inc = new BigDecimal(Float.toString(increment)).stripTrailingZeros();
+            int scale = Math.max(0, inc.scale());
+            BigDecimal bdNum = new BigDecimal(Float.toString(calculatedValue));
+            calculatedValue = bdNum.divide(inc, 0, RoundingMode.HALF_UP).multiply(inc).setScale(scale, RoundingMode.HALF_UP).floatValue();
         }
         calculatedValue = MathHelper.clamp((float)calculatedValue, (float)min, (float)max);
         if (Math.abs(((Float)((SliderSetting)this.setting).getValue()).floatValue() - calculatedValue) > 1.0E-4f) {

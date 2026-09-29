@@ -1,6 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- */
 package evil.hatred.api.utils.task;
 
 import evil.hatred.api.module.Module;

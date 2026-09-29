@@ -144,9 +144,8 @@ final class DeltaSettingComponent {
         activationAnimation.setValue(activationAnimation.getValue() + (progress - activationAnimation.getValue()) * 0.45f);
         progress = activationAnimation.getValue();
 
-        String value = option.getStep() % 1.0f == 0.0f
-                ? String.valueOf(Math.round(option.getValue()))
-                : String.valueOf(Math.round(option.getValue() * 100.0f) / 100.0f);
+        int scale = Math.max(0, new java.math.BigDecimal(Float.toString(option.getStep())).stripTrailingZeros().scale());
+        String value = new java.math.BigDecimal(Float.toString(option.getValue())).setScale(scale, java.math.RoundingMode.HALF_UP).toPlainString();
         float boxWidth = DeltaFonts.width(Fonts.DELTA_ONEST.get(), value, 6.25f) + 6.0f;
         float boxHeight = 9.0f;
         float boxX = x + width - boxWidth;
@@ -359,7 +358,15 @@ final class DeltaSettingComponent {
         float progress = MathHelper.clamp((float) ((mouseX - x) / width), 0.0f, 1.0f);
         float value = option.getMin() + (option.getMax() - option.getMin()) * progress;
         float step = option.getStep();
-        option.setValue(MathHelper.clamp(Math.round(value / step) * step, option.getMin(), option.getMax()));
+        if (step > 0.0f) {
+            java.math.BigDecimal inc = new java.math.BigDecimal(Float.toString(step)).stripTrailingZeros();
+            int scale = Math.max(0, inc.scale());
+            java.math.BigDecimal bdNum = new java.math.BigDecimal(Float.toString(value));
+            float rounded = bdNum.divide(inc, 0, java.math.RoundingMode.HALF_UP).multiply(inc).setScale(scale, java.math.RoundingMode.HALF_UP).floatValue();
+            option.setValue(MathHelper.clamp(rounded, option.getMin(), option.getMax()));
+        } else {
+            option.setValue(MathHelper.clamp(value, option.getMin(), option.getMax()));
+        }
     }
 
     private void renderLabel(MatrixStack matrices, String text, float x, float y, float alpha) {

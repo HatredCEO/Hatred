@@ -437,7 +437,10 @@ final class HatekSettingComponent {
         float progress = HatekStyle.clamp((float) ((mouseX - (x + 10.0F)) / (ROW_W - 20.0F)), 0.0F, 1.0F);
         float raw = option.getMin() + (option.getMax() - option.getMin()) * progress;
         float step = Math.max(0.0001F, option.getStep());
-        float value = Math.round(raw / step) * step;
+        java.math.BigDecimal inc = new java.math.BigDecimal(Float.toString(step)).stripTrailingZeros();
+        int scale = Math.max(0, inc.scale());
+        java.math.BigDecimal bdNum = new java.math.BigDecimal(Float.toString(raw));
+        float value = bdNum.divide(inc, 0, java.math.RoundingMode.HALF_UP).multiply(inc).setScale(scale, java.math.RoundingMode.HALF_UP).floatValue();
         option.setValue(HatekStyle.clamp(value, option.getMin(), option.getMax()));
     }
 
@@ -447,10 +450,8 @@ final class HatekSettingComponent {
     }
 
     private static String formatValue(SliderSetting option) {
-        if (option.getStep() >= 1.0F) {
-            return Integer.toString(Math.round(option.getValue()));
-        }
-        return String.format(java.util.Locale.ROOT, "%.2f", option.getValue()).replaceAll("0+$", "").replaceAll("\\.$", "");
+        int scale = Math.max(0, new java.math.BigDecimal(Float.toString(option.getStep())).stripTrailingZeros().scale());
+        return new java.math.BigDecimal(Float.toString(option.getValue())).setScale(scale, java.math.RoundingMode.HALF_UP).toPlainString();
     }
 
     private static String shortBind(int bind) {

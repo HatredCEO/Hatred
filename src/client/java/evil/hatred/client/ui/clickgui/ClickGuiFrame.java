@@ -185,7 +185,6 @@ public class ClickGuiFrame extends Screen implements IMinecraft {
             case "Dog Fly" -> "Lets you fly with a chestplate";
             case "Elytra Helper" -> "Swaps elytra by bind";
             case "Elytra Motion" -> "Lets you levitate with elytra";
-            case "ElytraTarget" -> "Advanced targeting for elytra chases";
             case "ElytraFly" -> "Lets you control elytra flight";
             case "Fake Lag" -> "Simulates lag";
             case "Fast Use" -> "Reduces the delay between item uses";

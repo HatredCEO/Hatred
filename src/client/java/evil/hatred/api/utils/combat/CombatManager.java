@@ -91,9 +91,6 @@ implements QuickImports {
         if (!this.configurable.onlyCrits) {
             return true;
         }
-        if (evil.hatred.client.modules.impl.combat.BoatCrits.getInstance().isEnabled() && (!evil.hatred.client.modules.impl.combat.BoatCrits.getInstance().isOnlyInBoat() || evil.hatred.client.modules.impl.combat.BoatCrits.getInstance().isInBoat())) {
-            return true;
-        }
         if (this.shouldCancelCrit()) {
             return true;
         }

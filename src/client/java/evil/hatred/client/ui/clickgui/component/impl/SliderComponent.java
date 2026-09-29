@@ -25,13 +25,27 @@ public class SliderComponent extends Component {
         this.setting = setting;
     }
 
-    private double round(double num, double increment) {
-        var v = (double) Math.round(num / increment) * increment;
-        return new BigDecimal(v).setScale(2, RoundingMode.HALF_UP).doubleValue();
+    private int getDecimalPlaces(float step) {
+        if (step <= 0) return 2;
+        BigDecimal inc = new BigDecimal(Float.toString(step)).stripTrailingZeros();
+        return Math.max(0, inc.scale());
     }
 
-    private String formatNumber(double value) {
-        return BigDecimal.valueOf(value).setScale(1, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
+    private double round(double num, float increment) {
+        if (increment <= 0 || Double.isNaN(num) || Double.isInfinite(num)) {
+            return num;
+        }
+        BigDecimal inc = new BigDecimal(Float.toString(increment)).stripTrailingZeros();
+        int scale = Math.max(0, inc.scale());
+        BigDecimal bdNum = new BigDecimal(Double.toString(num));
+        BigDecimal rounded = bdNum.divide(inc, 0, RoundingMode.HALF_UP).multiply(inc);
+        return rounded.setScale(scale, RoundingMode.HALF_UP).doubleValue();
+    }
+
+    private String formatNumber(float value) {
+        int scale = getDecimalPlaces(setting.getStep());
+        BigDecimal val = new BigDecimal(Float.toString(value));
+        return val.setScale(scale, RoundingMode.HALF_UP).toPlainString();
     }
 
     @Override
@@ -39,9 +53,14 @@ public class SliderComponent extends Component {
         float alpha = Math.min(getAlphaAnimSetting().getValue(), 1);
         int alphaInt = (int) (255 * alpha);
 
-        
-        String numberText = formatNumber(setting.getValue());
         float trackWidth = width - 9f;
+
+        if (drag) {
+            double val = (mouseX - (x + 3.5f)) / trackWidth * (setting.getMax() - setting.getMin()) + setting.getMin();
+            setting.setValue((float) MathHelper.clamp(round(val, setting.getStep()), setting.getMin(), setting.getMax()));
+        }
+
+        String numberText = formatNumber(setting.getValue());
 
         sliderAnimation.run((float) (trackWidth * (setting.getValue() - setting.getMin()) / (setting.getMax() - setting.getMin())));
 
@@ -73,11 +92,6 @@ public class SliderComponent extends Component {
         float circleX = x + 3.5f + fillWidth;
         DrawUtil.drawRound(circleX - 2.5f, trackY - 4f, 5, 5, 1.75f, ColorProvider.setAlpha(ColorProvider.getColorSliderCircle(), alphaInt));
 
-        if (drag) {
-            double val = (mouseX - (x + 3.5f)) / trackWidth * (setting.getMax() - setting.getMin()) + setting.getMin();
-            setting.setValue((float) MathHelper.clamp(round(val, setting.getStep()), setting.getMin(), setting.getMax()));
-        }
-
         setHeight(15);
     }
 
@@ -85,6 +99,9 @@ public class SliderComponent extends Component {
     public void mouseClicked(double mouseX, double mouseY, int button) {
         if (HoverUtil.isHovered(mouseX, mouseY, x + 3f, y + 8f, width - 6f, 8f) && button == 0) {
             drag = true;
+            float trackWidth = width - 9f;
+            double val = (mouseX - (x + 3.5f)) / trackWidth * (setting.getMax() - setting.getMin()) + setting.getMin();
+            setting.setValue((float) MathHelper.clamp(round(val, setting.getStep()), setting.getMin(), setting.getMax()));
         }
     }
 

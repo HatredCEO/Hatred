@@ -5,7 +5,6 @@ import evil.hatred.api.event.Listener;
 import evil.hatred.api.event.events.client.TickEvent;
 import evil.hatred.api.system.interfaces.QuickImports;
 import evil.hatred.api.utils.player.other.WorldUtils;
-import evil.hatred.client.modules.impl.combat.BoatCrits;
 import evil.hatred.client.modules.impl.combat.KillAura;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -66,10 +65,6 @@ public class IdealHitUtils implements QuickImports {
 
     public boolean canCritical() {
         if (mc.player == null) return false;
-
-        if (BoatCrits.getInstance().isEnabled() && (!BoatCrits.getInstance().isOnlyInBoat() || BoatCrits.getInstance().isInBoat())) {
-            return true;
-        }
 
         if (isCriticalUnavailable()) {
             return true;

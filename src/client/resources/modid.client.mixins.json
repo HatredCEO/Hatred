@@ -27,6 +27,7 @@
 		"entity.MixinLivingEntityAccessor",
 		"entity.MixinFishingBobberEntity",
 		"render.MixinGameRenderer",
+		"render.RenderTickCounterDynamicMixin",
 		"render.MixinHeldItemRenderer",
 		"render.MixinItemModelManager",
 		"render.MixinItemEntityRenderState",

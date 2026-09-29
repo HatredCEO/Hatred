@@ -1,23 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  lombok.Generated
- *  net.minecraft.entity.EquipmentSlot
- *  net.minecraft.entity.player.PlayerEntity
- *  net.minecraft.item.AxeItem
- *  net.minecraft.item.Item
- *  net.minecraft.item.ItemStack
- *  net.minecraft.item.Items
- *  net.minecraft.item.SwordItem
- *  net.minecraft.network.packet.Packet
- *  net.minecraft.network.packet.c2s.play.CloseHandledScreenC2SPacket
- *  net.minecraft.network.packet.c2s.play.PlayerInteractItemC2SPacket
- *  net.minecraft.network.packet.c2s.play.UpdateSelectedSlotC2SPacket
- *  net.minecraft.screen.slot.SlotActionType
- *  net.minecraft.util.Hand
- *  net.minecraft.util.collection.DefaultedList
- */
 package evil.hatred.api.utils.player;
 
 import ru.metaculture.sdk.Compile;

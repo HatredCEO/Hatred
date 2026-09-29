@@ -1,17 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  com.llamalad7.mixinextras.injector.ModifyExpressionValue
- *  net.minecraft.client.input.KeyboardInput
- *  net.minecraft.client.network.ClientPlayerEntity
- *  net.minecraft.util.PlayerInput
- *  net.minecraft.util.math.MathHelper
- *  net.minecraft.util.math.Vec3d
- *  org.spongepowered.asm.mixin.Mixin
- *  org.spongepowered.asm.mixin.Unique
- *  org.spongepowered.asm.mixin.injection.At
- */
 package evil.hatred.mixins.input;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;

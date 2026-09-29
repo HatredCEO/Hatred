@@ -42,6 +42,7 @@ public class ModuleComponent extends Component {
                 case BooleanSetting option -> components.add(new BooleanComponent(option));
                 case ModeSetting option -> components.add(new ModeComponent(option));
                 case MultiBooleanSetting option -> components.add(new ModeListComponent(option));
+                case RangeSetting option -> components.add(new RangeSliderComponent(option));
                 case SliderSetting option -> components.add(new SliderComponent(option));
                 case BindSetting option -> components.add(new BindComponent(option));
                 case ColorSetting option -> components.add(new ColorPickerComponent(option));

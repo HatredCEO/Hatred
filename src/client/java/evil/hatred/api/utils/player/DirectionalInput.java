@@ -1,11 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  lombok.Generated
- *  net.minecraft.client.input.Input
- *  net.minecraft.util.PlayerInput
- */
 package evil.hatred.api.utils.player;
 
 import evil.hatred.api.system.interfaces.IPlayerInput;

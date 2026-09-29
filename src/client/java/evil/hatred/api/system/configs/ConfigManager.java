@@ -14,6 +14,7 @@ import evil.hatred.api.module.setting.ModeSetting;
 import evil.hatred.api.module.setting.MultiBooleanSetting;
 import evil.hatred.api.module.setting.Setting;
 import evil.hatred.api.module.setting.SliderSetting;
+import evil.hatred.api.module.setting.RangeSetting;
 import evil.hatred.api.module.setting.StringSetting;
 import evil.hatred.api.system.backend.ClientInfo;
 import evil.hatred.api.system.backend.KeyStorage;
@@ -248,6 +249,12 @@ public class ConfigManager {
 		if (setting instanceof ModeSetting modeSetting) {
 			return GSON.toJsonTree(modeSetting.getValue());
 		}
+		if (setting instanceof RangeSetting rangeSetting) {
+			JsonObject obj = new JsonObject();
+			obj.addProperty("min", rangeSetting.getFirstValue());
+			obj.addProperty("max", rangeSetting.getSecondValue());
+			return obj;
+		}
 		if (setting instanceof SliderSetting sliderSetting) {
 			return GSON.toJsonTree(sliderSetting.getValue());
 		}
@@ -282,6 +289,18 @@ public class ConfigManager {
 			}
 			if (setting instanceof ModeSetting modeSetting) {
 				modeSetting.setValue(element.getAsString());
+				return;
+			}
+			if (setting instanceof RangeSetting rangeSetting) {
+				if (element.isJsonObject()) {
+					JsonObject obj = element.getAsJsonObject();
+					float min = obj.has("min") ? obj.get("min").getAsFloat() : rangeSetting.getMin();
+					float max = obj.has("max") ? obj.get("max").getAsFloat() : rangeSetting.getMax();
+					rangeSetting.setValues(min, max);
+				} else {
+					float v = element.getAsFloat();
+					rangeSetting.setValues(v, v);
+				}
 				return;
 			}
 			if (setting instanceof SliderSetting sliderSetting) {

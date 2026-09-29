@@ -46,7 +46,7 @@ import net.minecraft.world.RaycastContext;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
-@ModuleRegister(name = "Predictions", category = Category.RENDER, description = "Прогнозирует и отображает траекторию полёта трезубца, стрел и зелий")
+@ModuleRegister(name = "Predictions", category = Category.RENDER, description = "Shows arrows, potions, and items projectory")
 public final class Predictions extends Module {
     private static final Predictions INSTANCE = new Predictions();
     private static final int MAX_STEPS = 300;

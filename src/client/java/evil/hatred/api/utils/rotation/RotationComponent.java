@@ -93,7 +93,7 @@ public class RotationComponent implements QuickImports {
                     continue;
                 }
 
-                float testAngle = MathHelper.wrapDegrees((float) Math.toDegrees(direction(yaw, testForward, testStrafe)));
+                float testAngle = MathHelper.wrapDegrees((float) Math.toDegrees(direction(mc.player != null ? mc.player.getYaw() : yaw, testForward, testStrafe)));
                 float difference = Math.abs(MathHelper.wrapDegrees(targetAngle - testAngle));
                 if (difference < smallestDifference) {
                     smallestDifference = difference;
